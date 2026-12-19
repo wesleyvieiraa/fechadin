@@ -1,0 +1,25 @@
+.barra {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: auto calc(var(--espaco-4) * -1) 0;
+    padding: var(--espaco-3) var(--espaco-4) calc(var(--espaco-4) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-barra);
+}
+
+@media (min-width: 768px) {
+    .barra {
+        position: static;
+        align-items: flex-end;
+        margin: 0;
+        padding: 0;
+        border-top: 0;
+        background: none;
+        box-shadow: none;
+    }
+}

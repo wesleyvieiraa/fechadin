@@ -1,0 +1,19 @@
+export const NOME_PRODUTO = "FechaDin";
+
+export const TIPOS_LOGO = ["image/png", "image/jpeg", "image/webp"] as const;
+export const TAMANHO_MAXIMO_LOGO_BYTES = 10 * 1024 * 1024;
+
+/** Traços do símbolo da marca, para um `viewBox` de 48x48. */
+export const SIMBOLO_MARCA = {
+    folha: "M36 12v-1a6 6 0 0 0-6-6H12a6 6 0 0 0-6 6v26a6 6 0 0 0 6 6h18a6 6 0 0 0 6-6v-7.5",
+    picote: "M12 14.5h18",
+    visto: "M14.5 26.5l8.5 8.5L43 13",
+} as const;
+
+export const TAMANHO_CODIGO = 6;
+
+/** Fica dentro de `/web` porque o cookie de sessão só vai para esse caminho. */
+export const CAMINHO_TEMPO_REAL = "/web/tempo-real";
+
+/** Do admin; fica dentro de `/admin` porque o cookie da sessão do admin só vai para esse caminho. */
+export const CAMINHO_TEMPO_REAL_ADMIN = "/admin/tempo-real";

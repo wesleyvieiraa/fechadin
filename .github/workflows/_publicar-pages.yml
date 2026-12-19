@@ -1,0 +1,59 @@
+# Workflow reutilizável: build de um front estático e publicação no Cloudflare Pages com wrangler.
+name: publicar-pages
+
+on:
+  workflow_call:
+    inputs:
+      pacote:
+        description: "Nome do pacote no workspace (ex.: @fechadin/frontend)"
+        required: true
+        type: string
+      pasta:
+        description: "Pasta do pacote (ex.: frontend)"
+        required: true
+        type: string
+      saida:
+        description: "Pasta gerada pelo build, relativa à raiz (ex.: frontend/dist)"
+        required: true
+        type: string
+      projeto:
+        description: Nome do projeto no Cloudflare Pages
+        required: true
+        type: string
+    secrets:
+      CLOUDFLARE_API_TOKEN:
+        required: true
+      CLOUDFLARE_ACCOUNT_ID:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      VITE_API_URL: https://api.fechadin.com.br
+      VITE_LANDING_URL: https://fechadin.com.br
+      NEXT_PUBLIC_API_URL: https://api.fechadin.com.br
+      NEXT_PUBLIC_APP_URL: https://app.fechadin.com.br
+      NEXT_PUBLIC_CONTATO_URL: ${{ vars.NEXT_PUBLIC_CONTATO_URL }}
+      # DSN do Sentry (público por natureza), um projeto por front; variável vazia desliga
+      VITE_SENTRY_DSN: ${{ inputs.pasta == 'frontend-admin' && vars.SENTRY_DSN_ADMIN || inputs.pasta == 'frontend' && vars.SENTRY_DSN_FRONTEND || '' }}
+      NEXT_PUBLIC_SENTRY_DSN: ${{ vars.SENTRY_DSN_LANDING }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec eslint ${{ inputs.pasta }} packages
+      - run: pnpm turbo run typecheck test build --filter=${{ inputs.pacote }}...
+      - uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy ${{ inputs.saida }} --project-name=${{ inputs.projeto }} --branch=main --commit-dirty=true

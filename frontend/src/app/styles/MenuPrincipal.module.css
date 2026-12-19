@@ -1,0 +1,217 @@
+.menu {
+    display: contents;
+}
+
+/* No celular, a tela aberta a partir de uma lista usa a seta de voltar no lugar do menu. */
+.interno {
+    display: none;
+}
+
+.cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--espaco-2) var(--espaco-4);
+    border-bottom: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+}
+
+.logo {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    text-decoration: none;
+}
+
+.acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-1);
+}
+
+.sair {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: 44px;
+    padding: 0 var(--espaco-2);
+    border: 0;
+    border-radius: var(--raio-item);
+    font-weight: 600;
+    color: var(--cor-texto);
+    background: none;
+    cursor: pointer;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.sair svg,
+.item svg,
+.novo svg {
+    flex-shrink: 0;
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.sair:hover svg {
+    transform: translateX(3px);
+}
+
+.item:active svg {
+    transform: scale(0.88);
+}
+
+.novo:hover svg {
+    transform: rotate(90deg);
+}
+
+.novo:active {
+    transform: scale(0.97);
+}
+
+.sair:hover,
+.item:hover {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie-suave);
+}
+
+.navegacao {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 10;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: center;
+    padding: 6px var(--espaco-1) calc(6px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+}
+
+.item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-height: 56px;
+    border-radius: var(--raio-item);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--cor-texto-secundario);
+    transition:
+        color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.ativo {
+    font-weight: 700;
+    color: var(--cor-primaria);
+}
+
+.novo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    justify-self: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--raio-folha);
+    text-decoration: none;
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+    transition:
+        background-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease,
+        transform var(--duracao-rapida) ease;
+}
+
+.novo:hover {
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria-hover);
+    box-shadow: var(--sombra-folha);
+}
+
+.novo span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (min-width: 768px) {
+    .menu {
+        position: sticky;
+        top: 0;
+        display: flex;
+        flex: 0 0 232px;
+        flex-direction: column;
+        gap: var(--espaco-5);
+        height: 100dvh;
+        padding: var(--espaco-6) var(--espaco-4);
+        border-right: 1px solid var(--cor-borda);
+        overflow-y: auto;
+        background-color: var(--cor-superficie);
+    }
+
+    .cabecalho {
+        display: contents;
+    }
+
+    .logo {
+        padding: 0 10px;
+    }
+
+    .acoes {
+        order: 1;
+        justify-content: space-between;
+        margin-top: auto;
+    }
+
+    .navegacao {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 6px;
+        padding: 0;
+        border-top: 0;
+    }
+
+    .item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 var(--espaco-3);
+        font-size: 16px;
+        color: var(--cor-texto);
+    }
+
+    .ativo {
+        color: var(--cor-primaria);
+        background-color: var(--cor-selecionado);
+    }
+
+    .novo {
+        order: -1;
+        justify-content: flex-start;
+        justify-self: auto;
+        gap: 10px;
+        width: auto;
+        height: auto;
+        min-height: 48px;
+        margin-bottom: 10px;
+        padding: 0 var(--espaco-3);
+        border-radius: var(--raio-item);
+        font-weight: 600;
+    }
+
+    .novo span {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+}

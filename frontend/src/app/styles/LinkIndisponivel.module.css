@@ -1,0 +1,33 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-4);
+    max-width: 420px;
+    min-height: 100dvh;
+    margin: 0 auto;
+    padding: var(--espaco-6);
+    text-align: center;
+}
+
+.icone {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border: 2px dashed var(--cor-picote);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.pagina h1 {
+    font-size: 28px;
+}
+
+.pagina p {
+    font-size: 17px;
+    color: var(--cor-texto-secundario);
+    overflow-wrap: anywhere;
+}

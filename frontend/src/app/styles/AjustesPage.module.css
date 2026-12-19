@@ -1,0 +1,24 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}
+
+.pagina h1 {
+    font-size: 26px;
+}
+
+@media (min-width: 768px) {
+    .pagina h1 {
+        font-size: 34px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .pagina {
+        max-width: none;
+    }
+}

@@ -1,0 +1,65 @@
+/* Fica sempre à vista: presa à base no celular, flutuando sobre a página no computador. */
+.barra {
+    position: sticky;
+    bottom: 0;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: auto calc(var(--espaco-4) * -1) 0;
+    padding: 14px var(--espaco-4) calc(14px + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-barra);
+}
+
+.barra .aprovar {
+    min-height: 56px;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--cor-sobre-marca);
+    background-color: var(--cor-marca);
+}
+
+.barra .aprovar:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--cor-marca) 86%, var(--cor-texto));
+}
+
+.aprovar:hover:not(:disabled) svg {
+    transform: scale(1.12) rotate(-6deg);
+}
+
+.barra .alterar {
+    min-height: 48px;
+    border-color: var(--cor-borda);
+}
+
+/* Na prévia os botões desligados mantêm a aparência que o cliente vê. */
+.barra .alterar:disabled {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.barra .alterar:hover:not(:disabled) {
+    border-color: var(--cor-borda-campo);
+}
+
+@media (min-width: 768px) {
+    .barra {
+        bottom: var(--espaco-6);
+        flex-direction: row;
+        margin: 0;
+        padding: var(--espaco-3);
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio-folha);
+        box-shadow: var(--sombra-flutuante);
+    }
+
+    .barra .aprovar {
+        flex: 1;
+    }
+
+    .barra .alterar {
+        min-height: 56px;
+    }
+}

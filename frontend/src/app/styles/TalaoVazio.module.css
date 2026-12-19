@@ -1,0 +1,74 @@
+.vazio {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-4);
+    max-width: 360px;
+    min-height: 56vh;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.vazio h2 {
+    font-size: 24px;
+}
+
+.vazio p {
+    color: var(--cor-texto-secundario);
+}
+
+.vazio svg[viewBox="0 0 120 130"] {
+    animation: pousar 0.5s var(--curva-saida);
+}
+
+.folha {
+    fill: var(--cor-superficie);
+    stroke: var(--cor-primaria);
+    stroke-width: 3;
+}
+
+.picote {
+    stroke: var(--cor-primaria);
+    stroke-width: 3;
+    stroke-dasharray: 5 5;
+}
+
+.linha {
+    stroke: var(--cor-borda);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 1;
+    animation: escrever 0.4s ease-out calc(0.25s + var(--ordem) * 0.12s) backwards;
+}
+
+.numero {
+    font-family: var(--fonte-carimbo);
+    font-size: 14px;
+    font-weight: 700;
+    fill: var(--cor-numerador);
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: carimbar 0.25s var(--curva-saida) 0.85s backwards;
+}
+
+@keyframes pousar {
+    from {
+        opacity: 0;
+        transform: translateY(12px) rotate(-3deg);
+    }
+}
+
+@keyframes escrever {
+    from {
+        opacity: 0;
+        stroke-dashoffset: 1;
+    }
+}
+
+@keyframes carimbar {
+    from {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}

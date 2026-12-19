@@ -1,0 +1,71 @@
+.acoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+.enviar:hover svg {
+    transform: translate(2px, -2px);
+}
+
+.apoio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--espaco-2);
+}
+
+/* No celular, ícone em cima do texto para os três caberem lado a lado. */
+.apoio > * {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 56px;
+    padding: 0 var(--espaco-1);
+    border-color: var(--cor-borda);
+    font-size: 14px;
+}
+
+.apoio > *:hover {
+    border-color: var(--cor-borda-campo);
+}
+
+/* O aviso de PDF que não saiu traz texto e botão: ocupa a linha toda. */
+.apoio > div {
+    grid-column: 1 / -1;
+    align-items: stretch;
+    font-size: 16px;
+}
+
+.nota {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.endereco {
+    overflow-wrap: anywhere;
+    user-select: all;
+}
+
+@media (min-width: 768px) {
+    .acoes {
+        flex-flow: row wrap;
+        align-items: center;
+    }
+
+    .apoio {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .apoio > * {
+        flex-direction: row;
+        gap: var(--espaco-2);
+        min-height: 52px;
+        padding: 0 var(--espaco-4);
+        font-size: 16px;
+    }
+
+    .copiar {
+        min-width: 142px;
+    }
+}

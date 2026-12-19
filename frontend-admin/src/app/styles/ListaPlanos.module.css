@@ -1,0 +1,17 @@
+.acoes,
+.opcoes {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.opcoes {
+    flex-wrap: nowrap;
+}
+
+.modulos {
+    display: block;
+    min-width: 220px;
+    max-width: 360px;
+    white-space: normal;
+}

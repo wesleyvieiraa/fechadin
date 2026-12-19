@@ -1,0 +1,13 @@
+.pagina,
+.formulario {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.pagina {
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+}

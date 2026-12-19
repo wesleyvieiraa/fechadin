@@ -1,0 +1,118 @@
+/* No celular, sobe da base e ocupa a largura toda. */
+.modal {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 24px);
+    margin: auto 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-folha) var(--raio-folha) 0 0;
+    overscroll-behavior: contain;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.modal[open] {
+    animation: subir var(--duracao-entrada) var(--curva-saida);
+}
+
+.modal::backdrop {
+    background-color: rgb(18 19 23 / 55%);
+    animation: escurecer var(--duracao-entrada) ease;
+}
+
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translateY(32px);
+    }
+}
+
+@keyframes escurecer {
+    from {
+        opacity: 0;
+    }
+}
+
+.cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-2) var(--espaco-3) var(--espaco-4);
+    border-bottom: 2px dashed var(--cor-picote);
+    background-color: var(--cor-superficie);
+}
+
+.cabecalho h2 {
+    min-width: 0;
+    font-size: 22px;
+    overflow-wrap: anywhere;
+}
+
+.fechar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto);
+    background: none;
+    cursor: pointer;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.fechar:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.fechar:active svg {
+    transform: scale(0.88);
+}
+
+.corpo {
+    padding: var(--espaco-4);
+    overflow-wrap: anywhere;
+}
+
+.rodape {
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3) var(--espaco-4) calc(var(--espaco-4) + env(safe-area-inset-bottom));
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+}
+
+@media (min-width: 768px) {
+    .modal {
+        width: 560px;
+        max-height: calc(100dvh - 64px);
+        margin: auto;
+        border-radius: var(--raio-folha);
+    }
+
+    .cabecalho {
+        padding-left: var(--espaco-6);
+        padding-right: var(--espaco-4);
+    }
+
+    .corpo {
+        padding: var(--espaco-5) var(--espaco-6);
+    }
+
+    .rodape {
+        flex-direction: row;
+        justify-content: flex-end;
+        padding: var(--espaco-4) var(--espaco-6);
+    }
+}

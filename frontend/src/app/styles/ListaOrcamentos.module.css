@@ -1,0 +1,125 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+.cabecalho h1 {
+    font-size: 26px;
+}
+
+.cabecalho .novo {
+    min-height: 44px;
+}
+
+.ferramentas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    min-width: 0;
+}
+
+/* O respiro interno evita que a rolagem corte o contorno do foco. */
+.filtros {
+    display: flex;
+    gap: var(--espaco-2);
+    margin: -8px;
+    padding: 8px;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.filtros button {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-pilula);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition:
+        color var(--duracao-media) ease,
+        border-color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.filtros button:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.filtros button span {
+    margin-left: 2px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
+}
+
+.filtros button[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.contagem {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-2);
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.contagem strong {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.resultado {
+    transition: opacity var(--duracao-media) ease;
+}
+
+.atualizando {
+    opacity: 0.6;
+}
+
+.semResultado {
+    padding: var(--espaco-8) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+    text-align: center;
+    color: var(--cor-texto-secundario);
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+    .cabecalho h1 {
+        font-size: 34px;
+    }
+
+    /* No computador, o botão do menu lateral faz o mesmo papel. */
+    .cabecalho .novo {
+        display: none;
+    }
+}
+
+@media (min-width: 1200px) {
+    .ferramentas {
+        flex-direction: row;
+        align-items: center;
+        gap: var(--espaco-6);
+    }
+
+    .busca {
+        flex: 1;
+    }
+}

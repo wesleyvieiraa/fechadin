@@ -1,0 +1,17 @@
+.grupo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    overflow-x: auto;
+}
+
+.preferencias button {
+    min-height: 44px;
+    padding: 0 var(--espaco-4);
+    border: 2px solid var(--cor-primaria);
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    color: var(--cor-primaria);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+}

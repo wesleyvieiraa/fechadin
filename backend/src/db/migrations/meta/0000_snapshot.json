@@ -1,0 +1,241 @@
+{
+    "id": "4f2da094-d346-49dd-992b-601e2c44f431",
+    "prevId": "00000000-0000-0000-0000-000000000000",
+    "version": "7",
+    "dialect": "postgresql",
+    "tables": {
+        "public.administradores": {
+            "name": "administradores",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "senha_hash": {
+                    "name": "senha_hash",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "segredo_2fa_cifrado": {
+                    "name": "segredo_2fa_cifrado",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "papel": {
+                    "name": "papel",
+                    "type": "papel_administrador",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "administradores_email_unique": {
+                    "name": "administradores_email_unique",
+                    "columns": [
+                        {
+                            "expression": "email",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.auditorias": {
+            "name": "auditorias",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "administrador_id": {
+                    "name": "administrador_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "acao": {
+                    "name": "acao",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "entidade": {
+                    "name": "entidade",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "entidade_id": {
+                    "name": "entidade_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "antes": {
+                    "name": "antes",
+                    "type": "jsonb",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "depois": {
+                    "name": "depois",
+                    "type": "jsonb",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "ip": {
+                    "name": "ip",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "auditorias_criado_em_index": {
+                    "name": "auditorias_criado_em_index",
+                    "columns": [
+                        {
+                            "expression": "criado_em",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "auditorias_entidade_index": {
+                    "name": "auditorias_entidade_index",
+                    "columns": [
+                        {
+                            "expression": "entidade",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        },
+                        {
+                            "expression": "entidade_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "auditorias_administrador_index": {
+                    "name": "auditorias_administrador_index",
+                    "columns": [
+                        {
+                            "expression": "administrador_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "auditorias_administrador_id_administradores_id_fk": {
+                    "name": "auditorias_administrador_id_administradores_id_fk",
+                    "tableFrom": "auditorias",
+                    "tableTo": "administradores",
+                    "columnsFrom": ["administrador_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        }
+    },
+    "enums": {
+        "public.papel_administrador": {
+            "name": "papel_administrador",
+            "schema": "public",
+            "values": ["admin", "suporte"]
+        }
+    },
+    "schemas": {},
+    "sequences": {},
+    "roles": {},
+    "policies": {},
+    "views": {},
+    "_meta": {
+        "columns": {},
+        "schemas": {},
+        "tables": {}
+    }
+}

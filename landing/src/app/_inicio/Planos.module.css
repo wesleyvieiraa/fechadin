@@ -1,0 +1,116 @@
+.faixa {
+    background-color: var(--cor-superficie);
+}
+
+.conteudo {
+    display: grid;
+    gap: var(--espaco-8);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--espaco-16) var(--espaco-5);
+}
+
+.cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    font-size: 18px;
+    color: var(--cor-texto-secundario);
+}
+
+.cabecalho h2 {
+    font-size: clamp(32px, 4vw, 48px);
+    color: var(--cor-texto);
+}
+
+.planos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--espaco-4);
+}
+
+.plano {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-6) var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+}
+
+.plano h3 {
+    font-size: 22px;
+}
+
+.preco {
+    padding-bottom: var(--espaco-4);
+    border-bottom: 2px dashed var(--cor-picote);
+    font-family: var(--fonte-titulo);
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.preco span {
+    font-family: var(--fonte-texto);
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.plano ul {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.escolher {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    padding: 0 var(--espaco-3);
+    border: 2px solid currentColor;
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    color: var(--cor-primaria);
+    text-align: center;
+    text-decoration: none;
+}
+
+.escolher:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.empresarial {
+    border-color: var(--cor-primaria);
+    color: var(--branco);
+    background-color: var(--cor-primaria);
+}
+
+.empresarial .escolher {
+    color: inherit;
+}
+
+.empresarial .escolher:hover {
+    background-color: var(--grafite-700);
+}
+
+.aviso {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    font-weight: 600;
+}
+
+@media (min-width: 992px) {
+    .conteudo {
+        padding-top: 88px;
+        padding-bottom: 88px;
+    }
+}

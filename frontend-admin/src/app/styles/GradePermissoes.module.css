@@ -1,0 +1,85 @@
+.grade {
+    columns: 340px;
+    column-gap: var(--espaco-4);
+    margin-bottom: calc(-1 * var(--espaco-4));
+}
+
+.modulo {
+    min-width: 0;
+    margin: 0 0 var(--espaco-4);
+    padding: 0;
+    break-inside: avoid;
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.topo,
+.permissao {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    min-height: 44px;
+    padding: var(--espaco-2) var(--espaco-3);
+    cursor: pointer;
+    transition: background-color var(--duracao-rapida) ease;
+}
+
+.topo {
+    border-bottom: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie-suave);
+}
+
+.topo:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.permissao:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.permissao + .permissao {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.topo:has(:disabled),
+.permissao:has(:disabled) {
+    cursor: not-allowed;
+}
+
+.permissao:has(:disabled:not(:checked)) {
+    color: var(--cor-texto-auxiliar);
+}
+
+.grade input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--cor-primaria);
+    cursor: inherit;
+}
+
+.nome {
+    font-weight: 700;
+}
+
+.contagem,
+.permissao small {
+    margin-left: auto;
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--cor-texto-auxiliar);
+}
+
+.contagem {
+    font-variant-numeric: tabular-nums;
+}

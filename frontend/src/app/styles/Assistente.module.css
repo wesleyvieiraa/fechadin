@@ -1,0 +1,115 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    max-width: 560px;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: var(--espaco-5) var(--espaco-5) var(--espaco-6);
+}
+
+.cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.cabecalho h1 {
+    font-size: 28px;
+    outline: none;
+    box-shadow: none;
+}
+
+.cabecalho p {
+    font-size: 17px;
+    color: var(--cor-texto-secundario);
+}
+
+.navegacao {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+}
+
+.voltar {
+    position: absolute;
+    left: -10px;
+}
+
+.tema {
+    position: absolute;
+    right: -10px;
+}
+
+.contagem {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+}
+
+.progresso {
+    display: flex;
+    gap: 6px;
+}
+
+.etapa,
+.etapaFeita {
+    flex: 1;
+    height: 6px;
+    border-radius: 3px;
+    background-color: var(--cor-borda);
+    transition: background-color var(--duracao-entrada) ease;
+}
+
+.etapaFeita {
+    background-color: var(--cor-primaria);
+}
+
+.formulario {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.linhaCidade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: var(--espaco-3);
+    align-items: start;
+}
+
+.linhaDupla {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+}
+
+.campoComSugestoes {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin-top: auto;
+    padding-top: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .pagina {
+        min-height: 0;
+        padding-top: var(--espaco-8);
+        padding-bottom: var(--espaco-12);
+    }
+
+    .linhaDupla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--espaco-3);
+    }
+}

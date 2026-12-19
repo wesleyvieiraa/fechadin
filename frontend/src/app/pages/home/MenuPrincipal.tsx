@@ -1,0 +1,64 @@
+import { FileText, House, LogOut, Plus, SlidersVertical, Users } from "lucide-react";
+import { Link, NavLink } from "react-router";
+
+import BotaoTema from "../../components/BotaoTema";
+import Logotipo from "../../components/Logotipo";
+import { useLogout } from "../../queries/autenticacao.queries";
+import styles from "../../styles/MenuPrincipal.module.css";
+
+const classeItem = ({ isActive }: { isActive: boolean }) => `${styles.item} ${isActive ? styles.ativo : ""}`;
+
+type PropsMenuPrincipal = {
+    /** Esconde o menu no celular; a tela tem a própria seta de voltar. */
+    telaInterna: boolean;
+};
+
+/** No celular, cabeçalho em cima e navegação fixa embaixo; no computador, coluna lateral. */
+export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
+    const logout = useLogout();
+
+    return (
+        <div className={`${styles.menu} ${telaInterna ? styles.interno : ""}`}>
+            <header className={styles.cabecalho}>
+                <Link to="/" className={styles.logo} aria-label="Início">
+                    <Logotipo />
+                </Link>
+                <div className={styles.acoes}>
+                    <BotaoTema />
+                    <button
+                        type="button"
+                        className={styles.sair}
+                        disabled={logout.isPending}
+                        onClick={() => logout.mutate()}
+                    >
+                        <LogOut size={20} aria-hidden="true" />
+                        Sair
+                    </button>
+                </div>
+            </header>
+
+            <nav className={styles.navegacao} aria-label="Navegação principal">
+                <NavLink to="/" end className={classeItem}>
+                    <House size={22} aria-hidden="true" />
+                    Início
+                </NavLink>
+                <NavLink to="/orcamentos" className={classeItem}>
+                    <FileText size={22} aria-hidden="true" />
+                    Orçamentos
+                </NavLink>
+                <Link to="/orcamentos/novo" className={styles.novo}>
+                    <Plus size={22} strokeWidth={2.5} aria-hidden="true" />
+                    <span>Novo orçamento</span>
+                </Link>
+                <NavLink to="/clientes" className={classeItem}>
+                    <Users size={22} aria-hidden="true" />
+                    Clientes
+                </NavLink>
+                <NavLink to="/ajustes" className={classeItem}>
+                    <SlidersVertical size={22} aria-hidden="true" />
+                    Ajustes
+                </NavLink>
+            </nav>
+        </div>
+    );
+}

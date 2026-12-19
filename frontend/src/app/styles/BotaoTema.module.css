@@ -1,0 +1,27 @@
+.botao {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.botao svg {
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.botao:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.botao:hover svg {
+    transform: rotate(-18deg);
+}

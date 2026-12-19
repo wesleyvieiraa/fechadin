@@ -1,0 +1,7 @@
+export const Constants = {
+    urlApi: import.meta.env.VITE_API_URL,
+    baseUrl: `${import.meta.env.VITE_API_URL}/admin`,
+    /** Vazio desliga o envio de erros ao Sentry. */
+    sentryDsn: (import.meta.env.VITE_SENTRY_DSN as string | undefined) ?? "",
+    ambiente: import.meta.env.MODE,
+};

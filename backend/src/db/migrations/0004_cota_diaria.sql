@@ -1,0 +1,1 @@
+ALTER TYPE "public"."chave_funcionalidade" ADD VALUE 'orcamentos_por_dia' BEFORE 'orcamentos_por_mes';

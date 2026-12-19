@@ -1,0 +1,55 @@
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.filtro {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: 40px;
+    padding: 0 var(--espaco-3) 0 var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pilula);
+    font: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-media),
+        border-color var(--duracao-media),
+        color var(--duracao-media);
+}
+
+.filtro:hover {
+    border-color: var(--cor-borda-campo);
+    color: var(--cor-texto);
+}
+
+.filtro:active {
+    transform: scale(0.98);
+}
+
+.contagem {
+    min-width: 24px;
+    padding: 1px 7px;
+    border-radius: var(--raio-pilula);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+    background-color: var(--cor-selecionado);
+}
+
+.filtro[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.filtro[aria-pressed="true"] .contagem {
+    color: var(--cor-primaria);
+    background-color: var(--cor-sobre-primaria);
+}

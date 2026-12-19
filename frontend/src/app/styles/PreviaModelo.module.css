@@ -1,0 +1,56 @@
+.previa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    min-width: 0;
+}
+
+.previa h2 {
+    font-family: var(--fonte-texto);
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: 0;
+}
+
+.previa p {
+    font-size: 14px;
+    color: var(--cor-texto-auxiliar);
+}
+
+.mesa {
+    padding: var(--espaco-3);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-selecionado);
+}
+
+/* Papel do cliente: claro nos dois temas. */
+.moldura {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    aspect-ratio: 210 / 297;
+    border-radius: 4px;
+    background-color: var(--branco);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.folha {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 210mm;
+    transform-origin: 0 0;
+}
+
+@media (min-width: 768px) {
+    .mesa {
+        padding: var(--espaco-5);
+    }
+}
+
+@media (min-width: 1200px) {
+    .previa {
+        position: sticky;
+        top: var(--espaco-6);
+    }
+}

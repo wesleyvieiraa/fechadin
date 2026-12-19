@@ -1,0 +1,88 @@
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.rotulo {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.area {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 96px;
+    padding: 14px var(--espaco-4);
+    border: 2px dashed var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+}
+
+.area:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.area:has(input:focus-visible) {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.area[aria-busy="true"] {
+    opacity: 0.7;
+    cursor: progress;
+}
+
+.area input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.imagem,
+.iniciais {
+    flex-shrink: 0;
+    width: 64px;
+    height: 64px;
+    border-radius: var(--raio-campo);
+}
+
+.imagem {
+    border: 1px solid var(--cor-borda);
+    background-color: var(--branco);
+    object-fit: contain;
+}
+
+.iniciais {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--fonte-titulo);
+    font-size: 26px;
+    font-weight: 800;
+}
+
+.acao {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.apoio,
+.erro {
+    font-size: 14px;
+    color: var(--cor-texto-auxiliar);
+}
+
+.erro {
+    font-weight: 500;
+    color: var(--cor-erro);
+}
+
+.excluir {
+    align-self: flex-start;
+}

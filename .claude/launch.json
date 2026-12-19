@@ -1,0 +1,47 @@
+{
+    "version": "0.0.1",
+    "configurations": [
+        {
+            "name": "fechadin-api",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/backend", "dev"],
+            "port": 3333
+        },
+        {
+            "name": "fechadin-worker",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/backend", "dev:worker"],
+            "port": 3334
+        },
+        {
+            "name": "fechadin-frontend",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/frontend", "dev"],
+            "port": 5173
+        },
+        {
+            "name": "fechadin-frontend-pwa",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/frontend", "preview:pwa"],
+            "port": 4173
+        },
+        {
+            "name": "fechadin-admin",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/frontend-admin", "dev"],
+            "port": 5174
+        },
+        {
+            "name": "fechadin-landing",
+            "runtimeExecutable": "pnpm",
+            "runtimeArgs": ["--filter", "@fechadin/landing", "dev"],
+            "port": 3000
+        },
+        {
+            "name": "fechadin-landing-estatica",
+            "runtimeExecutable": "python",
+            "runtimeArgs": ["-m", "http.server", "3100", "--directory", "landing/out"],
+            "port": 3100
+        }
+    ]
+}

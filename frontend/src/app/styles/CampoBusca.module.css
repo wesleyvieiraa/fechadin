@@ -1,0 +1,47 @@
+.busca {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.busca svg {
+    position: absolute;
+    left: 14px;
+    color: var(--cor-texto-secundario);
+    pointer-events: none;
+    transition: color var(--duracao-media) ease;
+}
+
+.busca:focus-within svg {
+    color: var(--cor-texto);
+}
+
+.busca input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px 0 44px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    transition:
+        border-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease;
+}
+
+.busca input:hover {
+    border-color: var(--cor-texto-secundario);
+}
+
+.busca input::placeholder {
+    font-weight: 400;
+    color: var(--cor-texto-auxiliar);
+}
+
+.busca input:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}

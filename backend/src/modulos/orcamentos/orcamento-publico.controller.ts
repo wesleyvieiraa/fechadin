@@ -1,0 +1,63 @@
+import { esquemaAprovacaoOrcamento, esquemaPedidoAlteracao } from "@fechadin/shared";
+import type { FastifyReply, FastifyRequest } from "fastify";
+
+import { db } from "../../db/conexao";
+import * as TempoRealUtil from "../../tempo-real/tempo-real.util";
+import { obterVisitante } from "../../utils/requisicao";
+import { validarRequest } from "../../utils/validacao";
+import * as OrcamentoPublicoUtil from "./orcamento-publico.util";
+import * as OrcamentosJobs from "./orcamentos.jobs";
+import { esquemaParametrosPublicos } from "./orcamentos.schemas";
+
+export const get = async (request: FastifyRequest, reply: FastifyReply) => {
+    const { token } = validarRequest(esquemaParametrosPublicos, request.params);
+
+    return reply.send(await OrcamentoPublicoUtil.buscar(token));
+};
+
+export const visualizar = async (request: FastifyRequest, reply: FastifyReply) => {
+    const { token } = validarRequest(esquemaParametrosPublicos, request.params);
+
+    const evento = await db.transaction((transacao) =>
+        OrcamentoPublicoUtil.visualizar(transacao, token, obterVisitante(request)),
+    );
+
+    if (evento) {
+        await OrcamentosJobs.enfileirarAviso(evento);
+        TempoRealUtil.emitirParaEmpresa(evento.empresa_id, "orcamento.visualizado", {
+            orcamento_id: evento.orcamento_id,
+        });
+    }
+
+    return reply.status(204).send();
+};
+
+export const aprovar = async (request: FastifyRequest, reply: FastifyReply) => {
+    const { token } = validarRequest(esquemaParametrosPublicos, request.params);
+    const dados = validarRequest(esquemaAprovacaoOrcamento, request.body);
+
+    const evento = await db.transaction((transacao) =>
+        OrcamentoPublicoUtil.aprovar(transacao, token, dados, obterVisitante(request)),
+    );
+
+    await OrcamentosJobs.enfileirarAviso(evento);
+    TempoRealUtil.emitirParaEmpresa(evento.empresa_id, "orcamento.aprovado", { orcamento_id: evento.orcamento_id });
+
+    return reply.send(await OrcamentoPublicoUtil.buscar(token));
+};
+
+export const pedirAlteracao = async (request: FastifyRequest, reply: FastifyReply) => {
+    const { token } = validarRequest(esquemaParametrosPublicos, request.params);
+    const dados = validarRequest(esquemaPedidoAlteracao, request.body);
+
+    const evento = await db.transaction((transacao) =>
+        OrcamentoPublicoUtil.pedirAlteracao(transacao, token, dados, obterVisitante(request)),
+    );
+
+    await OrcamentosJobs.enfileirarAviso(evento);
+    TempoRealUtil.emitirParaEmpresa(evento.empresa_id, "orcamento.alteracao_solicitada", {
+        orcamento_id: evento.orcamento_id,
+    });
+
+    return reply.send(await OrcamentoPublicoUtil.buscar(token));
+};

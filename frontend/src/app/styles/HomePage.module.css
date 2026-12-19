@@ -1,0 +1,39 @@
+.casca {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    padding: var(--espaco-5) var(--espaco-4) calc(96px + env(safe-area-inset-bottom));
+}
+
+/* Tela aberta a partir de uma lista: no celular, sem o menu, ela vai até a base. */
+.interna {
+    padding-top: var(--espaco-2);
+    padding-bottom: 0;
+}
+
+.centro {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
+    max-width: 1160px;
+    margin: 0 auto;
+}
+
+@media (min-width: 768px) {
+    .casca {
+        flex-direction: row;
+        align-items: stretch;
+    }
+
+    .conteudo {
+        padding: var(--espaco-8) 40px;
+    }
+}

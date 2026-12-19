@@ -1,0 +1,160 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797345540361,
+      "tag": "0000_administradores_auditorias",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797347645508,
+      "tag": "0001_extensao_unaccent",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797347647067,
+      "tag": "0002_planos",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797348553540,
+      "tag": "0003_contas_assinaturas",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797350105649,
+      "tag": "0004_cota_diaria",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797351038678,
+      "tag": "0005_dados_empresa",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797352580903,
+      "tag": "0006_orcamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797362208687,
+      "tag": "0007_ramo_outro",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797425115038,
+      "tag": "0008_link_publico",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797435475071,
+      "tag": "0009_conversas-e-ia",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797445811404,
+      "tag": "0010_modelo_orcamento",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797447726128,
+      "tag": "0011_clientes",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797453116793,
+      "tag": "0012_assinatura_pagamentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797455914275,
+      "tag": "0013_perfis_acesso",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797455918369,
+      "tag": "0014_remover_papel_administrador",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797532104457,
+      "tag": "0015_alertas_admin",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797533473059,
+      "tag": "0016_assinatura_eventos",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797535970267,
+      "tag": "0017_eventos_webhook_processado",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797536266837,
+      "tag": "0018_cupons",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797598346963,
+      "tag": "0019_alertas_filas",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797599895172,
+      "tag": "0020_lgpd_retencao_consentimentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797600550185,
+      "tag": "0021_conversoes_anuncio",
+      "breakpoints": true
+    }
+  ]
+}

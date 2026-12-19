@@ -1,0 +1,36 @@
+{
+    "id": "limpeza-pos-obra",
+    "tarefa": "extracao_orcamento",
+    "ramo": "limpeza",
+    "objetivo": "Preço fechado com medida na descrição e CPF do cliente.",
+    "mensagens": [
+        {
+            "texto": "Limpeza pós-obra de uma casa de 120 m² por R$ 1.800 fechado. Cliente Fernanda Lima, CPF 529.982.247-25. Vale por 10 dias.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["fernanda lima"],
+                "telefone": null,
+                "email": null,
+                "documento": "52998224725"
+            },
+            "itens": [
+                {
+                    "descricao": ["limpeza", "obra", "120m"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 180000
+                }
+            ],
+            "pagamento": null,
+            "validade_dias": 10,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 180000
+        }
+    }
+}

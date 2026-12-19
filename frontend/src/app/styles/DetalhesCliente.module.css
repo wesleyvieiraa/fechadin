@@ -1,0 +1,53 @@
+.pagina {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+/* No celular, as ações ficam presas à base da tela, depois do conteúdo. */
+.pagina .acoes {
+    order: 1;
+}
+
+.orcamentos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin-top: var(--espaco-2);
+}
+
+.orcamentos h2 {
+    font-size: 20px;
+}
+
+.semOrcamentos {
+    padding: var(--espaco-6) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    text-align: center;
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie);
+}
+
+.pagina .excluir {
+    align-self: flex-start;
+    min-height: 44px;
+    margin-bottom: var(--espaco-4);
+    color: var(--cor-erro);
+}
+
+.pagina .excluir:hover {
+    background-color: var(--cor-erro-fundo);
+}
+
+@media (min-width: 768px) {
+    .pagina .acoes {
+        flex-direction: row;
+        order: 0;
+        align-items: center;
+    }
+}

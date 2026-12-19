@@ -1,0 +1,263 @@
+import { readdir, readFile } from "node:fs/promises";
+import path from "node:path";
+
+import { StatusMidia } from "@fechadin/shared";
+import { asc, eq } from "drizzle-orm";
+
+import { db } from "../src/db/conexao";
+import { iaModelos, iaPrompts, iaTarefas } from "../src/db/schema";
+import type { ModeloIa } from "../src/integracoes/ia/ia-configuracao.util";
+import * as IaUsoUtil from "../src/integracoes/ia/ia-uso.util";
+import { provedoresIa } from "../src/integracoes/ia/ia.fabrica";
+import { PROMPTS_IA } from "../src/integracoes/ia/ia.prompts";
+import * as IaUtil from "../src/integracoes/ia/ia.util";
+import type * as CambioUtil from "../src/modulos/cambio/cambio.util";
+import * as EntradaIaUtil from "../src/modulos/conversas/entrada-ia.util";
+import * as RascunhoUtil from "../src/modulos/conversas/rascunho.util";
+import { type Caso, esquemaCaso, type TarefaAvaliada } from "./caso.schemas";
+import * as ComparacaoUtil from "./comparacao.util";
+
+const PASTA_CASOS = path.join(import.meta.dirname, "casos");
+
+/** Os evals não pertencem a nenhuma empresa; nada é gravado com este id. */
+const CONTEXTO_EVAL = { empresa_id: "eval" };
+
+export type Cambio = Awaited<ReturnType<typeof CambioUtil.buscarAtual>>;
+
+export type PromptAvaliado = { rotulo: string; versao: number; texto: string };
+
+/** Uma combinação de prompt e modelo, rodada sozinha, sem fallback. */
+export type Variante = {
+    tarefa: TarefaAvaliada;
+    prompt: PromptAvaliado;
+    modelo: ModeloIa;
+    /** Versão ativa com o modelo primário: a referência da comparação. */
+    atual: boolean;
+    sem_chave: boolean;
+    maximo_tokens: number;
+    tempo_limite_ms: number;
+};
+
+export type ResultadoCaso = {
+    caso_id: string;
+    ramo: string;
+    passou: boolean;
+    /** Fração dos campos certos, de 0 a 1. */
+    nota: number;
+    verificacoes: ComparacaoUtil.Verificacao[];
+    custo_usd: number;
+    custo_brl: number | null;
+    latencia_ms: number;
+    tentativas: number;
+    tokens_entrada: number;
+    tokens_saida: number;
+    tokens_cache: number;
+    erro: string | null;
+    saida: unknown;
+};
+
+/** Filtros da linha de comando; lista vazia significa o padrão. */
+export type Filtros = { versoes: string[]; modelos: string[]; casos: string[] };
+
+const lerCaso = async (tarefa: TarefaAvaliada, arquivo: string): Promise<Caso> => {
+    const caminho = path.join(PASTA_CASOS, tarefa, arquivo);
+    const resultado = esquemaCaso.safeParse(JSON.parse(await readFile(caminho, "utf8")));
+
+    if (!resultado.success) {
+        const problemas = resultado.error.issues.map(({ path: campo, message }) => `${campo.join(".")}: ${message}`);
+
+        throw new Error(`Caso inválido em ${tarefa}/${arquivo}:\n  ${problemas.join("\n  ")}`);
+    }
+
+    const caso = resultado.data;
+    const inconsistencia = caso.esperado.orcamento && ComparacaoUtil.conferirTotaisDoCaso(caso.esperado.orcamento);
+
+    if (caso.tarefa !== tarefa || `${caso.id}.json` !== arquivo) {
+        throw new Error(`Caso ${tarefa}/${arquivo}: a pasta precisa ser a tarefa e o arquivo, o id.`);
+    }
+
+    if (inconsistencia) {
+        throw new Error(`Caso ${tarefa}/${arquivo}: ${inconsistencia}`);
+    }
+
+    return caso;
+};
+
+/** Casos da tarefa, validados; com `filtro`, só os ids ou ramos pedidos. */
+export const carregarCasos = async (tarefa: TarefaAvaliada, filtro: string[]): Promise<Caso[]> => {
+    const arquivos = (await readdir(path.join(PASTA_CASOS, tarefa))).filter((nome) => nome.endsWith(".json")).sort();
+    const casos = await Promise.all(arquivos.map((arquivo) => lerCaso(tarefa, arquivo)));
+
+    return filtro.length === 0 ? casos : casos.filter(({ id, ramo }) => filtro.includes(id) || filtro.includes(ramo));
+};
+
+/** Texto que a tarefa recebe, montado pelas mesmas funções da conversa. */
+export const montarTexto = (caso: Caso): string => {
+    const mensagens = caso.mensagens.map(({ texto, midias }) => ({
+        texto,
+        midias: midias.map((midia) => ({ ...midia, status: StatusMidia.PRONTA })),
+    }));
+
+    if (caso.tarefa === "extracao_orcamento") {
+        return EntradaIaUtil.montarMensagens(mensagens);
+    }
+
+    const atual = RascunhoUtil.descreverParaIa(ComparacaoUtil.montarRascunhoAtual(caso));
+
+    return EntradaIaUtil.montarEdicao(atual, mensagens);
+};
+
+const escolherPrompts = async (tarefa: TarefaAvaliada, ativa: number, pedidas: string[]) => {
+    const doBanco = await db
+        .select({ versao: iaPrompts.versao, texto: iaPrompts.texto })
+        .from(iaPrompts)
+        .where(eq(iaPrompts.tarefa, tarefa))
+        .orderBy(asc(iaPrompts.versao));
+    const prompts: PromptAvaliado[] = doBanco.map(({ versao, texto }) => ({ rotulo: `v${versao}`, versao, texto }));
+    const arquivo = PROMPTS_IA[tarefa];
+    const publicado = doBanco.some(({ versao, texto }) => versao === arquivo.versao && texto === arquivo.texto);
+
+    if (!publicado) {
+        prompts.push({ rotulo: `v${arquivo.versao}-arquivo`, versao: arquivo.versao, texto: arquivo.texto });
+    }
+
+    if (pedidas.includes("todas")) {
+        return prompts;
+    }
+
+    if (pedidas.length > 0) {
+        const escolhidos = prompts.filter(
+            ({ rotulo }) => pedidas.includes(rotulo) || pedidas.includes(rotulo.slice(1)),
+        );
+
+        if (escolhidos.length === 0) {
+            throw new Error(
+                `Nenhuma versão de ${tarefa} entre ${pedidas.join(", ")}. Existem: ${prompts.map(({ rotulo }) => rotulo).join(", ")}.`,
+            );
+        }
+
+        return escolhidos;
+    }
+
+    return prompts.filter(({ rotulo }) => rotulo === `v${ativa}` || rotulo.endsWith("-arquivo"));
+};
+
+/**
+ * Combinações a rodar. Sem filtro: a versão ativa no banco, mais a de `ia.prompts.ts` quando ela ainda não foi
+ * publicada, com cada modelo ativo da cadeia da tarefa.
+ */
+export const montarVariantes = async (tarefa: TarefaAvaliada, filtros: Filtros): Promise<Variante[]> => {
+    const [configuracao] = await db.select().from(iaTarefas).where(eq(iaTarefas.tarefa, tarefa));
+
+    if (!configuracao) {
+        throw new Error(`Tarefa de IA sem configuração: ${tarefa}. Rode o db:seed.`);
+    }
+
+    const cadastrados = await db.select().from(iaModelos);
+    const cadeia = [
+        configuracao.modelo_primario_id,
+        configuracao.modelo_fallback_1_id,
+        configuracao.modelo_fallback_2_id,
+    ].filter((id) => id !== null);
+    const modelos =
+        filtros.modelos.length > 0
+            ? cadastrados.filter(({ modelo }) => filtros.modelos.includes(modelo))
+            : cadeia.flatMap((id) => cadastrados.filter((cadastrado) => cadastrado.id === id && cadastrado.ativo));
+    const prompts = await escolherPrompts(tarefa, configuracao.prompt_versao, filtros.versoes);
+
+    if (modelos.length === 0) {
+        throw new Error(`Nenhum modelo cadastrado entre ${filtros.modelos.join(", ")}.`);
+    }
+
+    return prompts.flatMap((prompt) =>
+        modelos.map(({ id, provedor, modelo, precos }) => ({
+            tarefa,
+            prompt,
+            modelo: { provedor, modelo, precos },
+            atual: prompt.rotulo === `v${configuracao.prompt_versao}` && id === configuracao.modelo_primario_id,
+            sem_chave: !provedoresIa[provedor],
+            maximo_tokens: configuracao.maximo_tokens,
+            tempo_limite_ms: configuracao.tempo_limite_ms,
+        })),
+    );
+};
+
+const comparar = (caso: Caso, saida: unknown) => {
+    return caso.tarefa === "extracao_orcamento"
+        ? ComparacaoUtil.compararExtracao(saida as Parameters<typeof ComparacaoUtil.compararExtracao>[0], caso)
+        : ComparacaoUtil.compararEdicao(saida as Parameters<typeof ComparacaoUtil.compararEdicao>[0], caso);
+};
+
+/** Roda um caso numa variante por `IaUtil.executar`, com o custo de todas as tentativas, inclusive as que falharam. */
+export const executarCaso = async (caso: Caso, variante: Variante, cambio: Cambio): Promise<ResultadoCaso> => {
+    const tentativas: IaUsoUtil.TentativaIa[] = [];
+    const configuracao = {
+        modelos: [variante.modelo],
+        maximo_tokens: variante.maximo_tokens,
+        tempo_limite_ms: variante.tempo_limite_ms,
+        prompt_versao: variante.prompt.versao,
+        instrucoes: variante.prompt.texto,
+    };
+    const inicio = Date.now();
+    let saida: unknown = null;
+    let erro: string | null = null;
+
+    try {
+        saida = await IaUtil.executar(caso.tarefa, { texto: montarTexto(caso), imagens: [] }, CONTEXTO_EVAL, {
+            configuracao,
+            aoRegistrar: (tentativa) => tentativas.push(tentativa),
+        });
+    } catch (falha) {
+        erro = falha instanceof Error ? falha.message : String(falha);
+    }
+
+    const latenciaMs = Date.now() - inicio;
+    const custoUsd = tentativas.reduce(
+        (soma, { consumo }) => soma + IaUsoUtil.calcularCustoUsd(consumo, variante.modelo.precos),
+        0,
+    );
+    const somar = (campo: "tokens_entrada" | "tokens_saida" | "tokens_cache") => {
+        return tentativas.reduce((soma, { consumo }) => soma + consumo[campo], 0);
+    };
+    const verificacoes = erro ? [] : comparar(caso, saida);
+    const certas = verificacoes.filter(({ ok }) => ok).length;
+
+    return {
+        caso_id: caso.id,
+        ramo: caso.ramo,
+        passou: !erro && certas === verificacoes.length,
+        nota: verificacoes.length === 0 ? 0 : certas / verificacoes.length,
+        verificacoes,
+        custo_usd: custoUsd,
+        custo_brl: IaUsoUtil.converterParaReais(custoUsd, cambio),
+        latencia_ms: latenciaMs,
+        tentativas: tentativas.length,
+        tokens_entrada: somar("tokens_entrada"),
+        tokens_saida: somar("tokens_saida"),
+        tokens_cache: somar("tokens_cache"),
+        erro,
+        saida,
+    };
+};
+
+/** Roda `tarefas` com no máximo `limite` ao mesmo tempo, mantendo a ordem dos resultados. */
+export const executarEmParalelo = async <Resultado>(
+    tarefas: (() => Promise<Resultado>)[],
+    limite: number,
+): Promise<Resultado[]> => {
+    const resultados: Resultado[] = new Array(tarefas.length);
+    let proxima = 0;
+
+    const trabalhar = async () => {
+        while (proxima < tarefas.length) {
+            const posicao = proxima;
+
+            proxima += 1;
+            resultados[posicao] = await tarefas[posicao]!();
+        }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(limite, tarefas.length) }, trabalhar));
+
+    return resultados;
+};

@@ -1,0 +1,1 @@
+ALTER TABLE "eventos_webhook" ADD COLUMN "processado_em" timestamp with time zone;

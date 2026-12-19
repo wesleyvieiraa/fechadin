@@ -1,0 +1,42 @@
+.modal {
+    width: min(560px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-folha);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.modal::backdrop {
+    background-color: rgb(26 27 31 / 45%);
+}
+
+.cabecalho,
+.rodape {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-4) var(--espaco-5);
+}
+
+.cabecalho {
+    justify-content: space-between;
+    border-bottom: 2px dashed var(--cor-picote);
+}
+
+.titulo {
+    font-size: 21px;
+}
+
+.corpo {
+    padding: var(--espaco-5);
+}
+
+.rodape {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-top: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie-suave);
+}

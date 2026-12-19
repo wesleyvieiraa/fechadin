@@ -1,0 +1,25 @@
+.sugestoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.sugestoes button {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pilula);
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-media) ease,
+        border-color var(--duracao-media) ease;
+}
+
+.sugestoes button:hover {
+    border-color: var(--cor-borda-campo);
+    background-color: var(--cor-selecionado);
+}

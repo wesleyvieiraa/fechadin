@@ -1,0 +1,32 @@
+.carregando {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-3);
+    min-height: 50vh;
+    color: var(--cor-texto-secundario);
+    animation: surgir var(--duracao-media) ease 0.25s backwards;
+}
+
+.giro {
+    width: 24px;
+    height: 24px;
+    border: 3px solid var(--cor-borda);
+    border-top-color: var(--cor-primaria);
+    border-radius: 50%;
+    animation: girar 0.8s linear infinite;
+}
+
+/* O atraso evita piscar a espera quando a resposta chega logo. */
+@keyframes surgir {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}

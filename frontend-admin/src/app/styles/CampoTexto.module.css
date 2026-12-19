@@ -1,0 +1,113 @@
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.entrada {
+    position: relative;
+    display: flex;
+}
+
+.entrada input,
+.entrada select,
+.entrada textarea {
+    width: 100%;
+    min-height: 48px;
+    padding: 0 14px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.entrada input::placeholder {
+    font-weight: 400;
+    color: var(--cor-texto-auxiliar);
+}
+
+.entrada input[type="password"],
+.entrada input:has(+ button) {
+    padding-right: 52px;
+}
+
+.entrada input:focus,
+.entrada select:focus,
+.entrada textarea:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.entrada input[aria-invalid="true"],
+.entrada select[aria-invalid="true"],
+.entrada textarea[aria-invalid="true"] {
+    border-color: var(--cor-erro);
+}
+
+.mostrarSenha {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+}
+
+.apoio,
+.erro {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.erro {
+    font-weight: 500;
+    color: var(--cor-erro);
+}
+
+.entrada textarea {
+    min-height: 120px;
+    padding: 12px 14px;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.entrada textarea.monoespacado {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 14px;
+    font-weight: 400;
+}
+
+.prefixo {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.entrada input.comPrefixo {
+    padding-left: 48px;
+}
+
+.entrada input:hover:not(:focus),
+.entrada select:hover:not(:focus),
+.entrada textarea:hover:not(:focus) {
+    border-color: var(--cor-texto-secundario);
+}

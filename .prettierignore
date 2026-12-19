@@ -1,0 +1,11 @@
+node_modules
+dist
+out
+.next
+.turbo
+coverage
+pnpm-lock.yaml
+backend/src/db/migrations
+next-env.d.ts
+docs
+backend/evals/resultados

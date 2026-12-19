@@ -1,0 +1,215 @@
+/* Tokens do design system (ver frontend/DESIGN.md). O mesmo bloco :root existe no frontend, no frontend-admin e na landing. */
+:root {
+    --grafite-50: #f7f7f5;
+    --grafite-100: #efefec;
+    --grafite-200: #e8e6e1;
+    --grafite-300: #d8d7d2;
+    --grafite-400: #bdbcb6;
+    --grafite-500: #8c8e94;
+    --grafite-600: #66686f;
+    --grafite-700: #4d4f57;
+    --grafite-800: #2b2d33;
+    --grafite-900: #1a1b1f;
+    --grafite-950: #121317;
+
+    --verde-100: #e0f0e3;
+    --verde-700: #27703f;
+    --verde-800: #1e5831;
+
+    --laranja-50: #fff1e6;
+    --laranja-100: #ffe8d6;
+    --laranja-300: #f5a26b;
+    --laranja-500: #f26b1d;
+    --laranja-800: #8a3b00;
+
+    --vermelho-100: #fbe3df;
+    --vermelho-600: #b4261c;
+    --vermelho-700: #a11f16;
+
+    --branco: #ffffff;
+
+    --cor-primaria: var(--grafite-800);
+    --cor-primaria-hover: var(--grafite-950);
+    --cor-sobre-primaria: var(--branco);
+    --cor-dinheiro: var(--verde-700);
+    --cor-dinheiro-hover: var(--verde-800);
+    --cor-sobre-dinheiro: var(--branco);
+    --cor-destaque: var(--laranja-500);
+    --cor-sobre-destaque: var(--grafite-900);
+    --cor-numerador: var(--vermelho-600);
+
+    --cor-fundo: var(--grafite-100);
+    --cor-superficie: var(--branco);
+    --cor-superficie-suave: var(--grafite-50);
+    --cor-selecionado: var(--grafite-200);
+
+    --cor-texto: var(--grafite-900);
+    --cor-texto-secundario: var(--grafite-700);
+    --cor-texto-auxiliar: var(--grafite-600);
+
+    --cor-borda: var(--grafite-300);
+    --cor-borda-linha: #e6e5e1;
+    --cor-borda-campo: var(--grafite-500);
+    --cor-picote: var(--grafite-400);
+
+    --cor-sucesso: var(--verde-700);
+    --cor-sucesso-fundo: var(--verde-100);
+    --cor-alerta: var(--laranja-800);
+    --cor-alerta-fundo: var(--laranja-100);
+    --cor-erro: var(--vermelho-700);
+    --cor-erro-fundo: var(--vermelho-100);
+    --cor-foco: var(--laranja-300);
+
+    --fonte-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    --fonte-texto: "Barlow", system-ui, sans-serif;
+    --fonte-carimbo: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
+    --espaco-1: 4px;
+    --espaco-2: 8px;
+    --espaco-3: 12px;
+    --espaco-4: 16px;
+    --espaco-5: 20px;
+    --espaco-6: 24px;
+    --espaco-8: 32px;
+    --espaco-12: 48px;
+    --espaco-16: 64px;
+
+    --raio-carimbo: 6px;
+    --raio-item: 10px;
+    --raio-campo: 12px;
+    --raio-folha: 16px;
+    --raio-pilula: 999px;
+
+    --sombra-folha: 0 2px 6px rgb(26 27 31 / 8%);
+    --sombra-flutuante: 0 10px 30px rgb(26 27 31 / 18%);
+    --sombra-barra: 0 -4px 12px rgb(26 27 31 / 6%);
+
+    --duracao-rapida: 0.12s;
+    --duracao-media: 0.2s;
+    --duracao-entrada: 0.32s;
+    --curva-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tom do admin: mesmos aliases da plataforma, um degrau mais escuros. */
+:root {
+    --cor-primaria: var(--grafite-900);
+    --cor-fundo: #e3e2dd;
+    --cor-superficie-suave: #f1f0ed;
+    --cor-selecionado: #dad8d2;
+    --cor-borda: #c9c7c1;
+    --cor-borda-linha: #dad9d4;
+    --cor-texto-secundario: #43454c;
+    --cor-texto-auxiliar: #595b62;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fonte-texto);
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--cor-texto);
+    background-color: var(--cor-fundo);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+p {
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+a {
+    color: var(--cor-primaria);
+}
+
+a:hover {
+    color: var(--cor-primaria-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--cor-texto);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--cor-foco);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* SweetAlert2 */
+.swal2-container .swal2-popup {
+    width: 27em;
+    padding: 28px 24px 24px;
+    border-radius: var(--raio-folha);
+    font-family: var(--fonte-texto);
+    color: var(--cor-texto-secundario);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.swal2-container .swal2-title {
+    padding: 0;
+    font-family: var(--fonte-titulo);
+    font-size: 21px;
+    font-weight: 800;
+    color: var(--cor-texto);
+}
+
+.swal2-container .swal2-html-container {
+    margin: 8px 0 0;
+    padding: 0;
+    font-size: 16px;
+}
+
+.swal2-container .swal2-actions {
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.swal2-container .swal2-styled {
+    min-height: 44px;
+    margin: 0;
+    padding: 0 18px;
+    border-radius: var(--raio-campo);
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.swal2-container .swal2-styled.swal2-confirm {
+    background-color: var(--cor-primaria);
+}
+
+.swal2-container .swal2-styled.swal2-cancel {
+    border: 2px solid var(--cor-borda);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.swal2-container .swal2-icon-warning .swal2-styled.swal2-confirm {
+    background-color: var(--cor-erro);
+}

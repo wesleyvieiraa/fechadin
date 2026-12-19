@@ -1,0 +1,54 @@
+{
+    "id": "mecanica-revisao",
+    "tarefa": "extracao_orcamento",
+    "ramo": "mecânica",
+    "objetivo": "Lista com unidade em litros, garantia e validade.",
+    "mensagens": [
+        {
+            "texto": "Revisão do Gol do Ricardo:\n- troca de óleo 5W30, 4 litros a 42 o litro\n- filtro de óleo 38\n- filtro de ar 55\n- mão de obra 120\nGarantia de 3 meses. Validade 7 dias.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["ricardo"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["oleo", "5w30"],
+                    "quantidade": 4,
+                    "unidade": ["l", "lt", "litro", "litros"],
+                    "valor_unitario_centavos": 4200
+                },
+                {
+                    "descricao": ["filtro", "oleo"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 3800
+                },
+                {
+                    "descricao": ["filtro", "ar"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 5500
+                },
+                {
+                    "descricao": ["mao de obra"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 12000
+                }
+            ],
+            "pagamento": null,
+            "validade_dias": 7,
+            "observacoes": ["3 meses"],
+            "desconto_centavos": 0,
+            "total_centavos": 38100
+        }
+    }
+}

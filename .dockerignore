@@ -1,0 +1,22 @@
+# Contexto do build das imagens do backend (backend/Dockerfile): só manifestos, packages/ e backend/.
+**/node_modules
+**/dist
+**/out
+**/.next
+**/.turbo
+**/coverage
+**/*.tsbuildinfo
+**/.env
+**/.env.*
+!**/.env.example
+**/*.log
+.git
+.github
+.claude
+docs
+infra
+frontend
+frontend-admin
+landing
+backend/arquivos-locais
+backend/evolution-qr.png

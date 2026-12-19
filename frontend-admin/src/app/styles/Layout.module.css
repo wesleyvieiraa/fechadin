@@ -1,0 +1,26 @@
+.app {
+    display: flex;
+    min-height: 100vh;
+}
+
+.principal {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .conteudo {
+        gap: var(--espaco-6);
+        padding: var(--espaco-8);
+    }
+}

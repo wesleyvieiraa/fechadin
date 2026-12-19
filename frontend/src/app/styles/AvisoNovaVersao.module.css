@@ -1,0 +1,117 @@
+.aviso {
+    position: fixed;
+    top: calc(var(--espaco-3) + env(safe-area-inset-top));
+    right: var(--espaco-3);
+    left: var(--espaco-3);
+    z-index: 100;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-3) var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+    animation: descer var(--duracao-entrada) var(--curva-saida);
+}
+
+@keyframes descer {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+}
+
+.icone {
+    display: none;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--raio-item);
+    color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.texto {
+    display: flex;
+    flex: 1 1 calc(100% - 56px);
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.texto strong {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--cor-texto);
+}
+
+.atualizar {
+    order: 3;
+    width: 100%;
+}
+
+.fechar {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-media),
+        color var(--duracao-media),
+        transform var(--duracao-rapida);
+}
+
+.fechar:hover {
+    color: var(--cor-texto);
+    background-color: var(--cor-selecionado);
+}
+
+.fechar:active {
+    transform: scale(0.94);
+}
+
+@keyframes subir {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 8px);
+    }
+}
+
+@media (min-width: 768px) {
+    .aviso {
+        top: auto;
+        right: auto;
+        bottom: var(--espaco-6);
+        left: 50%;
+        flex-wrap: nowrap;
+        width: min(560px, calc(100% - var(--espaco-12)));
+        transform: translateX(-50%);
+        animation-name: subir;
+    }
+
+    .icone {
+        display: grid;
+    }
+
+    .texto {
+        flex: 1;
+    }
+
+    .atualizar {
+        order: 0;
+        flex-shrink: 0;
+        width: auto;
+    }
+}

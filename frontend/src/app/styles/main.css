@@ -1,0 +1,219 @@
+/* Tokens do design system (ver frontend/DESIGN.md). O mesmo bloco :root existe no frontend, no frontend-admin e na landing. */
+:root {
+    --grafite-50: #f7f7f5;
+    --grafite-100: #efefec;
+    --grafite-200: #e8e6e1;
+    --grafite-300: #d8d7d2;
+    --grafite-400: #bdbcb6;
+    --grafite-500: #8c8e94;
+    --grafite-600: #66686f;
+    --grafite-700: #4d4f57;
+    --grafite-800: #2b2d33;
+    --grafite-900: #1a1b1f;
+    --grafite-950: #121317;
+
+    --verde-100: #e0f0e3;
+    --verde-700: #27703f;
+    --verde-800: #1e5831;
+
+    --laranja-50: #fff1e6;
+    --laranja-100: #ffe8d6;
+    --laranja-300: #f5a26b;
+    --laranja-500: #f26b1d;
+    --laranja-800: #8a3b00;
+
+    --vermelho-100: #fbe3df;
+    --vermelho-600: #b4261c;
+    --vermelho-700: #a11f16;
+
+    --branco: #ffffff;
+
+    --cor-primaria: var(--grafite-800);
+    --cor-primaria-hover: var(--grafite-950);
+    --cor-sobre-primaria: var(--branco);
+    --cor-dinheiro: var(--verde-700);
+    --cor-dinheiro-hover: var(--verde-800);
+    --cor-sobre-dinheiro: var(--branco);
+    --cor-destaque: var(--laranja-500);
+    --cor-sobre-destaque: var(--grafite-900);
+    --cor-numerador: var(--vermelho-600);
+
+    --cor-fundo: var(--grafite-100);
+    --cor-superficie: var(--branco);
+    --cor-superficie-suave: var(--grafite-50);
+    --cor-selecionado: var(--grafite-200);
+
+    --cor-texto: var(--grafite-900);
+    --cor-texto-secundario: var(--grafite-700);
+    --cor-texto-auxiliar: var(--grafite-600);
+
+    --cor-borda: var(--grafite-300);
+    --cor-borda-linha: #e6e5e1;
+    --cor-borda-campo: var(--grafite-500);
+    --cor-picote: var(--grafite-400);
+
+    --cor-sucesso: var(--verde-700);
+    --cor-sucesso-fundo: var(--verde-100);
+    --cor-alerta: var(--laranja-800);
+    --cor-alerta-fundo: var(--laranja-100);
+    --cor-erro: var(--vermelho-700);
+    --cor-erro-fundo: var(--vermelho-100);
+    --cor-foco: var(--laranja-300);
+
+    --fonte-titulo: "Bricolage Grotesque Variable", system-ui, sans-serif;
+    --fonte-texto: "Barlow", system-ui, sans-serif;
+    --fonte-carimbo: "Barlow Condensed", "Barlow", system-ui, sans-serif;
+
+    --espaco-1: 4px;
+    --espaco-2: 8px;
+    --espaco-3: 12px;
+    --espaco-4: 16px;
+    --espaco-5: 20px;
+    --espaco-6: 24px;
+    --espaco-8: 32px;
+    --espaco-12: 48px;
+    --espaco-16: 64px;
+
+    --raio-carimbo: 6px;
+    --raio-item: 10px;
+    --raio-campo: 12px;
+    --raio-folha: 16px;
+    --raio-pilula: 999px;
+
+    --sombra-folha: 0 2px 6px rgb(26 27 31 / 8%);
+    --sombra-flutuante: 0 10px 30px rgb(26 27 31 / 18%);
+    --sombra-barra: 0 -4px 12px rgb(26 27 31 / 6%);
+
+    --duracao-rapida: 0.12s;
+    --duracao-media: 0.2s;
+    --duracao-entrada: 0.32s;
+    --curva-saida: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Tema escuro: só os aliases mudam. O atributo é definido no index.html e em utils/tema.ts. */
+:root[data-tema="escuro"] {
+    color-scheme: dark;
+
+    --cor-primaria: var(--grafite-200);
+    --cor-primaria-hover: var(--branco);
+    --cor-sobre-primaria: var(--grafite-900);
+    --cor-dinheiro: #7fcf98;
+    --cor-dinheiro-hover: #a3dfb5;
+    --cor-sobre-dinheiro: var(--grafite-900);
+    --cor-numerador: #ff8f82;
+
+    --cor-fundo: var(--grafite-950);
+    --cor-superficie: #1f2025;
+    --cor-superficie-suave: #25262c;
+    --cor-selecionado: #32343b;
+
+    --cor-texto: #f2f1ed;
+    --cor-texto-secundario: #c6c5c0;
+    --cor-texto-auxiliar: #a3a4a8;
+
+    --cor-borda: #3b3d45;
+    --cor-borda-linha: var(--grafite-800);
+    --cor-borda-campo: #7b7d85;
+    --cor-picote: #5a5c64;
+
+    --cor-sucesso: #7fcf98;
+    --cor-sucesso-fundo: #17301f;
+    --cor-alerta: #ffb98a;
+    --cor-alerta-fundo: #3a2212;
+    --cor-erro: #ff9d92;
+    --cor-erro-fundo: #3d1b18;
+    --cor-foco: #a65a25;
+
+    --sombra-folha: 0 2px 6px rgb(0 0 0 / 40%);
+    --sombra-flutuante: 0 10px 30px rgb(0 0 0 / 55%);
+    --sombra-barra: 0 -4px 12px rgb(0 0 0 / 35%);
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fonte-texto);
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--cor-texto);
+    background-color: var(--cor-fundo);
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+    margin: 0;
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+}
+
+p {
+    margin: 0;
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+}
+
+/* Sem peso na cascata, para a classe do componente definir a própria cor. */
+:where(a) {
+    color: var(--cor-primaria);
+}
+
+:where(a:hover) {
+    color: var(--cor-primaria-hover);
+}
+
+:focus-visible {
+    outline: 2px solid var(--cor-texto);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px var(--cor-foco);
+}
+
+/* Conteúdo que aparece na tela; em lista, `--ordem` atrasa cada linha um pouco mais que a anterior. */
+.ds-entrada {
+    animation: ds-entrar var(--duracao-entrada) var(--curva-saida) backwards;
+    animation-delay: calc(min(var(--ordem, 0), 8) * 35ms);
+}
+
+/* Valor que muda no lugar; o elemento precisa de uma `key` com o valor para a animação repetir. */
+.ds-troca {
+    display: inline-block;
+    animation: ds-trocar var(--duracao-media) var(--curva-saida);
+}
+
+@keyframes ds-entrar {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@keyframes ds-trocar {
+    from {
+        opacity: 0.35;
+        transform: translateY(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

@@ -1,0 +1,134 @@
+.resumo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+}
+
+.metricas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    overflow: hidden;
+    background-color: var(--cor-superficie);
+}
+
+.mes {
+    grid-column: 1 / -1;
+    padding: 10px var(--espaco-4);
+    border-bottom: 2px dashed var(--cor-picote);
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie-suave);
+}
+
+.mes::first-letter {
+    text-transform: uppercase;
+}
+
+.metrica {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--espaco-3) var(--espaco-4);
+}
+
+.metrica:last-child {
+    border-left: 1px solid var(--cor-borda-linha);
+}
+
+.metrica h2 {
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--cor-texto-secundario);
+}
+
+.metrica strong {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.metrica > span {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.dinheiro {
+    grid-column: 1 / -1;
+    padding: 14px var(--espaco-4);
+    border-bottom: 1px solid var(--cor-borda-linha);
+}
+
+.dinheiro strong {
+    font-size: clamp(28px, 10vw, 40px);
+    color: var(--cor-dinheiro);
+}
+
+.metrica .subiu {
+    font-weight: 600;
+    color: var(--cor-dinheiro);
+}
+
+.metrica .espera {
+    width: 70%;
+    height: 24px;
+    margin: var(--espaco-2) 0 var(--espaco-3);
+    border-radius: var(--raio-carimbo);
+    background-color: var(--cor-borda);
+    animation: pulsar 1.4s ease-in-out infinite;
+}
+
+@keyframes pulsar {
+    0%,
+    100% {
+        opacity: 0.45;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* No computador, a folha vira três cartões do mesmo tamanho; o mês já está no cabeçalho da página. */
+@media (min-width: 992px) {
+    .metricas {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--espaco-4);
+        border: 0;
+        border-radius: 0;
+        overflow: visible;
+        background: none;
+    }
+
+    .mes {
+        display: none;
+    }
+
+    .metricas .metrica {
+        container-type: inline-size;
+        grid-column: auto;
+        gap: var(--espaco-1);
+        padding: 18px var(--espaco-5);
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio-folha);
+        background-color: var(--cor-superficie);
+    }
+
+    .metrica h2 {
+        font-size: 16px;
+    }
+
+    .metrica strong {
+        font-size: clamp(20px, 13cqi, 36px);
+    }
+
+    .metrica > span {
+        font-size: 15px;
+    }
+}

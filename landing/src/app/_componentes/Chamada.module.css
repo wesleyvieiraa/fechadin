@@ -1,0 +1,22 @@
+.chamada {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 56px;
+    padding: 0 var(--espaco-6);
+    border-radius: var(--raio-campo);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cor-sobre-destaque);
+    background-color: var(--cor-destaque);
+    text-decoration: none;
+    transition:
+        background-color var(--duracao-rapida),
+        transform var(--duracao-media) var(--curva-saida);
+}
+
+.chamada:hover {
+    color: var(--cor-sobre-destaque);
+    background-color: var(--laranja-300);
+    transform: translateY(-1px);
+}

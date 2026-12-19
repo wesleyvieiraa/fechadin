@@ -155,3 +155,18 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Arquivos enviados em desenvolvimento (ARMAZENAMENTO_PROVEDOR=local)
+backend/arquivos-locais/
+
+# Resultados dos evals da IA (pnpm eval)
+backend/evals/resultados/
+
+# QR code da conexão do Evolution Go
+backend/evolution-qr.png
+
+# Cloudflare Origin Certificate do Caddy de produção (só no servidor)
+infra/certificados/
+
+# Especificação e marca, mantidas só na máquina local
+docs/

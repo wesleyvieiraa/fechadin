@@ -1,0 +1,55 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--espaco-4);
+}
+
+.graficos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--espaco-4);
+}
+
+.esqueleto {
+    height: 244px;
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-borda-linha);
+    animation: pulsar 1.4s ease-in-out infinite;
+}
+
+.nota {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaco-2);
+    font-size: 13px;
+    color: var(--cor-texto-auxiliar);
+}
+
+.nota svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+}
+
+@keyframes pulsar {
+    50% {
+        opacity: 0.45;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .esqueleto {
+        animation: none;
+    }
+}
+
+@media (min-width: 1200px) {
+    .graficos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

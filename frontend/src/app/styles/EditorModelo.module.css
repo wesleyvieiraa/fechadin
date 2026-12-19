@@ -1,0 +1,65 @@
+.editor,
+.colunas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.amostra {
+    font-size: 26px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+/* No celular fica acima da navegação, que é fixa na base. */
+.rodape {
+    position: sticky;
+    bottom: calc(80px + env(safe-area-inset-bottom));
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.rodape:empty {
+    display: none;
+}
+
+.barra {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    padding: 10px 10px 10px var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.barra > span {
+    flex: 1;
+    min-width: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+.barra button {
+    width: auto;
+    padding: 0 var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .rodape {
+        bottom: var(--espaco-4);
+    }
+}
+
+@media (min-width: 1200px) {
+    .colunas {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--espaco-6);
+        align-items: start;
+    }
+}

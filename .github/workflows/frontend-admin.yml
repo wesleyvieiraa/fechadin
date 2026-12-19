@@ -1,0 +1,34 @@
+# Push na main com mudança em frontend-admin/ ou em packages/: build e publicação no Cloudflare Pages (fechadin-admin).
+name: frontend-admin
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend-admin/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "turbo.json"
+      - ".github/workflows/frontend-admin.yml"
+      - ".github/workflows/_publicar-pages.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-frontend-admin
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  publicar:
+    uses: ./.github/workflows/_publicar-pages.yml
+    with:
+      pacote: "@fechadin/frontend-admin"
+      pasta: frontend-admin
+      saida: frontend-admin/dist
+      projeto: fechadin-admin
+    secrets: inherit

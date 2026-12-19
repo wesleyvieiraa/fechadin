@@ -1,0 +1,140 @@
+# Push na main com mudança no backend, em packages/ ou na infra: testes e lint, depois deploy por SSH no EC2.
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "packages/**"
+      - "infra/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - "tsconfig.base.json"
+      - "turbo.json"
+      - ".dockerignore"
+      - ".github/workflows/backend.yml"
+  workflow_dispatch:
+
+# Um deploy por vez; o seguinte espera o anterior terminar em vez de cancelá-lo no meio de uma migration.
+concurrency:
+  group: deploy-backend
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # Mesmas portas do infra/docker-compose.dev.yml, que o vitest.config.ts usa.
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: fechadin
+          POSTGRES_USER: fechadin
+          POSTGRES_PASSWORD: fechadin
+        ports:
+          - 5434:5432
+        options: >-
+          --health-cmd "pg_isready -U fechadin -d fechadin"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6380:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm turbo run typecheck test --filter=@fechadin/backend...
+
+  deploy:
+    needs: verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      PASTA_SERVIDOR: /opt/fechadin
+    steps:
+      - name: Chave SSH
+        env:
+          SSH_CHAVE_PRIVADA: ${{ secrets.SSH_CHAVE_PRIVADA }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_CHAVE_PRIVADA" > ~/.ssh/id_ed25519
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/id_ed25519 ~/.ssh/known_hosts
+
+      - name: Pull, build, backup, migrations e up
+        env:
+          SSH_USUARIO: ${{ secrets.SSH_USUARIO }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+        run: |
+          ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$SSH_USUARIO@$SSH_HOST" \
+            "PASTA_SERVIDOR=$PASTA_SERVIDOR bash -s" <<'REMOTO'
+          set -euo pipefail
+          cd "$PASTA_SERVIDOR"
+          compose=(docker compose -f infra/docker-compose.prod.yml --profile ferramentas)
+
+          echo "::group::git pull"
+          git pull --ff-only origin main
+          echo "::endgroup::"
+
+          echo "::group::Build"
+          "${compose[@]}" build api worker migracao
+          echo "::endgroup::"
+
+          # Depois do build: o backup roda na imagem nova do worker, com o mesmo código do job diário banco.backup.
+          # Antes das migrations, que são o que pode estragar o banco.
+          echo "::group::Backup do banco"
+          bash infra/scripts/backup.sh deploy
+          echo "::endgroup::"
+
+          echo "::group::Migrations"
+          "${compose[@]}" run --rm migracao
+          echo "::endgroup::"
+
+          echo "::group::up -d"
+          docker compose -f infra/docker-compose.prod.yml up -d --remove-orphans
+          echo "::endgroup::"
+
+          echo "::group::Checagem do /health"
+          for tentativa in $(seq 1 30); do
+            if docker compose -f infra/docker-compose.prod.yml exec -T api \
+                 node -e "fetch('http://localhost:3333/health').then((resposta) => process.exit(resposta.ok ? 0 : 1)).catch(() => process.exit(1))" \
+               && curl -fsSk --resolve api.fechadin.com.br:443:127.0.0.1 https://api.fechadin.com.br/health; then
+              echo
+              echo "Saudável na tentativa $tentativa."
+              docker image prune -f > /dev/null
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::endgroup::"
+
+          echo "::error::/health não respondeu 200 em 60 s"
+          docker compose -f infra/docker-compose.prod.yml ps
+          docker compose -f infra/docker-compose.prod.yml logs --tail=100 api
+          exit 1
+          REMOTO
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519

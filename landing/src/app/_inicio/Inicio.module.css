@@ -1,0 +1,244 @@
+.abertura {
+    color: var(--branco);
+    background-color: var(--cor-primaria);
+}
+
+.conteudoAbertura {
+    display: grid;
+    gap: var(--espaco-12);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--espaco-8) var(--espaco-5) var(--espaco-16);
+}
+
+.textoAbertura {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+}
+
+.textoAbertura h1 {
+    max-width: 11ch;
+    font-size: clamp(42px, 6.4vw, 76px);
+    line-height: 1;
+    text-wrap: balance;
+}
+
+.textoAbertura p {
+    max-width: 52ch;
+    font-size: 19px;
+    color: var(--grafite-200);
+}
+
+.acaoAbertura {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3) var(--espaco-5);
+    color: var(--grafite-200);
+}
+
+.secao {
+    display: grid;
+    gap: var(--espaco-8);
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: var(--espaco-16) var(--espaco-5);
+}
+
+.cabecalhoSecao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+}
+
+.cabecalhoSecao h2 {
+    max-width: 18ch;
+    font-size: clamp(32px, 4vw, 48px);
+    line-height: 1.05;
+    text-wrap: balance;
+}
+
+.cabecalhoSecao p {
+    max-width: 48ch;
+    font-size: 18px;
+    color: var(--cor-texto-secundario);
+}
+
+.formatos {
+    margin: 0;
+    border-top: 2px dashed var(--cor-picote);
+}
+
+.formatos div {
+    display: grid;
+    grid-template-columns: 88px minmax(0, 1fr);
+    align-items: baseline;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4) 0;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.formatos dt {
+    font-family: var(--fonte-titulo);
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.formatos dd {
+    margin: 0;
+    font-size: 18px;
+    color: var(--cor-texto-secundario);
+}
+
+.faixaClara {
+    background-color: var(--cor-superficie);
+}
+
+.passos {
+    display: grid;
+    gap: var(--espaco-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: passo;
+}
+
+.passos li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding-top: var(--espaco-4);
+    border-top: 2px dashed var(--cor-picote);
+    counter-increment: passo;
+}
+
+.passos li::before {
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--cor-numerador);
+    content: "Nº " counter(passo);
+}
+
+.passos h3,
+.beneficios h3 {
+    font-size: 24px;
+}
+
+.passos p,
+.beneficios p {
+    font-size: 17px;
+    color: var(--cor-texto-secundario);
+}
+
+.beneficios {
+    display: grid;
+    gap: var(--espaco-4);
+}
+
+.beneficios article {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    padding: var(--espaco-6) var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.beneficios .beneficioPrincipal {
+    border-color: var(--cor-dinheiro);
+    color: var(--branco);
+    background-color: var(--cor-dinheiro);
+}
+
+.beneficios .beneficioPrincipal p {
+    color: var(--verde-100);
+}
+
+.emBreve {
+    display: inline-block;
+    margin-left: var(--espaco-1);
+    padding: 2px 10px;
+    border: 1px solid currentColor;
+    border-radius: var(--raio-pilula);
+    font-family: var(--fonte-texto);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.5;
+    letter-spacing: 0;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.ramos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.ramos a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pilula);
+    font-weight: 600;
+    color: var(--cor-texto);
+    text-decoration: none;
+    background-color: var(--cor-superficie);
+    transition:
+        border-color var(--duracao-rapida),
+        background-color var(--duracao-rapida);
+}
+
+.ramos a:hover {
+    border-color: var(--cor-primaria);
+    color: var(--cor-texto);
+}
+
+.ramos .ramoGerador {
+    border-style: dashed;
+    border-color: var(--cor-primaria);
+    background-color: transparent;
+}
+
+.maisDetalhes {
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .formatos div {
+        grid-template-columns: 160px minmax(0, 1fr);
+    }
+
+    .passos {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .beneficios {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .beneficios article {
+        padding: var(--espaco-8);
+    }
+}
+
+@media (min-width: 992px) {
+    .conteudoAbertura {
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+        align-items: center;
+        padding-top: var(--espaco-12);
+    }
+
+    .secao {
+        padding-top: 88px;
+        padding-bottom: 88px;
+    }
+}

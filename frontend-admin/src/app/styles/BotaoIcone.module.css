@@ -1,0 +1,32 @@
+.botao {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-item);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+.botao:hover:not(:disabled) {
+    background-color: var(--cor-selecionado);
+}
+
+.botao:disabled {
+    color: var(--cor-borda-campo);
+    cursor: not-allowed;
+}
+
+.perigo {
+    color: var(--cor-erro);
+}
+
+.perigo:hover:not(:disabled) {
+    background-color: var(--cor-erro-fundo);
+}

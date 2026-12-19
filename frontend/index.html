@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="robots" content="noindex, nofollow" />
+        <meta name="theme-color" content="#2b2d33" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
+        <title>FechaDin</title>
+        <script>
+            // Aplica o tema antes da primeira pintura; a mesma regra está em src/app/utils/tema.ts.
+            (function () {
+                var tema = null;
+
+                try {
+                    tema = localStorage.getItem("fechadin:tema");
+                } catch (erro) {}
+
+                if (tema !== "claro" && tema !== "escuro") {
+                    tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
+                }
+
+                // O link público usa a cor da empresa, sempre sobre fundo claro.
+                if (location.pathname.indexOf("/o/") === 0) {
+                    tema = "claro";
+                }
+
+                document.documentElement.dataset.tema = tema;
+
+                if (tema === "escuro") {
+                    document.querySelector('meta[name="theme-color"]').setAttribute("content", "#121317");
+                }
+            })();
+        </script>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

@@ -1,0 +1,1216 @@
+{
+    "id": "459def77-2d2d-49ca-93a8-7e54bf92ec37",
+    "prevId": "ab8a6869-efd2-42d7-a814-894a685ad07a",
+    "version": "7",
+    "dialect": "postgresql",
+    "tables": {
+        "public.administradores": {
+            "name": "administradores",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "senha_hash": {
+                    "name": "senha_hash",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "segredo_2fa_cifrado": {
+                    "name": "segredo_2fa_cifrado",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "papel": {
+                    "name": "papel",
+                    "type": "papel_administrador",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "administradores_email_unique": {
+                    "name": "administradores_email_unique",
+                    "columns": [
+                        {
+                            "expression": "email",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.auditorias": {
+            "name": "auditorias",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "administrador_id": {
+                    "name": "administrador_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "acao": {
+                    "name": "acao",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "entidade": {
+                    "name": "entidade",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "entidade_id": {
+                    "name": "entidade_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "antes": {
+                    "name": "antes",
+                    "type": "jsonb",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "depois": {
+                    "name": "depois",
+                    "type": "jsonb",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "ip": {
+                    "name": "ip",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "auditorias_criado_em_index": {
+                    "name": "auditorias_criado_em_index",
+                    "columns": [
+                        {
+                            "expression": "criado_em",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "auditorias_entidade_index": {
+                    "name": "auditorias_entidade_index",
+                    "columns": [
+                        {
+                            "expression": "entidade",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        },
+                        {
+                            "expression": "entidade_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "auditorias_administrador_index": {
+                    "name": "auditorias_administrador_index",
+                    "columns": [
+                        {
+                            "expression": "administrador_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "auditorias_administrador_id_administradores_id_fk": {
+                    "name": "auditorias_administrador_id_administradores_id_fk",
+                    "tableFrom": "auditorias",
+                    "tableTo": "administradores",
+                    "columnsFrom": ["administrador_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "set null",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.assinaturas": {
+            "name": "assinaturas",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "empresa_id": {
+                    "name": "empresa_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "plano_versao_id": {
+                    "name": "plano_versao_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "status": {
+                    "name": "status",
+                    "type": "status_assinatura",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "teste_termina_em": {
+                    "name": "teste_termina_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "assinaturas_empresa_unique": {
+                    "name": "assinaturas_empresa_unique",
+                    "columns": [
+                        {
+                            "expression": "empresa_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "assinaturas_plano_versao_index": {
+                    "name": "assinaturas_plano_versao_index",
+                    "columns": [
+                        {
+                            "expression": "plano_versao_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "assinaturas_empresa_id_empresas_id_fk": {
+                    "name": "assinaturas_empresa_id_empresas_id_fk",
+                    "tableFrom": "assinaturas",
+                    "tableTo": "empresas",
+                    "columnsFrom": ["empresa_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "assinaturas_plano_versao_id_plano_versoes_id_fk": {
+                    "name": "assinaturas_plano_versao_id_plano_versoes_id_fk",
+                    "tableFrom": "assinaturas",
+                    "tableTo": "plano_versoes",
+                    "columnsFrom": ["plano_versao_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "restrict",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.configuracoes": {
+            "name": "configuracoes",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "integer",
+                    "primaryKey": true,
+                    "notNull": true,
+                    "default": 1
+                },
+                "dias_teste": {
+                    "name": "dias_teste",
+                    "type": "integer",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": 7
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {
+                "configuracoes_linha_unica": {
+                    "name": "configuracoes_linha_unica",
+                    "value": "\"configuracoes\".\"id\" = 1"
+                }
+            },
+            "isRLSEnabled": false
+        },
+        "public.consentimentos": {
+            "name": "consentimentos",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "usuario_id": {
+                    "name": "usuario_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "tipo": {
+                    "name": "tipo",
+                    "type": "tipo_consentimento",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "versao_documento": {
+                    "name": "versao_documento",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "ip": {
+                    "name": "ip",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "consentimentos_usuario_index": {
+                    "name": "consentimentos_usuario_index",
+                    "columns": [
+                        {
+                            "expression": "usuario_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "consentimentos_usuario_id_usuarios_id_fk": {
+                    "name": "consentimentos_usuario_id_usuarios_id_fk",
+                    "tableFrom": "consentimentos",
+                    "tableTo": "usuarios",
+                    "columnsFrom": ["usuario_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.empresa_configuracoes": {
+            "name": "empresa_configuracoes",
+            "schema": "",
+            "columns": {
+                "empresa_id": {
+                    "name": "empresa_id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "pagamento_padrao": {
+                    "name": "pagamento_padrao",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "validade_padrao_dias": {
+                    "name": "validade_padrao_dias",
+                    "type": "integer",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "observacoes_padrao": {
+                    "name": "observacoes_padrao",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {},
+            "foreignKeys": {
+                "empresa_configuracoes_empresa_id_empresas_id_fk": {
+                    "name": "empresa_configuracoes_empresa_id_empresas_id_fk",
+                    "tableFrom": "empresa_configuracoes",
+                    "tableTo": "empresas",
+                    "columnsFrom": ["empresa_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.empresas": {
+            "name": "empresas",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "ramo": {
+                    "name": "ramo",
+                    "type": "ramo_atividade",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "wa_id": {
+                    "name": "wa_id",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "origem": {
+                    "name": "origem",
+                    "type": "jsonb",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "documento": {
+                    "name": "documento",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "telefone": {
+                    "name": "telefone",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "cep": {
+                    "name": "cep",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "logradouro": {
+                    "name": "logradouro",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "numero": {
+                    "name": "numero",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "complemento": {
+                    "name": "complemento",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "bairro": {
+                    "name": "bairro",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "cidade": {
+                    "name": "cidade",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "uf": {
+                    "name": "uf",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "assistente_encerrado_em": {
+                    "name": "assistente_encerrado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "empresas_wa_id_unique": {
+                    "name": "empresas_wa_id_unique",
+                    "columns": [
+                        {
+                            "expression": "wa_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "empresas_criado_em_index": {
+                    "name": "empresas_criado_em_index",
+                    "columns": [
+                        {
+                            "expression": "criado_em",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.usuarios": {
+            "name": "usuarios",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "empresa_id": {
+                    "name": "empresa_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "email": {
+                    "name": "email",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "senha_hash": {
+                    "name": "senha_hash",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "papel": {
+                    "name": "papel",
+                    "type": "papel_usuario",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "email_verificado_em": {
+                    "name": "email_verificado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "usuarios_email_unique": {
+                    "name": "usuarios_email_unique",
+                    "columns": [
+                        {
+                            "expression": "email",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                },
+                "usuarios_empresa_index": {
+                    "name": "usuarios_empresa_index",
+                    "columns": [
+                        {
+                            "expression": "empresa_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "usuarios_empresa_id_empresas_id_fk": {
+                    "name": "usuarios_empresa_id_empresas_id_fk",
+                    "tableFrom": "usuarios",
+                    "tableTo": "empresas",
+                    "columnsFrom": ["empresa_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.funcionalidades": {
+            "name": "funcionalidades",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "chave": {
+                    "name": "chave",
+                    "type": "chave_funcionalidade",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "funcionalidades_chave_unique": {
+                    "name": "funcionalidades_chave_unique",
+                    "columns": [
+                        {
+                            "expression": "chave",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.plano_funcionalidades": {
+            "name": "plano_funcionalidades",
+            "schema": "",
+            "columns": {
+                "plano_versao_id": {
+                    "name": "plano_versao_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "funcionalidade_id": {
+                    "name": "funcionalidade_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "limite": {
+                    "name": "limite",
+                    "type": "integer",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "plano_funcionalidades_funcionalidade_index": {
+                    "name": "plano_funcionalidades_funcionalidade_index",
+                    "columns": [
+                        {
+                            "expression": "funcionalidade_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": false,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "plano_funcionalidades_plano_versao_id_plano_versoes_id_fk": {
+                    "name": "plano_funcionalidades_plano_versao_id_plano_versoes_id_fk",
+                    "tableFrom": "plano_funcionalidades",
+                    "tableTo": "plano_versoes",
+                    "columnsFrom": ["plano_versao_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                },
+                "plano_funcionalidades_funcionalidade_id_funcionalidades_id_fk": {
+                    "name": "plano_funcionalidades_funcionalidade_id_funcionalidades_id_fk",
+                    "tableFrom": "plano_funcionalidades",
+                    "tableTo": "funcionalidades",
+                    "columnsFrom": ["funcionalidade_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "restrict",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {
+                "plano_funcionalidades_plano_versao_id_funcionalidade_id_pk": {
+                    "name": "plano_funcionalidades_plano_versao_id_funcionalidade_id_pk",
+                    "columns": ["plano_versao_id", "funcionalidade_id"]
+                }
+            },
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.plano_versoes": {
+            "name": "plano_versoes",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "plano_id": {
+                    "name": "plano_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "numero": {
+                    "name": "numero",
+                    "type": "integer",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "preco_centavos": {
+                    "name": "preco_centavos",
+                    "type": "bigint",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "plano_versoes_plano_numero_unique": {
+                    "name": "plano_versoes_plano_numero_unique",
+                    "columns": [
+                        {
+                            "expression": "plano_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        },
+                        {
+                            "expression": "numero",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "plano_versoes_plano_id_planos_id_fk": {
+                    "name": "plano_versoes_plano_id_planos_id_fk",
+                    "tableFrom": "plano_versoes",
+                    "tableTo": "planos",
+                    "columnsFrom": ["plano_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "restrict",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.planos": {
+            "name": "planos",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "nome": {
+                    "name": "nome",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "arquivado_em": {
+                    "name": "arquivado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "planos_nome_unique": {
+                    "name": "planos_nome_unique",
+                    "columns": [
+                        {
+                            "expression": "lower(\"nome\")",
+                            "asc": true,
+                            "isExpression": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {},
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        },
+        "public.templates": {
+            "name": "templates",
+            "schema": "",
+            "columns": {
+                "id": {
+                    "name": "id",
+                    "type": "uuid",
+                    "primaryKey": true,
+                    "notNull": true
+                },
+                "empresa_id": {
+                    "name": "empresa_id",
+                    "type": "uuid",
+                    "primaryKey": false,
+                    "notNull": true
+                },
+                "cor_principal": {
+                    "name": "cor_principal",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "logo_chave": {
+                    "name": "logo_chave",
+                    "type": "text",
+                    "primaryKey": false,
+                    "notNull": false
+                },
+                "criado_em": {
+                    "name": "criado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                },
+                "atualizado_em": {
+                    "name": "atualizado_em",
+                    "type": "timestamp with time zone",
+                    "primaryKey": false,
+                    "notNull": true,
+                    "default": "now()"
+                }
+            },
+            "indexes": {
+                "templates_empresa_unique": {
+                    "name": "templates_empresa_unique",
+                    "columns": [
+                        {
+                            "expression": "empresa_id",
+                            "isExpression": false,
+                            "asc": true,
+                            "nulls": "last"
+                        }
+                    ],
+                    "isUnique": true,
+                    "concurrently": false,
+                    "method": "btree",
+                    "with": {}
+                }
+            },
+            "foreignKeys": {
+                "templates_empresa_id_empresas_id_fk": {
+                    "name": "templates_empresa_id_empresas_id_fk",
+                    "tableFrom": "templates",
+                    "tableTo": "empresas",
+                    "columnsFrom": ["empresa_id"],
+                    "columnsTo": ["id"],
+                    "onDelete": "cascade",
+                    "onUpdate": "no action"
+                }
+            },
+            "compositePrimaryKeys": {},
+            "uniqueConstraints": {},
+            "policies": {},
+            "checkConstraints": {},
+            "isRLSEnabled": false
+        }
+    },
+    "enums": {
+        "public.papel_administrador": {
+            "name": "papel_administrador",
+            "schema": "public",
+            "values": ["admin", "suporte"]
+        },
+        "public.status_assinatura": {
+            "name": "status_assinatura",
+            "schema": "public",
+            "values": ["em_teste", "ativa", "em_atraso", "bloqueada", "cancelada"]
+        },
+        "public.papel_usuario": {
+            "name": "papel_usuario",
+            "schema": "public",
+            "values": ["dono", "membro"]
+        },
+        "public.ramo_atividade": {
+            "name": "ramo_atividade",
+            "schema": "public",
+            "values": [
+                "reformas",
+                "marcenaria",
+                "eletrica",
+                "hidraulica",
+                "pintura",
+                "serralheria",
+                "vidracaria",
+                "gesso",
+                "climatizacao",
+                "jardinagem",
+                "limpeza",
+                "outro"
+            ]
+        },
+        "public.tipo_consentimento": {
+            "name": "tipo_consentimento",
+            "schema": "public",
+            "values": ["termos", "privacidade", "marketing"]
+        },
+        "public.chave_funcionalidade": {
+            "name": "chave_funcionalidade",
+            "schema": "public",
+            "values": [
+                "template_personalizado",
+                "link_aprovacao",
+                "link_pagamento",
+                "catalogo_ia",
+                "follow_up",
+                "sem_marca_dagua",
+                "orcamentos_por_dia",
+                "orcamentos_por_mes"
+            ]
+        }
+    },
+    "schemas": {},
+    "sequences": {},
+    "roles": {},
+    "policies": {},
+    "views": {},
+    "_meta": {
+        "columns": {},
+        "schemas": {},
+        "tables": {}
+    }
+}

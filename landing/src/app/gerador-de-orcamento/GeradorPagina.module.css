@@ -1,0 +1,11 @@
+.area {
+    max-width: 1000px;
+    margin: calc(var(--espaco-8) * -1) auto 0;
+    padding: 0 var(--espaco-3) var(--espaco-12);
+}
+
+@media (min-width: 768px) {
+    .area {
+        padding: 0 var(--espaco-5) var(--espaco-16);
+    }
+}

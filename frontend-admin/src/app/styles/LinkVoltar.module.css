@@ -1,0 +1,28 @@
+.voltar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto);
+    transition: background-color var(--duracao-media) ease;
+}
+
+.voltar svg {
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.voltar:hover {
+    color: var(--cor-texto);
+    background-color: var(--cor-selecionado);
+}
+
+.voltar:hover svg {
+    transform: translateX(-3px);
+}
+
+.voltar:active {
+    background-color: var(--cor-borda);
+}

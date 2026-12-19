@@ -1,0 +1,80 @@
+.folha {
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    overflow: hidden;
+    background-color: var(--cor-superficie);
+}
+
+.folha dl,
+.folha dd {
+    margin: 0;
+}
+
+.folha dt {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+}
+
+.numeros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--espaco-3) var(--espaco-4);
+    padding: var(--espaco-4);
+    border-bottom: 2px dashed var(--cor-picote);
+    background-color: var(--cor-superficie-suave);
+}
+
+.numeros div:first-child {
+    grid-column: 1 / -1;
+}
+
+.numeros dd {
+    font-size: 18px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.numeros div:first-child dd {
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.numeros div .dinheiro {
+    color: var(--cor-dinheiro);
+}
+
+.contatos {
+    display: grid;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+    overflow-wrap: anywhere;
+}
+
+.semContato {
+    padding: var(--espaco-4);
+    color: var(--cor-texto-secundario);
+}
+
+@media (min-width: 768px) {
+    .numeros,
+    .contatos,
+    .semContato {
+        padding: var(--espaco-5) var(--espaco-6);
+    }
+
+    .numeros {
+        grid-template-columns: 2fr 1fr 1fr;
+        align-items: end;
+    }
+
+    .numeros div:first-child {
+        grid-column: auto;
+    }
+
+    .contatos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}

@@ -1,0 +1,48 @@
+{
+    "id": "encanamento-desconto",
+    "tarefa": "extracao_orcamento",
+    "ramo": "hidráulica",
+    "objetivo": "Desconto percentual calculado pelo código.",
+    "mensagens": [
+        {
+            "texto": "Serviços pro Marcos: troca de registro 180, desentupimento da pia 150, conserto de vazamento no banheiro 220. Dou 10% de desconto. Pagamento no pix.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["marcos"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["registro"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                },
+                {
+                    "descricao": ["desentup", "pia"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 15000
+                },
+                {
+                    "descricao": ["vazamento"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 22000
+                }
+            ],
+            "pagamento": ["pix"],
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 5500,
+            "total_centavos": 49500
+        }
+    }
+}

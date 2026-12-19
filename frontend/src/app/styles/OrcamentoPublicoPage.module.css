@@ -1,0 +1,38 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+}
+
+.centro {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 752px;
+    margin: 0 auto;
+    padding: var(--espaco-4) var(--espaco-4) 0;
+}
+
+.assinatura {
+    padding: var(--espaco-3) 0 var(--espaco-4);
+    font-size: 13px;
+    text-align: center;
+    color: var(--cor-texto-auxiliar);
+}
+
+.erro {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .centro {
+        gap: var(--espaco-4);
+        padding: var(--espaco-6) var(--espaco-4);
+    }
+}

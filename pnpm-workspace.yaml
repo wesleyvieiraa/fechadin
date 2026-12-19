@@ -1,0 +1,9 @@
+packages:
+  - backend
+  - frontend
+  - frontend-admin
+  - landing
+  - packages/*
+allowBuilds:
+  esbuild: true
+  msgpackr-extract: true

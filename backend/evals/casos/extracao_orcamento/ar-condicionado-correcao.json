@@ -1,0 +1,50 @@
+{
+    "id": "ar-condicionado-correcao",
+    "tarefa": "extracao_orcamento",
+    "ramo": "climatização",
+    "objetivo": "A última mensagem corrige a quantidade da primeira.",
+    "mensagens": [
+        {
+            "texto": "Instalação de 2 splits de 12.000 BTUs a 650 cada, pra Patrícia.",
+            "midias": []
+        },
+        {
+            "texto": "Higienização dos aparelhos a 180 cada.",
+            "midias": []
+        },
+        {
+            "texto": "Corrigindo: são 3 splits, tanto na instalação quanto na higienização.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["patricia"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["instala", "split"],
+                    "quantidade": 3,
+                    "unidade": ["un", ""],
+                    "valor_unitario_centavos": 65000
+                },
+                {
+                    "descricao": ["higieniza"],
+                    "quantidade": 3,
+                    "unidade": ["un", ""],
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "pagamento": null,
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 249000
+        }
+    }
+}

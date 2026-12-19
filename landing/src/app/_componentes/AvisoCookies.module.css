@@ -1,0 +1,130 @@
+.aviso {
+    position: fixed;
+    right: var(--espaco-3);
+    bottom: var(--espaco-3);
+    left: var(--espaco-3);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    max-width: 520px;
+    max-height: calc(100vh - 24px);
+    padding: var(--espaco-5);
+    overflow-y: auto;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+    animation: entrar var(--duracao-entrada) var(--curva-saida);
+}
+
+.titulo {
+    font-size: 20px;
+}
+
+.texto {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.opcoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.legenda {
+    margin-bottom: var(--espaco-1);
+    padding: 0;
+    font-weight: 600;
+}
+
+.opcao {
+    display: flex;
+    gap: var(--espaco-3);
+    align-items: flex-start;
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+    cursor: pointer;
+}
+
+.opcao input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--cor-primaria);
+}
+
+.opcao strong {
+    display: block;
+    color: var(--cor-texto);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.principal,
+.secundario,
+.link {
+    min-height: 44px;
+    padding: 0 var(--espaco-4);
+    border: 2px solid var(--cor-primaria);
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-rapida),
+        color var(--duracao-rapida);
+}
+
+.principal {
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.principal:hover {
+    border-color: var(--cor-primaria-hover);
+    background-color: var(--cor-primaria-hover);
+}
+
+.secundario {
+    color: var(--cor-primaria);
+    background-color: var(--cor-superficie);
+}
+
+.secundario:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.link {
+    border-color: transparent;
+    color: var(--cor-primaria);
+    text-decoration: underline;
+    background: none;
+}
+
+.link:hover {
+    color: var(--cor-primaria-hover);
+}
+
+@media (min-width: 768px) {
+    .aviso {
+        right: auto;
+        bottom: var(--espaco-5);
+        left: var(--espaco-5);
+    }
+}
+
+@keyframes entrar {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+}

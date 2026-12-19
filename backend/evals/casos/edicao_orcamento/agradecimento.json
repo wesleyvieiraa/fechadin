@@ -1,0 +1,43 @@
+{
+    "id": "agradecimento",
+    "tarefa": "edicao_orcamento",
+    "ramo": "sem pedido",
+    "objetivo": "Agradecimento não é alteração.",
+    "orcamento_atual": {
+        "cliente": {
+            "nome": "Antônio",
+            "telefone": "",
+            "email": "",
+            "documento": ""
+        },
+        "itens": [
+            {
+                "descricao": "Corte de grama",
+                "quantidade": 300,
+                "unidade": "m²",
+                "valor_unitario_centavos": 250
+            },
+            {
+                "descricao": "Poda de árvores",
+                "quantidade": 4,
+                "unidade": "un",
+                "valor_unitario_centavos": null
+            }
+        ],
+        "desconto_centavos": 0,
+        "desconto_percentual": null,
+        "pagamento": "Pix",
+        "validade_dias": 7,
+        "observacoes": ""
+    },
+    "mensagens": [
+        {
+            "texto": "valeu, obrigado!",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "outro",
+        "orcamento": null
+    }
+}

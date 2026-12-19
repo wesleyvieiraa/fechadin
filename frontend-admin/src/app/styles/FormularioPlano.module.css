@@ -1,0 +1,18 @@
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-6);
+}
+
+.campos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--espaco-4);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: var(--espaco-3);
+}

@@ -1,0 +1,49 @@
+.codigo {
+    position: relative;
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: var(--espaco-2);
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+/* O texto de apoio e o erro acompanham os quadrados. */
+.campo {
+    text-align: center;
+}
+
+.codigo > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    font-size: 16px;
+    opacity: 0;
+    cursor: text;
+}
+
+.quadrado {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 60px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-size: 26px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.codigo > input:focus ~ .ativo {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.codigo > input[aria-invalid="true"] ~ .quadrado {
+    border-color: var(--cor-erro);
+}

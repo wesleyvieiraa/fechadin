@@ -1,0 +1,168 @@
+# Produção: um EC2 t3a.medium (4 GB de RAM + 2 GB de swap). Limites somam ~3,2 GB; o resto fica para o
+# sistema e para o build, que roda no servidor. Rodar de dentro de infra/:
+#   docker compose -f docker-compose.prod.yml up -d
+# Variáveis: infra/.env (só no servidor; modelo em infra/.env.example). Mudou o .env: rode `up -d` de novo,
+# o `restart` não relê o arquivo.
+name: fechadin
+
+x-log: &log
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "5"
+
+x-backend: &backend
+  env_file: .env
+  restart: unless-stopped
+  logging: *log
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+
+# Sobrepõem o .env: o endereço de Postgres e Redis é o da rede interna do compose.
+x-backend-ambiente: &backend-ambiente
+  NODE_ENV: production
+  DATABASE_URL: postgres://fechadin:${POSTGRES_SENHA:?defina POSTGRES_SENHA no infra/.env}@postgres:5432/fechadin
+  REDIS_URL: redis://redis:6379
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    logging: *log
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certificados:/etc/caddy/certificados:ro
+      - caddy_dados:/data
+      - caddy_config:/config
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          memory: 128m
+
+  api:
+    <<: *backend
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: api
+    image: fechadin-api
+    environment:
+      <<: *backend-ambiente
+      NODE_OPTIONS: --max-old-space-size=448
+    deploy:
+      resources:
+        limits:
+          memory: 640m
+
+  worker:
+    <<: *backend
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: worker
+    image: fechadin-worker
+    environment:
+      <<: *backend-ambiente
+      NODE_OPTIONS: --max-old-space-size=640
+      # Fixo na imagem; um CHROMIUM_CAMINHO no .env (do desenvolvimento) não pode sobrepor.
+      CHROMIUM_CAMINHO: /usr/local/bin/chromium
+    # Recolhe os processos do Chromium que terminam fora de ordem.
+    init: true
+    shm_size: 256m
+    # Tempo para os jobs em andamento terminarem antes do SIGKILL.
+    stop_grace_period: 60s
+    deploy:
+      resources:
+        limits:
+          memory: 1280m
+
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    logging: *log
+    environment:
+      POSTGRES_DB: fechadin
+      POSTGRES_USER: fechadin
+      POSTGRES_PASSWORD: ${POSTGRES_SENHA:?defina POSTGRES_SENHA no infra/.env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=192MB
+      - -c
+      - effective_cache_size=512MB
+      - -c
+      - work_mem=8MB
+      - -c
+      - maintenance_work_mem=64MB
+      - -c
+      - max_connections=60
+    shm_size: 256m
+    volumes:
+      - postgres_dados:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U fechadin -d fechadin"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 768m
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    logging: *log
+    # maxmemory abaixo do limite do container: cheio, o Redis recusa escrita (noeviction) em vez de ser morto.
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --appendfsync
+      - everysec
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - noeviction
+    volumes:
+      - redis_dados:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    deploy:
+      resources:
+        limits:
+          memory: 384m
+
+  # Só sob demanda: docker compose -f docker-compose.prod.yml run --rm migracao [pnpm db:seed]
+  migracao:
+    <<: *backend
+    profiles: ["ferramentas"]
+    restart: "no"
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      target: migracao
+    image: fechadin-migracao
+    environment: *backend-ambiente
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+volumes:
+  postgres_dados:
+  redis_dados:
+  caddy_dados:
+  caddy_config:

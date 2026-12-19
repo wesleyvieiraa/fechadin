@@ -1,0 +1,103 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--cor-superficie);
+}
+
+.lateral {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--espaco-6);
+    padding: var(--espaco-6);
+    color: var(--branco);
+    background-color: var(--cor-primaria);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+}
+
+.selo {
+    padding: 3px 10px;
+    border: 1px solid var(--grafite-600);
+    border-radius: var(--raio-pilula);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--grafite-200);
+}
+
+.chamada {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    max-width: 460px;
+    font-size: 17px;
+    color: var(--grafite-200);
+}
+
+.tituloChamada {
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: var(--branco);
+}
+
+.rodape {
+    display: none;
+    color: var(--grafite-400);
+}
+
+.conteudo {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: var(--espaco-8) var(--espaco-4);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+    width: 100%;
+    max-width: 400px;
+}
+
+.titulo {
+    font-size: 30px;
+}
+
+.apoio {
+    margin-top: 6px;
+    color: var(--cor-texto-secundario);
+}
+
+.entrar {
+    min-height: 52px;
+}
+
+@media (min-width: 992px) {
+    .pagina {
+        flex-direction: row;
+    }
+
+    .lateral,
+    .conteudo {
+        flex: 1;
+        padding: 56px;
+    }
+
+    .tituloChamada {
+        font-size: 44px;
+    }
+
+    .rodape {
+        display: block;
+    }
+}

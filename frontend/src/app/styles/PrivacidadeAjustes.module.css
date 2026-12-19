@@ -1,0 +1,26 @@
+.pagina {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 640px;
+    margin: 0 auto;
+    padding-bottom: var(--espaco-6);
+}
+
+.acao {
+    align-self: stretch;
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .acao {
+        align-self: flex-start;
+    }
+}

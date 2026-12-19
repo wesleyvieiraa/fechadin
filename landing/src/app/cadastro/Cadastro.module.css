@@ -1,0 +1,226 @@
+.pagina {
+    display: flex;
+    justify-content: center;
+    padding: var(--espaco-6) var(--espaco-4) var(--espaco-12);
+}
+
+.folha {
+    width: 100%;
+    max-width: 520px;
+    padding: var(--espaco-6) var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+}
+
+.titulo {
+    margin-bottom: 6px;
+    font-size: 28px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label,
+.planos legend {
+    font-weight: 600;
+}
+
+.campo input,
+.campo select {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.campo input:focus,
+.campo select:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.campo input::placeholder {
+    color: var(--cor-texto-auxiliar);
+}
+
+.campo [aria-invalid="true"] {
+    border-color: var(--cor-erro);
+}
+
+.senha {
+    position: relative;
+    display: flex;
+}
+
+.campo .senha input {
+    padding-right: 54px;
+}
+
+.senha button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+}
+
+.senha svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.apoio,
+.erro {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.erro {
+    font-weight: 600;
+    color: var(--cor-erro);
+}
+
+.planos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.planos legend {
+    margin-bottom: 6px;
+    padding: 0;
+}
+
+.plano {
+    display: flex;
+    gap: var(--espaco-3);
+    padding: 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    cursor: pointer;
+}
+
+.plano:has(input:checked) {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.plano input,
+.aceite input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--cor-primaria);
+}
+
+.textoPlano {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.linhaPlano {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+}
+
+.teste {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cor-sucesso);
+}
+
+.aceite {
+    display: flex;
+    gap: var(--espaco-3);
+    padding: var(--espaco-2) 0;
+    cursor: pointer;
+}
+
+.aviso {
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid currentColor;
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    color: var(--cor-erro);
+    background-color: var(--cor-erro-fundo);
+}
+
+.botao {
+    min-height: 56px;
+    border: 0;
+    border-radius: var(--raio-campo);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--cor-sobre-destaque);
+    background-color: var(--cor-destaque);
+    cursor: pointer;
+}
+
+.botao:disabled {
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-borda);
+    cursor: not-allowed;
+}
+
+.botaoTexto {
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    font-weight: 600;
+    color: inherit;
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}
+
+.acoesCodigo {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .pagina {
+        padding-top: var(--espaco-12);
+    }
+
+    .folha {
+        padding: var(--espaco-8);
+    }
+}

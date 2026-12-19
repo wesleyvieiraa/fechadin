@@ -1,0 +1,54 @@
+.aviso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-1) 10px;
+    margin-bottom: var(--espaco-6);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid currentColor;
+    border-radius: var(--raio-campo);
+    font-weight: 500;
+    text-decoration: none;
+    color: var(--cor-alerta);
+    background-color: var(--cor-alerta-fundo);
+}
+
+.aviso > svg {
+    flex-shrink: 0;
+}
+
+.aviso > span {
+    flex: 1 1 220px;
+}
+
+.aviso strong {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: 30px;
+}
+
+.aviso strong svg {
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+a.aviso {
+    transition: box-shadow var(--duracao-media) ease;
+}
+
+a.aviso:hover {
+    color: var(--cor-alerta);
+    box-shadow: var(--sombra-folha);
+}
+
+a.aviso:hover strong {
+    text-decoration: underline;
+}
+
+a.aviso:hover strong svg {
+    transform: translateX(3px);
+}
+
+a.aviso:active {
+    transform: scale(0.995);
+}

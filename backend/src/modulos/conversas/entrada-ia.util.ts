@@ -1,0 +1,87 @@
+import { StatusMidia, TipoMidia } from "@fechadin/shared";
+
+import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
+import type { ImagemIa } from "../../integracoes/ia/ia";
+import * as ImagemUtil from "../midias/imagem.util";
+import * as ComandoUtil from "./comando.util";
+import type { MensagemPendente } from "./conversa.util";
+
+const MAXIMO_IMAGENS = 12;
+const LIMITE_TEXTO = 80_000;
+
+export type Midia = MensagemPendente["midias"][number];
+
+/** O que a montagem do texto lê de cada mensagem; os evals montam o mesmo texto sem passar pelo banco. */
+export type MensagemTexto = Pick<MensagemPendente, "texto"> & {
+    midias: Pick<Midia, "status" | "tipo" | "texto" | "url" | "nome_arquivo">[];
+};
+
+/** Impede que o conteúdo feche a marca em que vai e se passe por outra parte do pedido. */
+export const proteger = (texto: string): string => texto.replace(/<(?=\/?[a-z_]+[\s>])/gi, "< ");
+
+/** Fotos e páginas lidas, sem as fotos repetidas, até o limite por pedido. */
+export const selecionarImagens = (pendentes: MensagemPendente[]): Midia[] => {
+    const prontas = pendentes
+        .flatMap(({ midias }) => midias)
+        .filter(({ status, chave, hash }) => status === StatusMidia.PRONTA && chave && hash);
+    const repetida = (imagem: Midia, i: number) => {
+        return prontas.slice(0, i).some((anterior) => ImagemUtil.saoParecidas(anterior.hash!, imagem.hash!));
+    };
+
+    return prontas
+        .filter((imagem, i) => imagem.tipo === TipoMidia.PAGINA || !repetida(imagem, i))
+        .slice(0, MAXIMO_IMAGENS);
+};
+
+export const carregarImagens = (imagens: Midia[]): Promise<ImagemIa[]> => {
+    return Promise.all(
+        imagens.map(async ({ chave, mime }) => ({ conteudo: await ArmazenamentoUtil.ler(chave!), mime })),
+    );
+};
+
+const descreverMidia = (midia: MensagemTexto["midias"][number]): string => {
+    if (midia.status !== StatusMidia.PRONTA || !midia.texto) {
+        return "";
+    }
+
+    if (midia.tipo === TipoMidia.AUDIO) {
+        return `(áudio transcrito) ${proteger(midia.texto)}`;
+    }
+
+    const origem = (midia.url ?? midia.nome_arquivo ?? "documento").replace(/["<>]/g, "");
+
+    return `<arquivo origem="${origem}">\n${proteger(midia.texto)}\n</arquivo>`;
+};
+
+/** Textos, transcrições e arquivos, na ordem em que chegaram. */
+export const montarMensagens = (pendentes: MensagemTexto[]): string => {
+    const partes = pendentes.flatMap(({ texto, midias }) => [
+        ComandoUtil.identificar(texto) === "pronto" ? "" : proteger(texto),
+        ...midias.map(descreverMidia),
+    ]);
+
+    return `<mensagens>\n${partes.filter(Boolean).join("\n").slice(0, LIMITE_TEXTO)}\n</mensagens>`;
+};
+
+/** Entrada da edição: o orçamento atual, já descrito para a IA, e as mensagens novas. */
+export const montarEdicao = (orcamentoAtual: string, pendentes: MensagemTexto[]): string => {
+    return `<orcamento_atual>\n${proteger(orcamentoAtual)}\n</orcamento_atual>\n\n${montarMensagens(pendentes)}`;
+};
+
+/** Aviso com o nome do que veio e não deu para ler. */
+export const avisarIlegiveis = (pendentes: MensagemPendente[]): string[] => {
+    const nomes = pendentes
+        .flatMap(({ midias }) => midias)
+        .filter(({ status }) => status !== StatusMidia.PRONTA)
+        .map(({ tipo, url, nome_arquivo }) => {
+            return url ?? nome_arquivo ?? (tipo === TipoMidia.AUDIO ? "um áudio" : "uma imagem");
+        });
+
+    return nomes.length > 0 ? [`Não consegui ler: ${nomes.join(", ")}.`] : [];
+};
+
+export const temConteudo = (pendentes: MensagemPendente[]): boolean => {
+    return pendentes.some(
+        ({ texto, midias }) => Boolean(texto) || midias.some(({ status }) => status === StatusMidia.PRONTA),
+    );
+};

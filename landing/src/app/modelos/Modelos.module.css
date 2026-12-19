@@ -1,0 +1,26 @@
+.modelo {
+    scroll-margin-top: var(--espaco-6);
+}
+
+.modelo h2 {
+    font-size: 22px;
+}
+
+.modelo:target {
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 3px var(--laranja-100);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3) var(--espaco-4);
+}
+
+.acoes a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 600;
+}

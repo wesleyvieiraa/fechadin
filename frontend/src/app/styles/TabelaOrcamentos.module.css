@@ -1,0 +1,201 @@
+.titulos {
+    display: none;
+}
+
+.linhas {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cartao {
+    display: grid;
+    grid-template-areas:
+        "numero valor"
+        "servico servico"
+        "status data";
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--espaco-1) 10px;
+    align-items: center;
+    padding: 12px 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    text-decoration: none;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    transition:
+        background-color var(--duracao-media) ease,
+        border-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease,
+        transform var(--duracao-media) var(--curva-saida);
+}
+
+.cartao:hover {
+    border-color: var(--cor-borda-campo);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-folha);
+}
+
+.cartao:active {
+    transform: scale(0.99);
+}
+
+.numero {
+    grid-area: numero;
+    font-family: var(--fonte-carimbo);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--cor-numerador);
+}
+
+.valor {
+    grid-area: valor;
+    font-family: var(--fonte-titulo);
+    font-size: 18px;
+    font-weight: 800;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.fechado {
+    color: var(--cor-dinheiro);
+}
+
+.servico {
+    grid-area: servico;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+    overflow-wrap: anywhere;
+}
+
+.servico strong {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 17px;
+    line-height: 1.25;
+    color: var(--cor-texto);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+.status {
+    grid-area: status;
+    margin-top: 2px;
+}
+
+.data {
+    grid-area: data;
+    font-size: 14px;
+    font-weight: 600;
+    text-align: right;
+    color: var(--cor-texto-secundario);
+}
+
+@media (min-width: 1200px) {
+    .tabela {
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio-folha);
+        overflow: hidden;
+        background-color: var(--cor-superficie);
+    }
+
+    .titulos,
+    .cartao {
+        display: grid;
+        grid-template-areas: "numero servico status data valor";
+        grid-template-columns: 64px minmax(0, 1fr) 164px 96px 124px;
+        gap: var(--espaco-4);
+        padding: 0 var(--espaco-5);
+    }
+
+    .titulos {
+        align-items: center;
+        min-height: 44px;
+        border-bottom: 2px dashed var(--cor-picote);
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--cor-texto-secundario);
+        background-color: var(--cor-superficie-suave);
+    }
+
+    .titulos span:last-child {
+        text-align: right;
+    }
+
+    .linhas {
+        gap: 0;
+    }
+
+    .linhas li + li {
+        border-top: 1px solid var(--cor-borda-linha);
+    }
+
+    .cartao {
+        min-height: 60px;
+        border: 0;
+        border-radius: 0;
+    }
+
+    .cartao:hover {
+        background-color: var(--cor-superficie-suave);
+        box-shadow: none;
+    }
+
+    .cartao:active {
+        transform: none;
+    }
+
+    .cartao:focus-visible {
+        outline-offset: -4px;
+        box-shadow: inset 0 0 0 4px var(--cor-foco);
+    }
+
+    /* Descrição longa encurta antes de esconder o cliente. */
+    .servico {
+        flex-direction: row;
+        font-size: 16px;
+        white-space: nowrap;
+    }
+
+    .servico > * {
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .servico strong {
+        display: block;
+        font-size: 16px;
+        line-height: inherit;
+    }
+
+    .servico span {
+        flex-shrink: 0;
+        max-width: 45%;
+    }
+
+    .servico span::before {
+        content: "\00a0· ";
+    }
+
+    .status {
+        margin-top: 0;
+    }
+
+    .data {
+        font-size: 15px;
+        font-weight: 400;
+        text-align: left;
+    }
+
+    .valor {
+        font-family: var(--fonte-texto);
+        font-size: 16px;
+        font-weight: 700;
+    }
+}

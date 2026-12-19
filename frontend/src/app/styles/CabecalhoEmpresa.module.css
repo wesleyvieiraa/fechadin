@@ -1,0 +1,68 @@
+.faixa {
+    color: var(--cor-sobre-marca);
+    background-color: var(--cor-marca);
+}
+
+.centro {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 752px;
+    margin: 0 auto;
+    padding: 22px var(--espaco-4) var(--espaco-5);
+}
+
+.marca {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    font-size: 20px;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+.logo {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    border-radius: var(--raio-campo);
+    overflow: hidden;
+    font-family: var(--fonte-titulo);
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.logo img {
+    width: 100%;
+    height: 100%;
+    padding: 5px;
+    object-fit: contain;
+}
+
+.identificacao {
+    font-size: 15px;
+}
+
+.identificacao h1 {
+    margin: 2px 0;
+    font-size: 28px;
+    overflow-wrap: anywhere;
+}
+
+@media (min-width: 768px) {
+    .centro {
+        gap: var(--espaco-5);
+        padding-top: var(--espaco-8);
+        padding-bottom: var(--espaco-8);
+    }
+
+    .identificacao h1 {
+        font-size: 36px;
+    }
+}

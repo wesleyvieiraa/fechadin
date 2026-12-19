@@ -1,0 +1,36 @@
+{
+    "id": "marcenaria-cozinha",
+    "tarefa": "extracao_orcamento",
+    "ramo": "marcenaria",
+    "objetivo": "Preço por metro linear e o que está incluso nas observações.",
+    "mensagens": [
+        {
+            "texto": "Armário de cozinha planejado em MDF branco, 3,20 metros lineares, R$ 1.450 o metro linear. Instalação inclusa. Cliente: Juliana. 30% de entrada e o restante em 3x no cartão.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["juliana"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["armario", "mdf", "branco"],
+                    "quantidade": 3.2,
+                    "unidade": "m",
+                    "valor_unitario_centavos": 145000
+                }
+            ],
+            "pagamento": ["30%", "3x"],
+            "validade_dias": null,
+            "observacoes": ["instala", "inclus"],
+            "desconto_centavos": 0,
+            "total_centavos": 464000
+        }
+    }
+}

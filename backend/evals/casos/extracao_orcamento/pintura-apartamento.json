@@ -1,0 +1,46 @@
+{
+    "id": "pintura-apartamento",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Preço por m² em dois itens, pagamento, validade e prazo nas observações.",
+    "mensagens": [
+        {
+            "texto": "Orçamento pra Ana Paula: pintura de 2 quartos e sala, 85 m² a R$ 28,90 o metro. Massa corrida em 40 m² a 18,00 o metro.",
+            "midias": []
+        },
+        {
+            "texto": "Pagamento 50% de entrada e 50% no final. Validade 15 dias. Prazo de 7 dias úteis.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["ana paula"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["pintura"],
+                    "quantidade": 85,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 2890
+                },
+                {
+                    "descricao": ["massa corrida"],
+                    "quantidade": 40,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 1800
+                }
+            ],
+            "pagamento": ["50%", "entrada"],
+            "validade_dias": 15,
+            "observacoes": ["7 dias"],
+            "desconto_centavos": 0,
+            "total_centavos": 317650
+        }
+    }
+}

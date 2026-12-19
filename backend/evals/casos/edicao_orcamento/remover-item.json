@@ -1,0 +1,75 @@
+{
+    "id": "remover-item",
+    "tarefa": "edicao_orcamento",
+    "ramo": "elétrica",
+    "objetivo": "Remove o item pedido e mantém os outros.",
+    "orcamento_atual": {
+        "cliente": {
+            "nome": "Roberto",
+            "telefone": "",
+            "email": "",
+            "documento": ""
+        },
+        "itens": [
+            {
+                "descricao": "Troca de tomadas",
+                "quantidade": 12,
+                "unidade": "un",
+                "valor_unitario_centavos": 3500
+            },
+            {
+                "descricao": "Instalação de chuveiro",
+                "quantidade": 1,
+                "unidade": "",
+                "valor_unitario_centavos": 12000
+            },
+            {
+                "descricao": "Quadro de distribuição com material",
+                "quantidade": 1,
+                "unidade": "",
+                "valor_unitario_centavos": 85000
+            }
+        ],
+        "desconto_centavos": 0,
+        "desconto_percentual": null,
+        "pagamento": "À vista no pix",
+        "validade_dias": 10,
+        "observacoes": ""
+    },
+    "mensagens": [
+        {
+            "texto": "tira o chuveiro, ele vai comprar e instalar por conta",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamento": {
+            "cliente": {
+                "nome": ["roberto"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["tomada"],
+                    "quantidade": 12,
+                    "unidade": "un",
+                    "valor_unitario_centavos": 3500
+                },
+                {
+                    "descricao": ["quadro", "distribui"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                }
+            ],
+            "pagamento": ["pix"],
+            "validade_dias": 10,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 127000
+        }
+    }
+}

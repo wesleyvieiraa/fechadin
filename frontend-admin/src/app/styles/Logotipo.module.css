@@ -1,0 +1,52 @@
+.logotipo {
+    --cor-logo: var(--cor-primaria);
+    --cor-logo-din: var(--cor-dinheiro);
+    --cor-logo-visto: var(--cor-dinheiro);
+
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-size: 26px;
+    color: var(--cor-logo);
+}
+
+.invertido {
+    --cor-logo: var(--branco);
+    --cor-logo-din: var(--branco);
+    --cor-logo-visto: var(--cor-destaque);
+}
+
+.simbolo {
+    width: 1.4em;
+    height: 1.4em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.folha {
+    stroke-width: 4;
+}
+
+.picote {
+    stroke-width: 3;
+    stroke-dasharray: 0.01 6;
+}
+
+.visto {
+    stroke: var(--cor-logo-visto);
+    stroke-width: 6;
+}
+
+.nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+}
+
+.din {
+    color: var(--cor-logo-din);
+}

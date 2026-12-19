@@ -1,0 +1,103 @@
+.exemplo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 440px;
+    margin: 0;
+}
+
+.exemplo figcaption {
+    font-size: 14px;
+    color: var(--grafite-400);
+}
+
+.balao {
+    align-self: flex-end;
+    max-width: 340px;
+    padding: var(--espaco-3) var(--espaco-4);
+    border-radius: 16px 16px 4px;
+    color: var(--cor-texto);
+    background-color: var(--verde-100);
+}
+
+.talao {
+    position: relative;
+    border-radius: var(--raio-folha);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+}
+
+.topoTalao {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: var(--espaco-4) var(--espaco-5);
+    border-bottom: 2px dashed var(--cor-picote);
+    font-size: 18px;
+}
+
+.numero {
+    font-weight: 600;
+    color: var(--cor-numerador);
+}
+
+.itens {
+    margin: 0;
+    padding: 0 var(--espaco-5) var(--espaco-16);
+}
+
+.itens div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding: var(--espaco-3) 0;
+    border-bottom: 1px solid var(--cor-borda-linha);
+}
+
+.itens dd {
+    flex-shrink: 0;
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.itens .total {
+    padding-top: var(--espaco-4);
+    border-bottom: 0;
+    font-weight: 600;
+}
+
+.total dd {
+    font-family: var(--fonte-titulo);
+    font-size: 30px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--cor-dinheiro);
+}
+
+.carimbo {
+    position: absolute;
+    bottom: 18px;
+    left: 20px;
+    padding: 4px 14px;
+    border: 4px double var(--cor-dinheiro);
+    border-radius: var(--raio-carimbo);
+    font-size: 18px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--cor-dinheiro);
+    transform: rotate(-8deg);
+}
+
+.itens dt small {
+    display: block;
+    font-size: 14px;
+    color: var(--cor-texto-auxiliar);
+}
+
+@media (min-width: 992px) {
+    .exemplo {
+        justify-self: end;
+    }
+}

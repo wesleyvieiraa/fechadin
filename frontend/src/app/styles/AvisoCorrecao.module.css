@@ -1,0 +1,29 @@
+.aviso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--espaco-2);
+    margin-top: 6px;
+    padding: 0 var(--espaco-3);
+    border-radius: var(--raio-item);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cor-alerta);
+    background-color: var(--cor-alerta-fundo);
+}
+
+.aviso svg {
+    flex-shrink: 0;
+}
+
+.aviso button {
+    min-height: 44px;
+    margin-left: auto;
+    padding: 0 var(--espaco-1);
+    border: 0;
+    font-weight: 700;
+    color: inherit;
+    text-decoration: underline;
+    background: none;
+    cursor: pointer;
+}

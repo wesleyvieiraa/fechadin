@@ -1,0 +1,72 @@
+.contador {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    transition:
+        border-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease;
+}
+
+.contador:hover {
+    border-color: var(--cor-texto-secundario);
+}
+
+.contador:has(input:focus) {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.contador:has([aria-invalid="true"]) {
+    border-color: var(--cor-erro);
+}
+
+.contador input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    font-size: 17px;
+    font-weight: 700;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-texto);
+    background: none;
+    outline: none;
+    box-shadow: none;
+}
+
+.contador button {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 44px;
+    margin: 0 2px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-primaria);
+    background: none;
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-media) ease,
+        transform var(--duracao-rapida) ease;
+}
+
+.contador button:hover:not(:disabled) {
+    background-color: var(--cor-selecionado);
+}
+
+.contador button:active:not(:disabled) {
+    transform: scale(0.9);
+}
+
+.contador button:disabled {
+    color: var(--cor-borda-campo);
+    cursor: not-allowed;
+}

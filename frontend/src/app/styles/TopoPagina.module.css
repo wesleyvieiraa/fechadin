@@ -1,0 +1,32 @@
+.topo {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-1);
+    min-height: 52px;
+}
+
+.voltar {
+    margin-left: -10px;
+}
+
+.topo h1 {
+    flex: 1;
+    min-width: 0;
+    font-size: 24px;
+    outline: none;
+    box-shadow: none;
+}
+
+.topo .numerador {
+    font-family: var(--fonte-carimbo);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0;
+    color: var(--cor-numerador);
+}
+
+@media (min-width: 768px) {
+    .topo h1 {
+        font-size: 28px;
+    }
+}

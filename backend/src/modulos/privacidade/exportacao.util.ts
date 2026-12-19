@@ -1,0 +1,260 @@
+import { asc, eq, getTableColumns } from "drizzle-orm";
+
+import { db } from "../../db/conexao";
+import {
+    assinaturas,
+    clientes,
+    consentimentos,
+    conversas,
+    cupomUsos,
+    cupons,
+    empresaAtribuicoes,
+    empresaConfiguracoes,
+    empresas,
+    faturas,
+    mensagens,
+    midias,
+    orcamentoEventos,
+    orcamentos,
+    orcamentoVersoes,
+    planos,
+    planoVersoes,
+    templates,
+    usuarios,
+} from "../../db/schema";
+import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
+import type { ArquivoZip } from "../../utils/zip";
+import * as EmpresaFuncionalidadeUtil from "../planos/empresa-funcionalidade.util";
+
+const NOME_DADOS = "dados.json";
+
+const omitirColuna = <Colunas extends object, Nome extends keyof Colunas & string>(colunas: Colunas, nome: Nome) => {
+    return Object.fromEntries(Object.entries(colunas).filter(([chave]) => chave !== nome)) as Omit<Colunas, Nome>;
+};
+
+/** Devolve a função que lista os registros de uma chave, sem o campo usado para agrupar. */
+const agrupar = <Registro, Chave extends keyof Registro>(registros: Registro[], campo: Chave) => {
+    const grupos = new Map<Registro[Chave], Omit<Registro, Chave>[]>();
+
+    for (const { [campo]: chave, ...registro } of registros) {
+        const grupo = grupos.get(chave);
+
+        if (grupo) {
+            grupo.push(registro);
+        } else {
+            grupos.set(chave, [registro]);
+        }
+    }
+
+    return (chave: Registro[Chave]) => grupos.get(chave) ?? [];
+};
+
+const buscarCadastro = async (empresaId: string) => {
+    const [empresa] = await db.select().from(empresas).where(eq(empresas.id, empresaId));
+    const [configuracoes] = await db
+        .select(omitirColuna(getTableColumns(empresaConfiguracoes), "empresa_id"))
+        .from(empresaConfiguracoes)
+        .where(eq(empresaConfiguracoes.empresa_id, empresaId));
+    const [modelo] = await db
+        .select(omitirColuna(getTableColumns(templates), "empresa_id"))
+        .from(templates)
+        .where(eq(templates.empresa_id, empresaId));
+    const [assinatura] = await db
+        .select({
+            plano: planos.nome,
+            status: assinaturas.status,
+            ciclo: assinaturas.ciclo,
+            teste_termina_em: assinaturas.teste_termina_em,
+            periodo_termina_em: assinaturas.periodo_termina_em,
+            cancelada_em: assinaturas.cancelada_em,
+            cota_extra: assinaturas.cota_extra,
+            preco_personalizado_centavos: assinaturas.preco_personalizado_centavos,
+            cortesia: assinaturas.cortesia,
+            cortesia_termina_em: assinaturas.cortesia_termina_em,
+            bloqueio_manual_em: assinaturas.bloqueio_manual_em,
+            criado_em: assinaturas.criado_em,
+        })
+        .from(assinaturas)
+        .innerJoin(planoVersoes, eq(planoVersoes.id, assinaturas.plano_versao_id))
+        .innerJoin(planos, eq(planos.id, planoVersoes.plano_id))
+        .where(eq(assinaturas.empresa_id, empresaId));
+
+    const funcionalidades = await EmpresaFuncionalidadeUtil.buscar(db, empresaId);
+
+    const [atribuicao] = await db
+        .select(omitirColuna(getTableColumns(empresaAtribuicoes), "empresa_id"))
+        .from(empresaAtribuicoes)
+        .where(eq(empresaAtribuicoes.empresa_id, empresaId));
+
+    return {
+        empresa,
+        configuracoes,
+        modelo,
+        assinatura,
+        funcionalidades_proprias: funcionalidades,
+        atribuicao_anuncio: atribuicao ?? null,
+    };
+};
+
+const buscarUsuarios = async (empresaId: string) => {
+    const registros = await db
+        .select({
+            id: usuarios.id,
+            nome: usuarios.nome,
+            email: usuarios.email,
+            papel: usuarios.papel,
+            email_verificado_em: usuarios.email_verificado_em,
+            criado_em: usuarios.criado_em,
+        })
+        .from(usuarios)
+        .where(eq(usuarios.empresa_id, empresaId));
+    const aceites = await db
+        .select({
+            usuario_id: consentimentos.usuario_id,
+            tipo: consentimentos.tipo,
+            versao_documento: consentimentos.versao_documento,
+            ip: consentimentos.ip,
+            criado_em: consentimentos.criado_em,
+        })
+        .from(consentimentos)
+        .innerJoin(usuarios, eq(usuarios.id, consentimentos.usuario_id))
+        .where(eq(usuarios.empresa_id, empresaId));
+    const listarAceites = agrupar(aceites, "usuario_id");
+
+    return registros.map((usuario) => ({ ...usuario, consentimentos: listarAceites(usuario.id) }));
+};
+
+const buscarFaturas = (empresaId: string) => {
+    return db
+        .select({
+            tipo: faturas.tipo,
+            status: faturas.status,
+            descricao: faturas.descricao,
+            valor_centavos: faturas.valor_centavos,
+            desconto_centavos: faturas.desconto_centavos,
+            vencimento: faturas.vencimento,
+            pago_em: faturas.pago_em,
+        })
+        .from(faturas)
+        .where(eq(faturas.empresa_id, empresaId))
+        .orderBy(asc(faturas.vencimento));
+};
+
+const buscarCuponsUsados = (empresaId: string) => {
+    return db
+        .select({ codigo: cupons.codigo, usado_em: cupomUsos.criado_em })
+        .from(cupomUsos)
+        .innerJoin(cupons, eq(cupons.id, cupomUsos.cupom_id))
+        .where(eq(cupomUsos.empresa_id, empresaId))
+        .orderBy(asc(cupomUsos.criado_em));
+};
+
+const buscarClientes = (empresaId: string) => {
+    return db
+        .select(omitirColuna(getTableColumns(clientes), "empresa_id"))
+        .from(clientes)
+        .where(eq(clientes.empresa_id, empresaId))
+        .orderBy(asc(clientes.nome));
+};
+
+const buscarOrcamentos = async (empresaId: string) => {
+    const registros = await db
+        .select(omitirColuna(getTableColumns(orcamentos), "empresa_id"))
+        .from(orcamentos)
+        .where(eq(orcamentos.empresa_id, empresaId))
+        .orderBy(asc(orcamentos.numero));
+    // O token é a senha do link público: não sai do sistema num arquivo.
+    const versoes = await db
+        .select(omitirColuna(getTableColumns(orcamentoVersoes), "token"))
+        .from(orcamentoVersoes)
+        .innerJoin(orcamentos, eq(orcamentos.id, orcamentoVersoes.orcamento_id))
+        .where(eq(orcamentos.empresa_id, empresaId))
+        .orderBy(asc(orcamentoVersoes.numero));
+    const eventos = await db
+        .select(getTableColumns(orcamentoEventos))
+        .from(orcamentoEventos)
+        .innerJoin(orcamentos, eq(orcamentos.id, orcamentoEventos.orcamento_id))
+        .where(eq(orcamentos.empresa_id, empresaId))
+        .orderBy(asc(orcamentoEventos.criado_em));
+    const listarVersoes = agrupar(versoes, "orcamento_id");
+    const listarEventos = agrupar(eventos, "orcamento_id");
+
+    return registros.map((orcamento) => ({
+        ...orcamento,
+        versoes: listarVersoes(orcamento.id),
+        eventos: listarEventos(orcamento.id),
+    }));
+};
+
+const buscarMensagens = async (empresaId: string) => {
+    const registros = await db
+        .select({
+            id: mensagens.id,
+            direcao: mensagens.direcao,
+            tipo: mensagens.tipo,
+            texto: mensagens.texto,
+            criado_em: mensagens.criado_em,
+        })
+        .from(mensagens)
+        .innerJoin(conversas, eq(conversas.id, mensagens.conversa_id))
+        .where(eq(conversas.empresa_id, empresaId))
+        .orderBy(asc(mensagens.criado_em));
+    const arquivos = await db
+        .select({
+            mensagem_id: midias.mensagem_id,
+            tipo: midias.tipo,
+            nome_arquivo: midias.nome_arquivo,
+            url: midias.url,
+            texto: midias.texto,
+            chave: midias.chave,
+        })
+        .from(midias)
+        .where(eq(midias.empresa_id, empresaId));
+    const listarMidias = agrupar(arquivos, "mensagem_id");
+
+    return registros.map((mensagem) => ({ ...mensagem, midias: listarMidias(mensagem.id) }));
+};
+
+const montarNomePdf = (numero: number, versao: number): string => {
+    return `orcamentos/orcamento-${String(numero).padStart(4, "0")}-v${versao}.pdf`;
+};
+
+/**
+ * `dados.json` e os arquivos da empresa, lidos um por vez conforme são pedidos. No JSON, cada chave do
+ * armazenamento vira o caminho do arquivo dentro do ZIP.
+ */
+export const montarArquivos = async (empresaId: string): Promise<AsyncIterable<ArquivoZip>> => {
+    const dados = {
+        exportado_em: new Date(),
+        ...(await buscarCadastro(empresaId)),
+        usuarios: await buscarUsuarios(empresaId),
+        faturas: await buscarFaturas(empresaId),
+        cupons_usados: await buscarCuponsUsados(empresaId),
+        clientes: await buscarClientes(empresaId),
+        orcamentos: await buscarOrcamentos(empresaId),
+        mensagens: await buscarMensagens(empresaId),
+    };
+
+    const nomesPdf = new Map(
+        dados.orcamentos.flatMap((orcamento) =>
+            orcamento.versoes.map(({ pdf_chave, numero }) => [pdf_chave, montarNomePdf(orcamento.numero, numero)]),
+        ),
+    );
+    const prefixo = ArmazenamentoUtil.montarPrefixo(empresaId);
+    const chaves = await ArmazenamentoUtil.listarEmpresa(empresaId);
+
+    const montarNome = (chave: string): string => nomesPdf.get(chave) ?? chave.replace(prefixo, "arquivos/");
+    const trocarChave = (_campo: string, valor: unknown) => {
+        return typeof valor === "string" && valor.startsWith(prefixo) ? montarNome(valor) : valor;
+    };
+
+    const conteudoJson = Buffer.from(JSON.stringify(dados, trocarChave, 2));
+
+    return (async function* () {
+        yield { nome: NOME_DADOS, conteudo: conteudoJson };
+
+        for (const chave of chaves) {
+            yield { nome: montarNome(chave), conteudo: await ArmazenamentoUtil.ler(chave) };
+        }
+    })();
+};

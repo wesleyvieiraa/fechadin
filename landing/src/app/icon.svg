@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+    <style>
+        .folha {
+            stroke: #2b2d33;
+        }
+        .visto {
+            stroke: #27703f;
+        }
+        @media (prefers-color-scheme: dark) {
+            .folha {
+                stroke: #ffffff;
+            }
+            .visto {
+                stroke: #f26b1d;
+            }
+        }
+    </style>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M36 12v-1a6 6 0 0 0-6-6H12a6 6 0 0 0-6 6v26a6 6 0 0 0 6 6h18a6 6 0 0 0 6-6v-7.5" class="folha" stroke-width="4" />
+        <path d="M12 14.5h18" class="folha" stroke-width="3" stroke-dasharray="0.01 6" />
+        <path d="M14.5 26.5l8.5 8.5L43 13" class="visto" stroke-width="6" />
+    </g>
+</svg>

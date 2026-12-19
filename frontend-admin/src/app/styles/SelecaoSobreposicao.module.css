@@ -1,0 +1,61 @@
+.linha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2) var(--espaco-4);
+    padding: var(--espaco-2) var(--espaco-3);
+    border-left: 3px solid transparent;
+    transition:
+        background-color var(--duracao-rapida) ease,
+        border-color var(--duracao-media) ease;
+}
+
+.linha + .linha {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.linha:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.mudada {
+    border-left-color: var(--cor-destaque);
+    background-color: var(--cor-superficie-suave);
+}
+
+.rotulo {
+    display: flex;
+    flex: 1 1 220px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+    font-weight: 500;
+}
+
+.linha select {
+    flex: 0 1 200px;
+    min-height: 44px;
+    padding: 0 10px;
+    border: 1px solid var(--cor-borda-campo);
+    border-radius: var(--raio-item);
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+}
+
+.linha select:hover:not(:disabled) {
+    border-color: var(--cor-primaria);
+}
+
+.linha select:disabled {
+    color: var(--cor-texto-auxiliar);
+    background-color: var(--cor-superficie-suave);
+    cursor: not-allowed;
+}
+
+@media (max-width: 479.98px) {
+    .linha select {
+        flex: 1 1 100%;
+    }
+}

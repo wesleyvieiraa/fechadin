@@ -1,0 +1,135 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.data,
+.ip {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ip {
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+}
+
+.apoio {
+    font-size: 13px;
+    color: var(--cor-texto-auxiliar);
+}
+
+.acao {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
+.link {
+    font-weight: 700;
+    color: var(--cor-texto);
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--cor-destaque);
+    text-underline-offset: 3px;
+}
+
+.tituloMudancas {
+    margin: var(--espaco-6) 0 var(--espaco-3);
+    font-family: var(--fonte-titulo);
+    font-size: 16px;
+}
+
+.mudancas {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mudanca {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: var(--espaco-3);
+    border: 1px solid var(--cor-borda-linha);
+    border-radius: var(--raio-item);
+    animation: surgir var(--duracao-entrada) var(--curva-saida) both;
+}
+
+.campo {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+}
+
+.valores {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: start;
+    gap: var(--espaco-2);
+}
+
+.valor {
+    max-height: 240px;
+    margin: 0;
+    padding: var(--espaco-2) var(--espaco-3);
+    overflow: auto;
+    border-radius: var(--raio-campo);
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    font-size: 13px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.valorAntes {
+    color: var(--cor-erro);
+    background: var(--cor-erro-fundo);
+}
+
+.valorDepois {
+    color: var(--cor-sucesso);
+    background: var(--cor-sucesso-fundo);
+}
+
+.seta {
+    margin-top: var(--espaco-2);
+    color: var(--cor-texto-auxiliar);
+}
+
+.semMudancas {
+    margin: 0;
+    color: var(--cor-texto-secundario);
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+}
+
+@media (max-width: 560px) {
+    .valores {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .seta {
+        margin: 0 auto;
+        transform: rotate(90deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mudanca {
+        animation: none;
+    }
+}

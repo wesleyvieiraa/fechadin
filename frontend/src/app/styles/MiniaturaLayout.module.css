@@ -1,0 +1,73 @@
+/* Papel do cliente: claro nos dois temas. */
+.folha {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    width: 100%;
+    max-width: 84px;
+    aspect-ratio: 3 / 4;
+    padding: 6px;
+    border: 1px solid var(--grafite-300);
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: var(--branco);
+}
+
+.topo,
+.linha,
+.item,
+.total {
+    flex-shrink: 0;
+    height: 5px;
+    border-radius: 2px;
+    background-color: var(--grafite-100);
+}
+
+.linha {
+    height: 3px;
+    background-color: var(--grafite-300);
+}
+
+.topo,
+.total {
+    background-color: var(--cor-marca);
+}
+
+.total {
+    align-self: flex-end;
+    width: 50%;
+    margin-top: auto;
+}
+
+.moderno .topo {
+    height: 16px;
+    margin: -6px -6px 0;
+    border-radius: 0;
+}
+
+.classico .topo {
+    height: 9px;
+    border-bottom: 2px solid var(--cor-marca);
+    border-radius: 0;
+    background: linear-gradient(to right, var(--cor-marca) 35%, transparent 35% 60%, var(--grafite-300) 60%) top / 100%
+        5px no-repeat;
+}
+
+.minimalista .topo {
+    width: 45%;
+    background-color: var(--grafite-900);
+}
+
+.minimalista .linha {
+    width: 22%;
+    background-color: var(--cor-marca);
+}
+
+.minimalista .total {
+    background-color: var(--grafite-900);
+}
+
+.catalogo .item {
+    height: 11px;
+    border-left: 14px solid var(--grafite-400);
+}

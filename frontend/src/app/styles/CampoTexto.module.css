@@ -1,0 +1,133 @@
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.entrada {
+    position: relative;
+    display: flex;
+}
+
+.entrada input,
+.entrada select,
+.entrada textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    transition:
+        border-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease;
+}
+
+/* Cresce com o texto, sem a alça de redimensionar. */
+.entrada textarea {
+    min-height: 80px;
+    padding: 12px 14px;
+    resize: none;
+    field-sizing: content;
+}
+
+.entrada input:hover,
+.entrada select:hover,
+.entrada textarea:hover {
+    border-color: var(--cor-texto-secundario);
+}
+
+.entrada input::placeholder,
+.entrada textarea::placeholder {
+    font-weight: 400;
+    color: var(--cor-texto-auxiliar);
+}
+
+.entrada input[type="password"],
+.entrada input:has(+ button) {
+    padding-right: 52px;
+}
+
+.entrada input:focus,
+.entrada select:focus,
+.entrada textarea:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.entrada input[aria-invalid="true"],
+.entrada select[aria-invalid="true"],
+.entrada textarea[aria-invalid="true"] {
+    border-color: var(--cor-erro);
+}
+
+.mostrarSenha {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+}
+
+.entrada [aria-busy="true"] {
+    padding-right: 40px;
+}
+
+.giro {
+    position: absolute;
+    top: 18px;
+    right: 14px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--cor-texto-auxiliar);
+    border-top-color: transparent;
+    border-radius: 50%;
+    pointer-events: none;
+    animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.mostrarSenha:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.apoio,
+.erro {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.erro {
+    font-weight: 500;
+    color: var(--cor-erro);
+    animation: surgir var(--duracao-media) var(--curva-saida);
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}

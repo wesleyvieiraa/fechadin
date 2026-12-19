@@ -1,0 +1,53 @@
+.painel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: var(--espaco-4);
+    padding: var(--espaco-4);
+    border: 2px solid var(--cor-marca);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.painel h2 {
+    font-size: 22px;
+}
+
+.painel p {
+    color: var(--cor-texto-secundario);
+}
+
+.painel p strong {
+    color: var(--cor-texto);
+}
+
+.botoes {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: var(--espaco-2);
+}
+
+.botoes .voltar {
+    border-color: var(--cor-borda);
+}
+
+.botoes .enviar {
+    color: var(--cor-sobre-marca);
+    background-color: var(--cor-marca);
+}
+
+.botoes .enviar:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--cor-marca) 86%, var(--cor-texto));
+}
+
+@media (min-width: 768px) {
+    .painel {
+        margin-bottom: 0;
+        padding: var(--espaco-6);
+    }
+
+    .botoes {
+        flex-direction: row;
+        justify-content: flex-end;
+    }
+}

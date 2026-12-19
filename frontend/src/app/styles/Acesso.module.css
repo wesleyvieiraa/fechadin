@@ -1,0 +1,45 @@
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.titulo {
+    font-size: 28px;
+}
+
+.modos {
+    display: flex;
+    padding: 4px;
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-fundo);
+}
+
+.modo {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+}
+
+.modo[aria-pressed="true"] {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-folha);
+}
+
+.apoio {
+    color: var(--cor-texto-secundario);
+}
+
+.link {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    min-height: 44px;
+    font-weight: 600;
+}

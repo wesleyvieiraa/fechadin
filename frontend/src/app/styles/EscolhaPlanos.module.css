@@ -1,0 +1,151 @@
+.secao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin-top: var(--espaco-2);
+}
+
+.cabecalho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+.cabecalho h2 {
+    font-size: 22px;
+}
+
+.ciclos {
+    display: flex;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+}
+
+.ciclos legend {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.ciclos label {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 var(--espaco-4);
+    border-radius: var(--raio-item);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+        color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.ciclos input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.ciclos label:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.ciclos label:active {
+    background-color: var(--cor-borda);
+}
+
+.ciclos label:has(input:checked) {
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.ciclos label:has(input:focus-visible) {
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.planos {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: var(--espaco-4);
+}
+
+.plano {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: var(--espaco-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.atual {
+    border-color: transparent;
+    background-color: var(--cor-selecionado);
+}
+
+.plano h3 {
+    font-size: 20px;
+}
+
+.preco strong {
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.preco,
+.economia {
+    color: var(--cor-texto-secundario);
+}
+
+.preco strong {
+    color: var(--cor-texto);
+}
+
+.plano ul {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    margin: var(--espaco-2) 0 var(--espaco-3);
+    padding: 0;
+    list-style: none;
+}
+
+.plano li {
+    display: flex;
+    gap: var(--espaco-2);
+}
+
+.plano li svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--cor-sucesso);
+}
+
+.marcacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 52px;
+    border: 2px dashed var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    text-align: center;
+}

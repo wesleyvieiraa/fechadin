@@ -1,0 +1,75 @@
+.grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.grupo legend {
+    margin-bottom: 10px;
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.opcoes {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: var(--espaco-2);
+}
+
+.opcao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: var(--espaco-2) 4px;
+    border: 2px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    font-size: 13px;
+    font-weight: 600;
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition:
+        border-color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease,
+        transform var(--duracao-rapida) ease;
+}
+
+.opcao input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.grupo:enabled .opcao:hover {
+    border-color: var(--cor-borda-campo);
+}
+
+.grupo:enabled .opcao:active {
+    transform: scale(0.98);
+}
+
+.grupo .opcao:has(input:checked) {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.opcao:has(input:focus-visible) {
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.grupo:disabled .opcao {
+    cursor: not-allowed;
+}
+
+.grupo:disabled .opcao:not(:has(input:checked)) {
+    opacity: 0.55;
+}

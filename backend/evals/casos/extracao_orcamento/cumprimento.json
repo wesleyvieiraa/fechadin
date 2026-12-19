@@ -1,0 +1,16 @@
+{
+    "id": "cumprimento",
+    "tarefa": "extracao_orcamento",
+    "ramo": "sem pedido",
+    "objetivo": "Mensagem sem serviço a orçar não vira rascunho.",
+    "mensagens": [
+        {
+            "texto": "Bom dia! Tudo bem? Como funciona pra mandar orçamento por aqui?",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": false,
+        "orcamento": null
+    }
+}

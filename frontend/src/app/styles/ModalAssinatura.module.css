@@ -1,0 +1,86 @@
+.corpo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.valor strong {
+    font-family: var(--fonte-titulo);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.resumo {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.resumo div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+}
+
+.resumo div + div {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.resumo dd {
+    margin: 0;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.resumo div:first-child dd {
+    font-size: 20px;
+}
+
+.valorCheio {
+    margin-right: var(--espaco-1);
+    font-size: 16px;
+    color: var(--cor-texto-auxiliar);
+    font-variant-numeric: tabular-nums;
+}
+
+.cupom {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    animation: surgir var(--duracao-media) var(--curva-saida);
+}
+
+.linhaCupom {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: var(--espaco-3);
+}
+
+.linhaCupom > button {
+    margin-top: 26px;
+}
+
+.abrirCupom {
+    align-self: flex-start;
+}
+
+@keyframes surgir {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cupom {
+        animation: none;
+    }
+}

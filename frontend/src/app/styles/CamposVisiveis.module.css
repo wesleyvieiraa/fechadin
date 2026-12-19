@@ -1,0 +1,71 @@
+.grupo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.grupo legend {
+    margin-bottom: var(--espaco-1);
+    padding: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.campo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    min-height: 48px;
+    margin: 0 calc(var(--espaco-2) * -1);
+    padding: 0 var(--espaco-2);
+    cursor: pointer;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.campo + .campo {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.grupo:enabled .campo:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.campo input {
+    position: relative;
+    flex-shrink: 0;
+    width: 46px;
+    height: 28px;
+    margin: 0;
+    border-radius: var(--raio-pilula);
+    background-color: var(--cor-borda-campo);
+    appearance: none;
+    cursor: inherit;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.campo input::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background-color: var(--cor-superficie);
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.campo input:checked {
+    background-color: var(--cor-primaria);
+}
+
+.campo input:checked::after {
+    transform: translateX(18px);
+}
+
+.grupo:disabled .campo {
+    cursor: not-allowed;
+    opacity: 0.55;
+}

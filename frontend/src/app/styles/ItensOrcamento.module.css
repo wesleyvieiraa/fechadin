@@ -1,0 +1,80 @@
+.item {
+    display: grid;
+    grid-template-columns: 136px minmax(0, 1fr);
+    gap: var(--espaco-3);
+    align-items: start;
+    min-width: 0;
+    margin: 0;
+    padding: 0 0 var(--espaco-2);
+    border: 0;
+    border-bottom: 1px solid var(--cor-borda-linha);
+}
+
+.item legend {
+    margin-bottom: var(--espaco-2);
+    padding: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--cor-texto-secundario);
+}
+
+.descricao,
+.valor,
+.rodape {
+    grid-column: 1 / -1;
+}
+
+.valor input {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.rodape {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+}
+
+.rodape .remover {
+    min-height: 44px;
+    margin-left: calc(var(--espaco-3) * -1);
+    color: var(--cor-erro);
+}
+
+.rodape .remover:hover {
+    background-color: var(--cor-erro-fundo);
+}
+
+.subtotal {
+    margin-left: auto;
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.subtotal strong {
+    margin-left: var(--espaco-1);
+    color: var(--cor-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.adicionar {
+    border-style: dashed;
+}
+
+.adicionar:hover svg {
+    transform: rotate(90deg);
+}
+
+@media (min-width: 768px) {
+    .item {
+        grid-template-columns: 148px minmax(0, 1fr) minmax(0, 1fr);
+    }
+
+    .valor {
+        grid-column: auto;
+    }
+
+    .adicionar {
+        align-self: flex-start;
+    }
+}

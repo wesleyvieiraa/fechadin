@@ -1,0 +1,41 @@
+.corpo {
+    margin: 0 auto;
+}
+
+.corpo ol li::marker {
+    font-weight: 600;
+    color: var(--cor-numerador);
+}
+
+.chamada {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: var(--espaco-6) var(--espaco-5);
+    border-radius: var(--raio-folha);
+    color: var(--branco);
+    background-color: var(--cor-primaria);
+}
+
+.chamada h2 {
+    font-size: 26px;
+}
+
+.chamada p {
+    color: var(--grafite-200);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-3) var(--espaco-5);
+}
+
+.acoes a:not([class]) {
+    font-weight: 600;
+    color: var(--branco);
+}

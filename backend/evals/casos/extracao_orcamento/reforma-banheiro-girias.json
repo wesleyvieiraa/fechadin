@@ -1,0 +1,59 @@
+{
+    "id": "reforma-banheiro-girias",
+    "tarefa": "extracao_orcamento",
+    "ramo": "construção",
+    "objetivo": "Áudio informal com \"2 mil\" e \"conto\".",
+    "mensagens": [
+        {
+            "texto": "",
+            "midias": [
+                {
+                    "tipo": "audio",
+                    "texto": "Fala chefe, o banheiro do Zé: demolição 2 mil, piso porcelanato 6 metro quadrado a 95 conto, assentamento desses 6 metro a 45 o metro e a instalação do vaso eu cobro 350. Sinal de 40%."
+                }
+            ]
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["ze"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["demoli"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 200000
+                },
+                {
+                    "descricao": ["porcelanato"],
+                    "quantidade": 6,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 9500
+                },
+                {
+                    "descricao": ["assentamento"],
+                    "quantidade": 6,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 4500
+                },
+                {
+                    "descricao": ["vaso"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 35000
+                }
+            ],
+            "pagamento": ["40%"],
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 319000
+        }
+    }
+}

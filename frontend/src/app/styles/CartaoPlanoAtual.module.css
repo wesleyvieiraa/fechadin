@@ -1,0 +1,48 @@
+.cabecalho {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+.cabecalho > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.nome {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    overflow-wrap: anywhere;
+}
+
+.preco,
+.proxima {
+    color: var(--cor-texto-secundario);
+}
+
+.proxima strong {
+    color: var(--cor-texto);
+    font-variant-numeric: tabular-nums;
+}
+
+.acao,
+.cancelar {
+    align-self: stretch;
+}
+
+@media (min-width: 768px) {
+    .acao,
+    .cancelar {
+        align-self: flex-start;
+    }
+
+    /* O texto do botão fica alinhado com o resto da folha. */
+    .cancelar {
+        margin: 0 0 calc(var(--espaco-2) * -1) calc(var(--espaco-3) * -1 - 2px);
+    }
+}

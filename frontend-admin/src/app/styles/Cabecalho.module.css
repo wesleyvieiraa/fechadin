@@ -1,0 +1,133 @@
+.cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    min-height: 68px;
+    padding: var(--espaco-2) var(--espaco-4);
+    border-bottom: 1px solid var(--cor-borda);
+    background-color: var(--cor-superficie);
+}
+
+.esquerda {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    min-width: 0;
+}
+
+.titulo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--espaco-2);
+    font-size: 19px;
+}
+
+.grupo,
+.separador {
+    color: var(--cor-texto-auxiliar);
+}
+
+.direita {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    flex-shrink: 0;
+}
+
+.conta {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.botaoConta {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: 44px;
+    padding: 4px 12px 4px 5px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pilula);
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+.botaoConta::-webkit-details-marker {
+    display: none;
+}
+
+.botaoConta:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-weight: 700;
+    background-color: var(--cor-selecionado);
+}
+
+.nome {
+    display: none;
+}
+
+.cartaoConta {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    width: 240px;
+    padding: 6px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-flutuante);
+}
+
+.emailConta {
+    padding: var(--espaco-2) var(--espaco-3);
+    font-size: 13px;
+    color: var(--cor-texto-secundario);
+    overflow-wrap: anywhere;
+}
+
+.itemConta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    width: 100%;
+    padding: 0 var(--espaco-3);
+    border: 0;
+    border-radius: 8px;
+    font: inherit;
+    font-weight: 500;
+    color: inherit;
+    background: none;
+    cursor: pointer;
+}
+
+.itemConta:hover {
+    background-color: var(--cor-fundo);
+}
+
+@media (min-width: 768px) {
+    .cabecalho {
+        padding: var(--espaco-2) var(--espaco-8);
+    }
+
+    .titulo {
+        font-size: 24px;
+    }
+
+    .nome {
+        display: inline;
+    }
+}

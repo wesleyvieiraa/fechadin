@@ -1,0 +1,42 @@
+.uso {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+}
+
+.numeros {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+.numeros strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.trilho {
+    height: 12px;
+    border-radius: var(--raio-pilula);
+    overflow: hidden;
+    background-color: var(--cor-selecionado);
+}
+
+.trilho span {
+    display: block;
+    height: 100%;
+    border-radius: var(--raio-pilula);
+    background-color: var(--cor-primaria);
+    transform-origin: left;
+    animation: encher 0.6s var(--curva-saida);
+    transition: width var(--duracao-entrada) var(--curva-saida);
+}
+
+.trilho .quaseCheio {
+    background-color: var(--cor-destaque);
+}
+
+@keyframes encher {
+    from {
+        transform: scaleX(0);
+    }
+}

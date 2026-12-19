@@ -1,0 +1,81 @@
+.historico {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.historico li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 var(--espaco-4) 26px;
+}
+
+.historico li:last-child {
+    padding-bottom: 0;
+}
+
+.historico li::before {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background-color: var(--cor-primaria);
+}
+
+/* Traço até o próximo passo. */
+.historico li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    bottom: 0;
+    left: 6px;
+    border-left: 2px solid var(--cor-borda);
+}
+
+.historico span,
+.historico q {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.historico q {
+    margin-top: var(--espaco-1);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.historico .conquista::before {
+    background-color: var(--cor-dinheiro);
+}
+
+.historico .conquista strong {
+    color: var(--cor-dinheiro);
+}
+
+.historico .pendente::before {
+    border: 2px dashed var(--cor-borda-campo);
+    background: none;
+}
+
+.historico .pendente strong,
+.historico .pendente span {
+    color: var(--cor-texto-auxiliar);
+}
+
+.historico a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin: -12px 0 -12px var(--espaco-3);
+    font-weight: 600;
+    text-underline-offset: 3px;
+    transition: color var(--duracao-media) ease;
+}
+
+.historico a:hover {
+    text-decoration-thickness: 2px;
+}

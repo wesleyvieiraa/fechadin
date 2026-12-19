@@ -1,0 +1,31 @@
+export const RamoAtividade = {
+    REFORMAS: "reformas",
+    MARCENARIA: "marcenaria",
+    ELETRICA: "eletrica",
+    HIDRAULICA: "hidraulica",
+    PINTURA: "pintura",
+    SERRALHERIA: "serralheria",
+    VIDRACARIA: "vidracaria",
+    GESSO: "gesso",
+    CLIMATIZACAO: "climatizacao",
+    JARDINAGEM: "jardinagem",
+    LIMPEZA: "limpeza",
+    OUTRO: "outro",
+} as const;
+
+export type RamoAtividade = (typeof RamoAtividade)[keyof typeof RamoAtividade];
+
+export const NOMES_RAMO_ATIVIDADE: Record<RamoAtividade, string> = {
+    reformas: "Reformas em geral",
+    marcenaria: "Marcenaria",
+    eletrica: "Elétrica",
+    hidraulica: "Hidráulica",
+    pintura: "Pintura",
+    serralheria: "Serralheria",
+    vidracaria: "Vidraçaria",
+    gesso: "Gesso e drywall",
+    climatizacao: "Ar-condicionado e refrigeração",
+    jardinagem: "Jardinagem e paisagismo",
+    limpeza: "Limpeza",
+    outro: "Outro",
+};

@@ -1,0 +1,50 @@
+.secao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+}
+
+.topo h3 {
+    font-size: 18px;
+}
+
+.topo p {
+    margin-top: 2px;
+    color: var(--cor-texto-secundario);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+}
+
+.modulos {
+    columns: 440px;
+    column-gap: var(--espaco-4);
+    margin-bottom: calc(-1 * var(--espaco-4));
+}
+
+.modulo {
+    margin-bottom: var(--espaco-4);
+    break-inside: avoid;
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.modulo h4 {
+    margin: 0;
+    padding: var(--espaco-3);
+    border-bottom: 1px solid var(--cor-borda);
+    font-size: 15px;
+    font-weight: 700;
+    background-color: var(--cor-superficie-suave);
+}

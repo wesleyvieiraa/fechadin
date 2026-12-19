@@ -1,0 +1,8 @@
+.paginacao {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-4);
+    margin-top: var(--espaco-5);
+    font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,81 @@
+.pagina {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2) var(--espaco-3);
+}
+
+.nome {
+    font-size: 26px;
+    overflow-wrap: anywhere;
+}
+
+.entrar {
+    margin-left: auto;
+}
+
+.carimbos {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+}
+
+.colunas,
+.coluna {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    min-width: 0;
+}
+
+.avisos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    margin-bottom: var(--espaco-4);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espaco-2);
+    margin-top: var(--espaco-5);
+    padding-top: var(--espaco-5);
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.opcoes {
+    overflow: hidden;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.mudado {
+    color: var(--cor-alerta);
+}
+
+@media (min-width: 1200px) {
+    .colunas {
+        display: grid;
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+        align-items: start;
+    }
+}
+
+@media (max-width: 479.98px) {
+    .acoes > button {
+        flex: 1 1 100%;
+    }
+}

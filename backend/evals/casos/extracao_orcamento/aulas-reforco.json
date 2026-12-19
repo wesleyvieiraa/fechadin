@@ -1,0 +1,42 @@
+{
+    "id": "aulas-reforco",
+    "tarefa": "extracao_orcamento",
+    "ramo": "educação",
+    "objetivo": "Cliente é a responsável, não o aluno.",
+    "mensagens": [
+        {
+            "texto": "Orçamento pra Cláudia, mãe do Pedro: 8 aulas de reforço de matemática a R$ 90 cada aula, mais material didático R$ 60. Pagamento por boleto.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["claudia"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["aula", "matematica"],
+                    "quantidade": 8,
+                    "unidade": ["un", "aula", "aulas", ""],
+                    "valor_unitario_centavos": 9000
+                },
+                {
+                    "descricao": ["material"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 6000
+                }
+            ],
+            "pagamento": ["boleto"],
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 78000
+        }
+    }
+}

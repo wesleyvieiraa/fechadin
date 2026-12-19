@@ -1,0 +1,27 @@
+.resposta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    padding: 14px var(--espaco-4);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-selecionado);
+}
+
+.resposta blockquote {
+    margin: 0;
+    padding-left: var(--espaco-3);
+    border-left: 2px dashed currentColor;
+    font-size: 17px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.alteracaoSolicitada {
+    color: var(--cor-alerta);
+    background-color: var(--cor-alerta-fundo);
+}
+
+.aprovado {
+    color: var(--cor-sucesso);
+    background-color: var(--cor-sucesso-fundo);
+}

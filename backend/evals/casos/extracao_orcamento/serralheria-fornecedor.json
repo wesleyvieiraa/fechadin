@@ -1,0 +1,48 @@
+{
+    "id": "serralheria-fornecedor",
+    "tarefa": "extracao_orcamento",
+    "ramo": "serralheria",
+    "objetivo": "Usa o preço do documento do fornecedor só no produto pedido.",
+    "mensagens": [
+        {
+            "texto": "Portão basculante do orçamento do fornecedor, mais a instalação por 600. Cliente: seu Valdir.",
+            "midias": [
+                {
+                    "tipo": "documento",
+                    "texto": "Distribuidora de Ferragens - Orçamento 1182\nPortão basculante em aço galvanizado 3,00 x 2,20 m ....... R$ 3.890,00\nMotor deslizante 1/4 HP ....... R$ 1.250,00\nFrete ....... R$ 150,00",
+                    "nome_arquivo": "orcamento-fornecedor.pdf"
+                }
+            ]
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["valdir"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["portao", "basculante"],
+                    "quantidade": 1,
+                    "unidade": ["un", ""],
+                    "valor_unitario_centavos": 389000
+                },
+                {
+                    "descricao": ["instala"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 60000
+                }
+            ],
+            "pagamento": null,
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 449000
+        }
+    }
+}

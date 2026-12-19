@@ -1,0 +1,64 @@
+.carimbo {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 2px solid currentColor;
+    border-radius: var(--raio-carimbo);
+    font-family: var(--fonte-carimbo);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.neutro {
+    border-style: dashed;
+    color: var(--cor-texto-secundario);
+}
+
+.contorno {
+    color: var(--cor-primaria);
+}
+
+.marca {
+    color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.marcaCheia {
+    border-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.alerta,
+.alertaTracejado {
+    color: var(--cor-alerta);
+    background-color: var(--cor-alerta-fundo);
+}
+
+.alertaTracejado,
+.dinheiroTracejado {
+    border-style: dashed;
+}
+
+.sucesso {
+    color: var(--cor-sucesso);
+    background-color: var(--cor-sucesso-fundo);
+}
+
+.erro {
+    color: var(--cor-erro);
+    background-color: var(--cor-erro-fundo);
+}
+
+.dinheiroTracejado {
+    color: var(--cor-dinheiro);
+}
+
+.dinheiroCheio {
+    border-color: var(--cor-dinheiro);
+    color: var(--cor-sobre-dinheiro);
+    background-color: var(--cor-dinheiro);
+}

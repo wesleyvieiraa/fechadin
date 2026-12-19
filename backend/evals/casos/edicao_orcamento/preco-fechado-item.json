@@ -1,0 +1,69 @@
+{
+    "id": "preco-fechado-item",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Valor do item todo vira quantidade 1 com a medida na descrição.",
+    "orcamento_atual": {
+        "cliente": {
+            "nome": "Ana Paula",
+            "telefone": "",
+            "email": "",
+            "documento": ""
+        },
+        "itens": [
+            {
+                "descricao": "Pintura de 2 quartos e sala",
+                "quantidade": 85,
+                "unidade": "m²",
+                "valor_unitario_centavos": 2890
+            },
+            {
+                "descricao": "Massa corrida",
+                "quantidade": 40,
+                "unidade": "m²",
+                "valor_unitario_centavos": 1800
+            }
+        ],
+        "desconto_centavos": 0,
+        "desconto_percentual": null,
+        "pagamento": "50% de entrada e 50% no final",
+        "validade_dias": 15,
+        "observacoes": "Prazo de 7 dias úteis."
+    },
+    "mensagens": [
+        {
+            "texto": "A pintura fica 2.500 fechado",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamento": {
+            "cliente": {
+                "nome": ["ana paula"],
+                "telefone": null,
+                "email": null,
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["pintura", "85m"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 250000
+                },
+                {
+                    "descricao": ["massa corrida"],
+                    "quantidade": 40,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 1800
+                }
+            ],
+            "pagamento": ["50%", "entrada"],
+            "validade_dias": 15,
+            "observacoes": ["7 dias"],
+            "desconto_centavos": 0,
+            "total_centavos": 322000
+        }
+    }
+}

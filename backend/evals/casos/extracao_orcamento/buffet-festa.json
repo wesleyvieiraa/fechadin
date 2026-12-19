@@ -1,0 +1,48 @@
+{
+    "id": "buffet-festa",
+    "tarefa": "extracao_orcamento",
+    "ramo": "eventos",
+    "objetivo": "Preço por pessoa, item com preço fechado e e-mail do cliente.",
+    "mensagens": [
+        {
+            "texto": "Buffet pra festa da Larissa, 80 pessoas a R$ 65 por pessoa. Bolo de 4 kg por R$ 280. 2 garçons a 180 cada. O e-mail dela é larissa.m@exemplo.com. 50% na reserva e o resto no dia.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamento": {
+            "cliente": {
+                "nome": ["larissa"],
+                "telefone": null,
+                "email": "larissa.m@exemplo.com",
+                "documento": null
+            },
+            "itens": [
+                {
+                    "descricao": ["buffet"],
+                    "quantidade": 80,
+                    "unidade": ["pessoa", "pessoas", "un", "pax", ""],
+                    "valor_unitario_centavos": 6500
+                },
+                {
+                    "descricao": ["bolo", "4kg"],
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 28000
+                },
+                {
+                    "descricao": ["garcom"],
+                    "quantidade": 2,
+                    "unidade": ["un", ""],
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "pagamento": ["50%", "reserva"],
+            "validade_dias": null,
+            "observacoes": null,
+            "desconto_centavos": 0,
+            "total_centavos": 584000
+        }
+    }
+}
