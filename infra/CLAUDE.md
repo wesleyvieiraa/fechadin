@@ -212,6 +212,14 @@ Nenhuma chave da AWS. Depois disso, um push na `main` faz o deploy do que mudou 
 3. Account dashboard → Request production access. No sandbox o SES só entrega para endereços verificados.
 4. SMTP settings → Create SMTP credentials. No `infra/.env`: `SMTP_HOST=email-smtp.us-east-2.amazonaws.com`, `SMTP_PORT=587`, `SMTP_USUARIO` e `SMTP_SENHA` com o par gerado.
 
+#### 12. WhatsApp pelo Evolution Go (antes da API oficial)
+
+O `docker-compose.prod.yml` traz os serviços `evolution-bancos` e `evolution` (porta só em `127.0.0.1:4000` do servidor). Use um chip separado: o WhatsApp pode bloquear o número. Quando passar para a Meta, troque `WHATSAPP_PROVEDOR` para `meta` e remova os dois serviços.
+
+1. No `infra/.env`: `WHATSAPP_PROVEDOR=evolution`, `EVOLUTION_URL=http://evolution:4000`, `EVOLUTION_CHAVE_GERAL` e `EVOLUTION_TOKEN` (cada um com `openssl rand -hex 24`). Depois do deploy (ou `up -d`), api, worker e evolution sobem juntos.
+2. Túnel da sua máquina: `ssh -i <chave> -L 4000:127.0.0.1:4000 ubuntu@<ip>`; abra `http://localhost:4000/manager/login`, entre com a `EVOLUTION_CHAVE_GERAL` e ative a licença (sem isso ele responde 503).
+3. Criar a instância e apontar o webhook (o `whatsapp:conectar` do desenvolvimento serve a `host.docker.internal`, não a este desenho): no servidor, com as duas chaves do `.env`, `POST /instance/create` (cabeçalho `apikey` = chave geral, corpo `{"name":"fechadin","token":"<EVOLUTION_TOKEN>"}`) e `POST /instance/connect` (`apikey` = `EVOLUTION_TOKEN`, corpo `{"webhookUrl":"http://api:3333/webhooks/whatsapp","subscribe":["MESSAGE"],"immediate":true}`); o QR code vem em `GET /instance/qr`.
+
 ### Operação
 
 Comandos de `/opt/fechadin/infra`, com `dc="docker compose -f docker-compose.prod.yml"`:

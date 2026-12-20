@@ -145,6 +145,56 @@ services:
         limits:
           memory: 384m
 
+  # Evolution Go (WhatsApp não oficial), só enquanto WHATSAPP_PROVEDOR=evolution. Sem porta pública: a api o
+  # alcança em http://evolution:4000 e a administração (licença, QR code) é por túnel SSH em 127.0.0.1:4000.
+  # Passou para a API oficial: remova estes dois serviços.
+  evolution-bancos:
+    image: pgvector/pgvector:pg16
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGUSER: fechadin
+      PGPASSWORD: ${POSTGRES_SENHA:?defina POSTGRES_SENHA no infra/.env}
+    command:
+      - sh
+      - -c
+      - |
+        for banco in evogo_auth evogo_users; do
+          psql -d fechadin -tAc "select 1 from pg_database where datname = '$$banco'" | grep -q 1 || createdb "$$banco"
+        done
+
+  evolution:
+    image: evoapicloud/evolution-go:latest
+    restart: unless-stopped
+    logging: *log
+    depends_on:
+      evolution-bancos:
+        condition: service_completed_successfully
+    environment:
+      SERVER_PORT: 4000
+      CLIENT_NAME: fechadin
+      OS_NAME: FechaDin
+      GLOBAL_API_KEY: ${EVOLUTION_CHAVE_GERAL:?defina EVOLUTION_CHAVE_GERAL no infra/.env}
+      POSTGRES_AUTH_DB: postgresql://fechadin:${POSTGRES_SENHA}@postgres:5432/evogo_auth?sslmode=disable
+      POSTGRES_USERS_DB: postgresql://fechadin:${POSTGRES_SENHA}@postgres:5432/evogo_users?sslmode=disable
+      DATABASE_SAVE_MESSAGES: "false"
+      # Manda a mídia dentro do aviso, em base64.
+      WEBHOOK_FILES: "true"
+      CONNECT_ON_STARTUP: "true"
+      EVENT_IGNORE_GROUP: "true"
+      EVENT_IGNORE_STATUS: "true"
+      MINIO_ENABLED: "false"
+      AMQP_GLOBAL_ENABLED: "false"
+    ports:
+      - "127.0.0.1:4000:4000"
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+
   # Só sob demanda: docker compose -f docker-compose.prod.yml run --rm migracao [pnpm db:seed]
   migracao:
     <<: *backend
