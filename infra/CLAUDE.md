@@ -38,7 +38,7 @@ As portas fogem das padrão (5432/6379) porque a máquina de desenvolvimento já
 
 ## Produção
 
-Desenho na spec ("Infraestrutura, deploy e custos"): um EC2 t3a.medium em us-east-1 com o backend em Docker Compose, Cloudflare na frente e fronts no Cloudflare Pages. Só existem dois ambientes: produção e localhost.
+Desenho na spec ("Infraestrutura, deploy e custos"): um EC2 t3a.medium em us-east-2 (a spec previa us-east-1; a conta por projetos da AWS fixa a região) com o backend em Docker Compose, Cloudflare na frente e fronts no Cloudflare Pages. Só existem dois ambientes: produção e localhost.
 
 | Arquivo                                                   | Papel                                                                                                        |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -61,9 +61,9 @@ O backup do banco roda todo dia às 3h00 (job `banco.backup` no worker), antes d
 
 Os nomes abaixo (`fechadin-arquivos`, `fechadin-ec2`, `/opt/fechadin`, usuário `deploy`) são sugestões; mudou algum, mude também onde ele aparece (`PASTA_SERVIDOR` no `backend.yml`, `projeto` nos workflows dos fronts).
 
-#### 1. Bucket S3 (console da AWS, us-east-1)
+#### 1. Bucket S3 (console da AWS, us-east-2)
 
-1. S3 → Create bucket `fechadin-arquivos`, região `us-east-1`.
+1. S3 → Create bucket `fechadin-arquivos`, região `us-east-2`.
 2. **Block Public Access:** as quatro opções marcadas. Object Ownership: "Bucket owner enforced" (ACLs desligadas).
 3. **Default encryption:** SSE-S3 (Amazon S3 managed keys). Bucket Key pode ficar ligado.
 4. Versioning: desligado (o lifecycle apaga de fato).
@@ -205,12 +205,12 @@ Nenhuma chave da AWS. Depois disso, um push na `main` faz o deploy do que mudou 
 - Asaas: `https://api.fechadin.com.br/webhooks/pagamentos/asaas`, com o `ASAAS_WEBHOOK_TOKEN` como token de autenticação.
 - UptimeRobot e alertas de disco e memória: seção "Observabilidade", abaixo.
 
-#### 11. E-mail (Amazon SES, us-east-1)
+#### 11. E-mail (Amazon SES, us-east-2)
 
 1. SES → Identities → Create identity → Domain `fechadin.com.br`, com Easy DKIM. Grave na Cloudflare os três CNAMEs indicados, como **DNS only**.
 2. DMARC: registro TXT `_dmarc` com `v=DMARC1; p=none; rua=mailto:<um e-mail seu>`.
 3. Account dashboard → Request production access. No sandbox o SES só entrega para endereços verificados.
-4. SMTP settings → Create SMTP credentials. No `infra/.env`: `SMTP_HOST=email-smtp.us-east-1.amazonaws.com`, `SMTP_PORT=587`, `SMTP_USUARIO` e `SMTP_SENHA` com o par gerado.
+4. SMTP settings → Create SMTP credentials. No `infra/.env`: `SMTP_HOST=email-smtp.us-east-2.amazonaws.com`, `SMTP_PORT=587`, `SMTP_USUARIO` e `SMTP_SENHA` com o par gerado.
 
 ### Operação
 

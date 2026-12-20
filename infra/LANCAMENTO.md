@@ -15,13 +15,13 @@ Lista para marcar. O detalhe de cada item está no [CLAUDE.md](CLAUDE.md), nos p
 
 ## 2. Contas que dependem de aprovação (abrir já, em paralelo)
 
-- [ ] AWS: criar a conta, ligar MFA no root e criar um alerta de orçamento (Billing → Budgets).
+- [ ] AWS: conta por projetos (settings.aws.com), com MFA. A região é a do projeto (us-east-2). Passar para o plano pago antes de divulgar: o gratuito acaba em 6 meses ou com os créditos. Não definir "spend limit", que pausa o projeto; usar alerta em Budgets.
 - [ ] Amazon SES: domínio, DKIM, DMARC e pedido de saída do sandbox (passo 11).
 - [ ] Asaas de produção (sessão própria).
 - [ ] WhatsApp oficial na Meta (sessão própria).
 - [ ] Textos legais (sessão própria): publicar antes de abrir o cadastro.
 
-## 3. AWS (região us-east-1)
+## 3. AWS (região us-east-2)
 
 - [ ] Bucket S3 com as três regras de lifecycle (passo 1).
 - [ ] IAM Role `fechadin-ec2` (passo 2).
