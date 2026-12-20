@@ -54,9 +54,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
@@ -89,6 +89,9 @@ jobs:
         run: |
           ssh -i ~/.ssh/id_ed25519 -o BatchMode=yes "$SSH_USUARIO@$SSH_HOST" \
             "PASTA_SERVIDOR=$PASTA_SERVIDOR bash -s" <<'REMOTO'
+          # O script chega pela entrada padrão do ssh, e o `docker compose run` e o `exec` leem essa entrada: tudo fica
+          # numa função, lida inteira antes de rodar e chamada com a entrada fechada.
+          principal() {
           set -euo pipefail
           cd "$PASTA_SERVIDOR"
           compose=(docker compose -f infra/docker-compose.prod.yml --profile ferramentas)
@@ -113,6 +116,8 @@ jobs:
 
           echo "::group::up -d"
           docker compose -f infra/docker-compose.prod.yml up -d --remove-orphans
+          # O git pull troca o arquivo do Caddyfile, e o container continuaria preso ao antigo.
+          docker compose -f infra/docker-compose.prod.yml up -d --force-recreate --no-deps caddy
           echo "::endgroup::"
 
           echo "::group::Checagem do /health"
@@ -123,6 +128,7 @@ jobs:
               echo
               echo "Saudável na tentativa $tentativa."
               docker image prune -f > /dev/null
+              docker builder prune -f --filter until=168h > /dev/null
               exit 0
             fi
             sleep 2
@@ -133,6 +139,8 @@ jobs:
           docker compose -f infra/docker-compose.prod.yml ps
           docker compose -f infra/docker-compose.prod.yml logs --tail=100 api
           exit 1
+          }
+          principal < /dev/null; exit
           REMOTO
 
       - name: Apagar a chave

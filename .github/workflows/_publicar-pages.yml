@@ -39,21 +39,29 @@ jobs:
       NEXT_PUBLIC_API_URL: https://api.fechadin.com.br
       NEXT_PUBLIC_APP_URL: https://app.fechadin.com.br
       NEXT_PUBLIC_CONTATO_URL: ${{ vars.NEXT_PUBLIC_CONTATO_URL }}
+      # Medição da landing; variável vazia desliga cada ferramenta
+      NEXT_PUBLIC_GA4_ID: ${{ vars.NEXT_PUBLIC_GA4_ID }}
+      NEXT_PUBLIC_GOOGLE_ADS_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_ADS_ID }}
+      NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.NEXT_PUBLIC_META_PIXEL_ID }}
       # DSN do Sentry (público por natureza), um projeto por front; variável vazia desliga
       VITE_SENTRY_DSN: ${{ inputs.pasta == 'frontend-admin' && vars.SENTRY_DSN_ADMIN || inputs.pasta == 'frontend' && vars.SENTRY_DSN_FRONTEND || '' }}
       NEXT_PUBLIC_SENTRY_DSN: ${{ vars.SENTRY_DSN_LANDING }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec eslint ${{ inputs.pasta }} packages
       - run: pnpm turbo run typecheck test build --filter=${{ inputs.pacote }}...
-      - uses: cloudflare/wrangler-action@v3
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy ${{ inputs.saida }} --project-name=${{ inputs.projeto }} --branch=main --commit-dirty=true
+      # Fora do workspace: instalar o wrangler dentro dele (o que a wrangler-action faz) falha na raiz do pnpm.
+      - name: Publicar no Cloudflare Pages
+        working-directory: ${{ runner.temp }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          npx --yes wrangler@4 pages deploy "$GITHUB_WORKSPACE/${{ inputs.saida }}"
+          --project-name=${{ inputs.projeto }} --branch=main --commit-dirty=true

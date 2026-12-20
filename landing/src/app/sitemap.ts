@@ -15,7 +15,7 @@ const pagina = (caminho: string, prioridade: number, frequencia: Frequencia, alt
     ...(alteradoEm ? { lastModified: alteradoEm } : {}),
 });
 
-/** Só páginas indexáveis: termos, privacidade e cookies estão em `noindex` enquanto são provisórias. */
+/** Só páginas indexáveis: os documentos legais estão em `noindex` enquanto são minutas. */
 export default function sitemap(): MetadataRoute.Sitemap {
     return [
         pagina("/", 1, "weekly"),

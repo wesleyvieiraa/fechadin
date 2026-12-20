@@ -41,7 +41,7 @@ Três adapters atrás da mesma interface, escolhidos por `WHATSAPP_PROVEDOR` em 
 - **Webhook:** `webhook.conferir` roda antes de qualquer leitura (Meta: `X-Hub-Signature-256` sobre o corpo bruto; Evolution: `instanceToken` do corpo) e `webhook.interpretar` devolve `MensagemRecebida[]`, o único formato que os módulos conhecem. `webhook.confirmar` responde à ativação da Meta.
 - **Número:** o adapter entrega o `wa_id` já com o nono dígito (`normalizarWaId`), igual ao que o cadastro grava. No envio pelo Evolution, `formatJid: false` impede que ele tire esse dígito.
 - **Mídia:** a Meta manda um id, baixado pelo worker; o Evolution manda o arquivo em base64 no próprio aviso (`WEBHOOK_FILES`).
-- **Templates** (fora da janela de 24 h) precisam de aprovação na Meta: os de `TemplateWhatsapp`, com o texto em `whatsapp.textos.ts`. O Evolution manda esse texto como mensagem comum.
+- **Templates** (fora da janela de 24 h) precisam de aprovação na Meta: os de `TemplateWhatsapp`, com o texto em `whatsapp.textos.ts`. O Evolution manda esse texto como mensagem comum. Fora o de autenticação, o texto não pode começar nem terminar em variável. Categorias, exemplos e cadastro em `docs/whatsapp-api-oficial.md`.
 
 Para simular uma mensagem com o canal `simulado` e a API e o worker rodando:
 

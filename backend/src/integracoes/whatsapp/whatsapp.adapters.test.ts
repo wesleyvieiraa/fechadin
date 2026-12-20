@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { criarCanalEvolution } from "./evolution.adapter";
 import { criarCanalMeta } from "./meta.adapter";
-import type { ErroCanal } from "./whatsapp";
+import { type ErroCanal, TemplateWhatsapp } from "./whatsapp";
+import { preencherTemplate } from "./whatsapp.textos";
 
 const WA_ID = "5542999991234";
 const PDF = Buffer.from("%PDF-teste");
@@ -102,6 +103,19 @@ describe("API oficial da Meta", () => {
         expect(template.components.map(({ type }: { type: string }) => type)).toEqual(["body", "button"]);
     });
 
+    it("tira quebras de linha e espaços repetidos das variáveis do template", async () => {
+        responder({ messages: [{ id: "enviada-1" }] });
+        await canal.enviarTemplate({
+            wa_id: WA_ID,
+            template: "orcamento_aprovado",
+            parametros: ["Ana\n\tSouza    Lima ", "Nº 0001"],
+        });
+
+        const { template } = JSON.parse(obterChamada().corpo as string);
+
+        expect(template.components[0].parameters[0].text).toBe("Ana Souza Lima");
+    });
+
     it("baixa a mídia em duas etapas com o token", async () => {
         responder({ url: "https://lookaside.test/arquivo", mime_type: "audio/ogg" });
         buscar.mockResolvedValueOnce(new Response("som"));
@@ -119,6 +133,20 @@ describe("API oficial da Meta", () => {
 
         expect(definitivo).toMatchObject({ definitivo: true, message: "Meta respondeu 400." });
         expect(temporario).toMatchObject({ definitivo: false });
+    });
+});
+
+describe("textos dos templates", () => {
+    it("nunca começam nem terminam em variável, fora o de autenticação", () => {
+        const templates = Object.values(TemplateWhatsapp).filter(
+            (template) => template !== TemplateWhatsapp.CODIGO_VERIFICACAO,
+        );
+
+        for (const template of templates) {
+            const texto = preencherTemplate(template, ["§", "§", "§", "§"]);
+
+            expect(texto, template).not.toMatch(/^§|§\W*$/);
+        }
     });
 });
 

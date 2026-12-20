@@ -9,4 +9,4 @@ pastaInfra="$(cd "$(dirname "$0")/.." && pwd)"
 rotulo="${1:-manual}"
 
 docker compose -f "$pastaInfra/docker-compose.prod.yml" run --rm --no-deps -T worker \
-    node --enable-source-maps dist/backup.js "$rotulo"
+    node --enable-source-maps dist/backup.js "$rotulo" < /dev/null

@@ -18,6 +18,7 @@ const LEGAL = [
     { rotulo: "Termos de uso", caminho: "/termos/" },
     { rotulo: "Privacidade", caminho: "/privacidade/" },
     { rotulo: "Política de cookies", caminho: "/cookies/" },
+    { rotulo: "Tratamento de dados", caminho: "/dpa/" },
 ];
 
 export default function Rodape() {

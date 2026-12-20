@@ -106,10 +106,10 @@ describe("aceite dos documentos", () => {
 
         expect(sessao.json().documentos_pendentes).toEqual([]);
         expect(aceites.map(({ tipo, versao_documento }) => `${tipo}:${versao_documento}`).sort()).toEqual([
-            "cookies:rascunho",
-            "dpa:rascunho",
-            "privacidade:rascunho",
-            "termos:rascunho",
+            "cookies:2026-12-20",
+            "dpa:2026-12-20",
+            "privacidade:2026-12-20",
+            "termos:2026-12-20",
         ]);
     });
 

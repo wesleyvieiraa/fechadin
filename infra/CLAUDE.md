@@ -128,10 +128,11 @@ sudo apt -y install fail2ban git curl
 sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile
 echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 
-# SSH: só chave, sem root
-sudo sed -i 's/^#\?PasswordAuthentication .*/PasswordAuthentication no/; s/^#\?PermitRootLogin .*/PermitRootLogin no/' /etc/ssh/sshd_config
+# SSH: só chave, sem root. O arquivo 00- vale antes dos que a imagem já traz em sshd_config.d
+printf 'PasswordAuthentication no\nPermitRootLogin no\n' | sudo tee /etc/ssh/sshd_config.d/00-fechadin.conf
 sudo systemctl restart ssh
 sudo systemctl enable --now fail2ban
+sudo sshd -T | grep -E '^(passwordauthentication|permitrootlogin) '   # as duas linhas devem dizer "no"
 
 # Docker (script oficial) e AWS CLI (usado pelo backup.sh; a credencial vem da role)
 curl -fsSL https://get.docker.com | sudo sh
@@ -149,8 +150,8 @@ Confira a role: `aws s3 ls s3://fechadin-arquivos` deve responder sem erro.
 
 1. Como `deploy` (`sudo -iu deploy`), crie a deploy key do repositório: `ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ""`, e cadastre o `~/.ssh/id_ed25519.pub` no GitHub (repositório → Settings → Deploy keys, **somente leitura**).
 2. `git clone git@github.com:<dono>/fechadin.git /opt/fechadin`
-3. `cp /opt/fechadin/infra/.env.example /opt/fechadin/infra/.env && chmod 600 /opt/fechadin/infra/.env` e preencha (senha do Postgres com `openssl rand -hex 24`, `ENCRYPTION_KEY` com `openssl rand -hex 32`, `S3_BUCKET=fechadin-arquivos`).
-4. Certificado de origem (passo 8.3): grave em `/opt/fechadin/infra/certificados/origem.pem` e `origem.key`, com `chmod 600`. A pasta está no `.gitignore`.
+3. `cp /opt/fechadin/infra/.env.example /opt/fechadin/infra/.env && chmod 600 /opt/fechadin/infra/.env` e preencha (senha do Postgres com `openssl rand -hex 24`, `ENCRYPTION_KEY` com `openssl rand -hex 32`, `S3_BUCKET=fechadin-arquivos`). Valor com `$`, como a chave do Asaas, vai entre aspas simples.
+4. Certificado de origem (passo 8.3): faça antes os itens 1 a 3 do passo 8; `mkdir -p /opt/fechadin/infra/certificados`, grave ali `origem.pem` e `origem.key`, com `chmod 600`. A pasta está no `.gitignore`.
 5. Primeira subida, de `/opt/fechadin/infra`:
 
 ```bash
@@ -161,6 +162,8 @@ docker compose -f docker-compose.prod.yml up -d
 ```
 
 Depois do seed, apague `ADMIN_SEED_*` do `.env`.
+
+A api e o worker não sobem com provedor `simulado` nem sem as credenciais do provedor escolhido (`META_*`, `SMTP_*`, `ASAAS_*`): `docker compose -f docker-compose.prod.yml logs api` diz qual variável falta.
 
 #### 7. Chave do GitHub Actions
 
@@ -182,23 +185,32 @@ Depois do seed, apague `ADMIN_SEED_*` do `.env`.
 
 Repositório → Settings → Secrets and variables → Actions:
 
-| Nome                      | Tipo     | Valor                                                          |
-| ------------------------- | -------- | -------------------------------------------------------------- |
-| `SSH_HOST`                | Secret   | IP elástico do EC2                                             |
-| `SSH_USUARIO`             | Secret   | `deploy`                                                       |
-| `SSH_CHAVE_PRIVADA`       | Secret   | Conteúdo de `fechadin-actions` (a privada, passo 7)            |
-| `SSH_KNOWN_HOSTS`         | Secret   | Saída do `ssh-keyscan` do passo 7                              |
-| `CLOUDFLARE_API_TOKEN`    | Secret   | Token do passo 8.7                                             |
-| `CLOUDFLARE_ACCOUNT_ID`   | Secret   | Account ID da Cloudflare                                       |
-| `NEXT_PUBLIC_CONTATO_URL` | Variable | Botão do plano Empresarial na landing; vazio mostra "Em breve" |
+| Nome                                                                           | Tipo     | Valor                                                          |
+| ------------------------------------------------------------------------------ | -------- | -------------------------------------------------------------- |
+| `SSH_HOST`                                                                     | Secret   | IP elástico do EC2                                             |
+| `SSH_USUARIO`                                                                  | Secret   | `deploy`                                                       |
+| `SSH_CHAVE_PRIVADA`                                                            | Secret   | Conteúdo de `fechadin-actions` (a privada, passo 7)            |
+| `SSH_KNOWN_HOSTS`                                                              | Secret   | Saída do `ssh-keyscan` do passo 7                              |
+| `CLOUDFLARE_API_TOKEN`                                                         | Secret   | Token do passo 8.7                                             |
+| `CLOUDFLARE_ACCOUNT_ID`                                                        | Secret   | Account ID da Cloudflare                                       |
+| `NEXT_PUBLIC_CONTATO_URL`                                                      | Variable | Botão do plano Empresarial na landing; vazio mostra "Em breve" |
+| `NEXT_PUBLIC_GA4_ID`, `NEXT_PUBLIC_GOOGLE_ADS_ID`, `NEXT_PUBLIC_META_PIXEL_ID` | Variable | Medição da landing; vazio desliga                              |
+| `SENTRY_DSN_FRONTEND`, `SENTRY_DSN_ADMIN`, `SENTRY_DSN_LANDING`                | Variable | DSNs dos fronts; vazio desliga                                 |
 
-Nenhuma chave da AWS. Depois disso, um push na `main` faz o deploy do que mudou (mudança em `packages/` dispara todos); cada workflow também roda à mão por "Run workflow".
+Nenhuma chave da AWS. Depois disso, um push na `main` faz o deploy do que mudou (mudança em `packages/` dispara todos); cada workflow também roda à mão por "Run workflow". Push feito antes destes segredos e do servidor pronto termina em erro, sem efeito.
 
 #### 10. Webhooks externos
 
 - Meta: `https://api.fechadin.com.br/webhooks/whatsapp`, com o `META_VERIFY_TOKEN` (ver "Passar para a API oficial").
-- Asaas: a API ainda não tem a rota do webhook do Asaas (hoje `/webhooks` só tem `/whatsapp`); quando ela entrar, aponte o webhook do Asaas para ela, com o `ASAAS_WEBHOOK_TOKEN`.
+- Asaas: `https://api.fechadin.com.br/webhooks/pagamentos/asaas`, com o `ASAAS_WEBHOOK_TOKEN` como token de autenticação.
 - UptimeRobot e alertas de disco e memória: seção "Observabilidade", abaixo.
+
+#### 11. E-mail (Amazon SES, us-east-1)
+
+1. SES → Identities → Create identity → Domain `fechadin.com.br`, com Easy DKIM. Grave na Cloudflare os três CNAMEs indicados, como **DNS only**.
+2. DMARC: registro TXT `_dmarc` com `v=DMARC1; p=none; rua=mailto:<um e-mail seu>`.
+3. Account dashboard → Request production access. No sandbox o SES só entrega para endereços verificados.
+4. SMTP settings → Create SMTP credentials. No `infra/.env`: `SMTP_HOST=email-smtp.us-east-1.amazonaws.com`, `SMTP_PORT=587`, `SMTP_USUARIO` e `SMTP_SENHA` com o par gerado.
 
 ### Operação
 
@@ -213,7 +225,7 @@ bash scripts/restaurar.sh backups/fechadin-<data>-deploy.dump
 bash scripts/testar-restauracao.sh backups/fechadin-<data>-diario.dump
 ```
 
-O deploy (`backend.yml`) faz, no servidor: `git pull --ff-only` → `build` → `backup.sh deploy` (na imagem nova do worker) → `run --rm migracao` → `up -d` → até 60 s esperando `/health` responder 200 direto na api e pelo Caddy. Falhou a checagem, o job mostra `ps` e o log da api e termina com erro; os containers novos continuam no ar.
+O deploy (`backend.yml`) faz, no servidor: `git pull --ff-only` → `build` → `backup.sh deploy` (na imagem nova do worker) → `run --rm migracao` → `up -d` (recriando o caddy) → até 60 s esperando `/health` responder 200 direto na api e pelo Caddy. Falhou a checagem, o job mostra `ps` e o log da api e termina com erro; os containers novos continuam no ar.
 
 Nada de segredo em arquivo versionado: `.env` e `certificados/` ficam fora do git, só o `.env.example` entra.
 
@@ -247,7 +259,7 @@ aws s3 ls s3://fechadin-arquivos/backups/                       # escolha o back
 bash scripts/restaurar.sh backups/fechadin-20261218-diario.dump  # pede para digitar RESTAURAR
 ```
 
-O `restaurar.sh` faz um backup `manual` do estado atual, para api e worker, aplica o `pg_restore --clean --if-exists --single-transaction` (falhou, nada muda) e sobe os dois de novo. O Redis não entra no backup: jobs em andamento na hora da restauração podem precisar ser reprocessados pelo admin.
+O `restaurar.sh` faz um backup `manual` do estado atual, restaura num banco novo (`fechadin_restauracao`; falhou, o atual não é tocado), para api e worker, troca os nomes dos bancos e sobe os dois de novo. O anterior fica em `fechadin_anterior`: apague depois de conferir, porque ainda guarda dados de contas excluídas depois do backup. O Redis não entra no backup: jobs em andamento na hora da restauração podem precisar ser reprocessados pelo admin.
 
 ### Roteiro do teste de restauração numa máquina nova
 

@@ -13,7 +13,8 @@ import {
 import { chamar, montarArquivo } from "./whatsapp.http";
 
 const URL_GRAPH = "https://graph.facebook.com/v27.0";
-const LIMITE_CORPO_BYTES = 1024 * 1024;
+/** Tamanho máximo de um aviso, que pode agrupar várias mensagens. */
+const LIMITE_CORPO_BYTES = 3 * 1024 * 1024;
 
 export type ConfiguracaoMeta = {
     token: string;
@@ -93,7 +94,7 @@ const normalizarMensagem = (bruta: unknown): MensagemRecebida[] => {
 };
 
 const montarComponentes = ({ template, parametros }: MensagemTemplate) => {
-    const parameters = parametros.map((text) => ({ type: "text", text }));
+    const parameters = parametros.map((valor) => ({ type: "text", text: valor.replace(/\s+/g, " ").trim() }));
     const corpo = { type: "body", parameters };
 
     // O template de autenticação repete o código no botão de copiar.

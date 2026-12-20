@@ -2,10 +2,7 @@ import Link from "next/link";
 
 import { montarMetadata } from "../../utils/seo";
 import BotaoPreferenciasCookies from "../_componentes/BotaoPreferenciasCookies";
-import Cabecalho from "../_componentes/Cabecalho";
-import styles from "../_componentes/Pagina.module.css";
-import Rodape from "../_componentes/Rodape";
-import Topo from "../_componentes/Topo";
+import DocumentoLegal from "../_componentes/DocumentoLegal";
 import estilosCookies from "./Cookies.module.css";
 
 const ITENS = [
@@ -37,6 +34,18 @@ const ITENS = [
                 para: "Manter você conectado na plataforma",
                 prazo: "30 dias",
             },
+            {
+                nome: "fechadin:tema",
+                quem: "FechaDin",
+                para: "Lembrar o tema claro ou escuro escolhido na plataforma",
+                prazo: "Até você trocar ou limpar o navegador",
+            },
+            {
+                nome: "fechadin:rascunho e fechadin:sem-correcao",
+                quem: "FechaDin",
+                para: "Não perder o que você está digitando e respeitar as correções de texto que desfez",
+                prazo: "Rascunho por 7 dias; o resto, até limpar o navegador",
+            },
         ],
     },
     {
@@ -63,83 +72,66 @@ export const metadata = montarMetadata({
 
 export default function CookiesPage() {
     return (
-        <>
-            <Cabecalho />
-            <main>
-                <Topo
-                    titulo="Política de cookies"
-                    texto="O que guardamos no seu navegador, para quê e como mudar a sua escolha."
-                    trilha={[{ nome: "Política de cookies" }]}
-                />
+        <DocumentoLegal
+            titulo="Política de cookies"
+            texto="O que guardamos no seu navegador, para quê e como mudar a sua escolha."
+        >
+            <h2>O que são cookies</h2>
+            <p>
+                Cookies e armazenamento local são pequenos arquivos que o site guarda no seu navegador. Uns fazem o site
+                funcionar; outros medem as visitas e os anúncios.
+            </p>
 
-                <section className={styles.secao}>
-                    <div className={styles.texto}>
-                        <p className={styles.aviso}>
-                            Versão provisória, em revisão jurídica. O texto final será publicado aqui antes do
-                            lançamento.
-                        </p>
+            <h2>Como pedimos a sua permissão</h2>
+            <p>
+                Os necessários estão sempre ligados. Os de análise e de anúncios só são ativados depois que você aceita,
+                no aviso que aparece na primeira visita. Até lá, as ferramentas do Google e da Meta nem são carregadas.
+                A escolha vale por 6 meses.
+            </p>
+            <p className={estilosCookies.preferencias}>
+                <BotaoPreferenciasCookies />
+            </p>
 
-                        <h2>O que são cookies</h2>
-                        <p>
-                            Cookies e armazenamento local são pequenos arquivos que o site guarda no seu navegador. Uns
-                            fazem o site funcionar; outros medem as visitas e os anúncios.
-                        </p>
+            {ITENS.map(({ grupo, itens }) => (
+                <div key={grupo} className={estilosCookies.grupo}>
+                    <h2>{grupo}</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Nome</th>
+                                <th scope="col">De quem</th>
+                                <th scope="col">Para quê</th>
+                                <th scope="col">Prazo</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {itens.map((item) => (
+                                <tr key={item.nome}>
+                                    <td>{item.nome}</td>
+                                    <td>{item.quem}</td>
+                                    <td>{item.para}</td>
+                                    <td>{item.prazo}</td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
+            ))}
 
-                        <h2>Como pedimos a sua permissão</h2>
-                        <p>
-                            Os necessários estão sempre ligados. Os de análise e de anúncios só são ativados depois que
-                            você aceita, no aviso que aparece na primeira visita. Até lá, as ferramentas do Google e da
-                            Meta nem são carregadas. A escolha vale por 6 meses.
-                        </p>
-                        <p className={estilosCookies.preferencias}>
-                            <BotaoPreferenciasCookies />
-                        </p>
+            <h2>Conversões enviadas pelo nosso servidor</h2>
+            <p>
+                Se você aceitou os cookies de anúncios e cria uma conta, informamos ao Google e à Meta que o cadastro
+                (e, depois, a assinatura) aconteceu, para medir os anúncios. Seguem o identificador do clique, o IP e o
+                navegador do cadastro, e o seu e-mail e telefone em formato irreversível (hash). Sem esse aceite, nada é
+                enviado.
+            </p>
 
-                        {ITENS.map(({ grupo, itens }) => (
-                            <div key={grupo} className={estilosCookies.grupo}>
-                                <h2>{grupo}</h2>
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th scope="col">Nome</th>
-                                            <th scope="col">De quem</th>
-                                            <th scope="col">Para quê</th>
-                                            <th scope="col">Prazo</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        {itens.map((item) => (
-                                            <tr key={item.nome}>
-                                                <td>{item.nome}</td>
-                                                <td>{item.quem}</td>
-                                                <td>{item.para}</td>
-                                                <td>{item.prazo}</td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        ))}
-
-                        <h2>Conversões enviadas pelo nosso servidor</h2>
-                        <p>
-                            Se você aceitou os cookies de anúncios e cria uma conta, informamos ao Google e à Meta que o
-                            cadastro (e, depois, a assinatura) aconteceu, para medir os anúncios. Seguem o identificador
-                            do clique, o IP e o navegador do cadastro, e o seu e-mail e telefone em formato irreversível
-                            (hash). Sem esse aceite, nada é enviado.
-                        </p>
-
-                        <h2>Como apagar</h2>
-                        <p>
-                            Você pode mudar a escolha a qualquer momento pelo botão acima ou pelo link
-                            &quot;Preferências de cookies&quot; no rodapé, e apagar os cookies nas configurações do seu
-                            navegador. Para os outros direitos sobre os seus dados, veja a{" "}
-                            <Link href="/privacidade/">política de privacidade</Link>.
-                        </p>
-                    </div>
-                </section>
-            </main>
-            <Rodape />
-        </>
+            <h2>Como apagar</h2>
+            <p>
+                Você pode mudar a escolha a qualquer momento pelo botão acima ou pelo link &quot;Preferências de
+                cookies&quot; no rodapé, e apagar os cookies nas configurações do seu navegador. Para os outros direitos
+                sobre os seus dados, veja a <Link href="/privacidade/">política de privacidade</Link>.
+            </p>
+        </DocumentoLegal>
     );
 }
