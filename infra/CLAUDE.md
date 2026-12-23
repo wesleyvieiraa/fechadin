@@ -161,7 +161,7 @@ docker compose -f docker-compose.prod.yml run --rm migracao pnpm db:seed # funci
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-Depois do seed, apague `ADMIN_SEED_*` do `.env`.
+Depois do seed, apague `ADMIN_SEED_*` do `.env`. O seed roda só nesta primeira subida: o workflow `backend` executa apenas as migrations, e toda mudança em dados de um banco existente vai numa migration nova.
 
 A api e o worker não sobem com provedor `simulado` nem sem as credenciais do provedor escolhido (`META_*`, `SMTP_*`, `ASAAS_*`): `docker compose -f docker-compose.prod.yml logs api` diz qual variável falta.
 

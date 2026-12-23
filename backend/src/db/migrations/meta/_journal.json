@@ -169,6 +169,13 @@
       "when": 1798026740856,
       "tag": "0023_conversa_remove_rascunho_unico",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1798050359102,
+      "tag": "0024_ia_prompts_v4_e_modelos",
+      "breakpoints": true
     }
   ]
 }

@@ -149,7 +149,9 @@ const montarResumoVarios = (abertos: RascunhoConversa[]): string[] => {
     const blocos = abertos.map((aberto, i) => {
         const { rascunho, titulo } = aberto;
         const { desconto_centavos, total_centavos } = RascunhoUtil.calcularTotais(rascunho);
-        const nome = [clientes.size > 1 && limpar(rascunho.cliente.nome), limpar(titulo)].filter(Boolean).join(", ");
+        const partes = [clientes.size > 1 ? limpar(rascunho.cliente.nome) : "", limpar(titulo)].filter(Boolean);
+        const repetido = partes.length > 1 && partes[0]!.toLowerCase() === partes[1]!.toLowerCase();
+        const nome = (repetido ? partes.slice(0, 1) : partes).join(", ");
 
         return [
             `*${i + 1}. ${nome || nomear(aberto, i)}: ${formatarCentavos(total_centavos)}*`,

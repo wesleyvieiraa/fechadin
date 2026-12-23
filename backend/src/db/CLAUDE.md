@@ -17,6 +17,7 @@ db/
 3. `pnpm db:migrate` para aplicar localmente.
 4. Extensões (`vector`, `pg_trgm`, `unaccent`), índices HNSW/GIN e colunas `tsvector` geradas entram como migration SQL escrita à mão (`pnpm drizzle-kit generate --custom --name <nome>`).
 5. Nunca edite uma migration que já foi aplicada em produção: crie outra. No deploy, `drizzle-kit migrate` roda logo após o backup do banco.
+6. O deploy não roda seed: mudança em dados de sistema de um banco existente (prompts, modelos, planos) vai numa migration `--custom`, que não faz nada num banco vazio.
 
 ## Convenções de Tabela
 

@@ -1,0 +1,122 @@
+{
+    "id": "cinco-clientes",
+    "tarefa": "extracao_orcamento",
+    "ramo": "limpeza",
+    "objetivo": "Um orçamento para cada cliente, até o limite de cinco.",
+    "mensagens": [
+        {
+            "texto": "Preciso de orçamento de limpeza de sofá pra 5 clientes: Ana 150, Bruno 200, Carla 180, Diego 220 e Elisa 160. um pra cada",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["ana"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["sofa"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 15000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 15000
+            },
+            {
+                "cliente": {
+                    "nome": ["bruno"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["sofa"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 20000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 20000
+            },
+            {
+                "cliente": {
+                    "nome": ["carla"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["sofa"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 18000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 18000
+            },
+            {
+                "cliente": {
+                    "nome": ["diego"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["sofa"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 22000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 22000
+            },
+            {
+                "cliente": {
+                    "nome": ["elisa"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["sofa"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 16000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 16000
+            }
+        ]
+    }
+}

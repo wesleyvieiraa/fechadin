@@ -59,7 +59,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 4. **Cada tentativa** vira uma linha em `ia_usos` (tokens, cache, segundos de áudio, preços do momento, custo em US$ e em R$ com a PTAX e o fator), inclusive as que falharam (`ia-uso.util.ts`).
 
 - **Tarefa nova:** enum `TarefaIa` (com migration), schema da saída em `ia.tarefas.ts`, instruções em `ia.prompts.ts` e modelos em `db/seeds/ia.seed.ts`.
-- **Mudou o prompt:** aumente a `versao` em `ia.prompts.ts` e rode o `db:seed`.
+- **Mudou o prompt:** aumente a `versao` em `ia.prompts.ts` e crie uma migration que insere o texto em `ia_prompts` e atualiza `ia_tarefas.prompt_versao`, no formato da `0024` (`ia.prompts.test.ts` falha sem ela). O deploy só roda migrations; o `db:seed` é da primeira instalação. Trocar a cadeia de modelos de um banco existente também é migration, ou edição no admin.
 - **Schema da saída:** todo campo é obrigatório (use `.nullable()`, nunca `.optional()`), variantes com `z.union` e nada de limite numérico: a OpenAI recusa o resto. Confira os valores no código. A Anthropic aceita até 16 campos anuláveis ou com união por schema: `esquema-anthropic.util.ts` manda os textos anuláveis como `""` e devolve `null` (menos `unidade` e `observacoes`, em que `""` apaga o valor), e o teste dele falha quando uma tarefa passa do limite.
 - O adapter (`ai-sdk.adapter.ts`) usa o Vercel AI SDK para os dois provedores e traduz qualquer falha para `ErroIa`. As instruções vão primeiro e iguais em toda chamada, para o cache de prompt.
 - A IA **nunca** calcula totais nem inventa preço: ela devolve valores em reais como foram ditos e `null` no que falta.
