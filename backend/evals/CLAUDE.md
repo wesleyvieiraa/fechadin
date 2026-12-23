@@ -21,13 +21,14 @@ Sem filtro roda a versão ativa no banco e, se ainda não publicada, a de `ia.pr
 
 ## Como o acerto é medido
 
-- O texto de entrada é montado pelas mesmas funções da conversa (`EntradaIaUtil.montarMensagens` e `montarEdicao`), e a saída passa pelo mesmo código (`RascunhoUtil.criar` e `RascunhoUtil.editar`). O que se compara é o rascunho, com os totais de `RascunhoUtil.calcularTotais`.
+- O texto de entrada é montado pelas mesmas funções da conversa (`EntradaIaUtil.montarMensagens`, `montarHistorico` e `montarEdicao`), e a saída passa pelo mesmo código (`RascunhoConversaUtil.criar` e `editar`). O que se compara são os rascunhos, na ordem, com os totais de `RascunhoUtil.calcularTotais`.
 - **Acerto:** o caso passa só se todos os campos baterem. **Campos:** a média da fração de campos certos, para ver melhora parcial.
 - Números exatos: quantidade, preço em centavos, desconto e total.
 - Descrição, nome do cliente, pagamento e observações: lista de termos que precisam aparecer, sem acento, sem caixa e sem espaços (`["pintura", "85 m²"]`). `null` exige o campo vazio.
 - Unidade: igual depois de normalizar; uma lista aceita qualquer uma (`["un", ""]`).
 - Telefone e documento por dígitos; e-mail sem caixa.
-- Extração sem pedido (ou sem itens) e edição com intenção diferente de `"alterar"` só conferem `tem_pedido` / `intencao`, como na montagem.
+- Extração sem pedido e edição com intenção diferente de `"alterar"` só conferem `tem_pedido` / `intencao`, como na montagem; `"confirmar"` confere também quais orçamentos foram escolhidos.
+- `esperado.pergunta` (padrão `false`) reprova a pergunta que falta e a que sobra: quem pede claro não deve ser questionado.
 - Custo: todas as tentativas, inclusive as que falharam, com `calcularCustoUsd` e os preços de `ia_modelos`; em reais pela PTAX e pelo fator, como em `ia_usos`.
 
 ## Como acrescentar um caso
@@ -35,6 +36,6 @@ Sem filtro roda a versão ativa no banco e, se ainda não publicada, a de `ia.pr
 1. Um arquivo por caso em `casos/<tarefa>/<id>.json`; o `id` é o nome do arquivo (minúsculas, números e hífen).
 2. Pedido real anonimizado: troque nomes, telefones, e-mails, documentos, endereços e empresas. CPF e CNPJ precisam ser válidos (use números de teste, como `529.982.247-25`).
 3. `mensagens`: o texto de cada mensagem e as mídias já lidas (`audio` com a transcrição, `documento` com o texto e `nome_arquivo`, `pagina` com o texto e `url`). Imagens ainda não entram.
-4. `esperado.orcamento` é o estado final do rascunho, com **todos** os campos (o que não foi dito fica `null`, para pegar dado inventado). `total_centavos` e `desconto_centavos` precisam bater com os itens: o carregamento recusa o caso que não bate.
-5. Na edição, `orcamento_atual` é o rascunho de partida; o esperado traz o orçamento inteiro depois da alteração, inclusive o que não deveria mudar.
+4. `esperado.orcamentos` é o estado final dos rascunhos, com **todos** os campos (o que não foi dito fica `null`, para pegar dado inventado). `total_centavos` e `desconto_centavos` precisam bater com os itens: o carregamento recusa o caso que não bate.
+5. Na edição, `orcamentos_atuais` são os de partida (`ja_gerado: true` para o que já virou PDF) e `historico`, as mensagens anteriores dos dois lados. O esperado traz todos os que ficam em montagem, inteiros, inclusive o que não deveria mudar.
 6. `pnpm --filter @fechadin/backend test evals` valida todos os arquivos sem chamar a IA.

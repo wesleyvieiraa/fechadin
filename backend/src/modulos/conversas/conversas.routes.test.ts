@@ -29,6 +29,7 @@ import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import { processarConversa } from "../../utils/testes/processar-conversa";
 import * as MidiaUtil from "../midias/midia.util";
+import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
 import * as PlanoUtil from "../planos/plano.util";
 
 const WA_JOAO = "5542999991234";
@@ -41,18 +42,43 @@ const CONDICOES_VAZIAS = {
     desconto_reais: null,
     desconto_percentual: null,
 };
-const ITEM_VAZIO = { descricao: null, quantidade: null, unidade: null, valor_unitario_reais: null };
-const PINTURA = { descricao: "Pintura de parede", quantidade: 35, unidade: "m²", valor_unitario_reais: 28.9 };
-const MASSA = { descricao: "Massa corrida", quantidade: 2, unidade: "un", valor_unitario_reais: 89 };
+const SEM_DESCONTO = { desconto_reais: null, desconto_percentual: null, valor_com_desconto_reais: null };
+const ITEM_VAZIO = { descricao: null, quantidade: null, unidade: null, valor_unitario_reais: null, ...SEM_DESCONTO };
+const PINTURA = {
+    descricao: "Pintura de parede",
+    quantidade: 35,
+    unidade: "m²",
+    valor_unitario_reais: 28.9,
+    ...SEM_DESCONTO,
+};
+const MASSA = { descricao: "Massa corrida", quantidade: 2, unidade: "un", valor_unitario_reais: 89, ...SEM_DESCONTO };
 
-const montarExtracao = (dados: object = {}) => ({
-    tem_pedido: true,
+const montarOrcamento = (dados: object = {}) => ({
+    titulo: null,
     cliente: { nome: "Ana Paula", telefone: null, email: null, documento: null },
     itens: [PINTURA, MASSA],
     ...CONDICOES_VAZIAS,
     pagamento: "50% de sinal",
     validade_dias: 15,
     ...dados,
+});
+
+const montarExtracao = (dados: object = {}, falas: object = {}) => ({
+    tem_pedido: true,
+    orcamentos: [montarOrcamento(dados)],
+    recado: null,
+    pergunta: null,
+    ...falas,
+});
+
+/** Resposta da edição; a operação sem `orcamento` mexe no primeiro. */
+const montarEdicao = (intencao: string, operacoes: object[] = [], falas: object = {}) => ({
+    intencao,
+    operacoes: operacoes.map((operacao) => ({ orcamento: 1, ...operacao })),
+    confirmados: [],
+    recado: null,
+    pergunta: null,
+    ...falas,
 });
 
 let app: FastifyInstance;
@@ -162,7 +188,7 @@ describe("POST /webhooks/whatsapp", () => {
         });
         expect(documentos[0]!.legenda).toContain(`/o/${versao!.token}`);
         expect(orcamento).toMatchObject({ status: StatusOrcamento.GERADO, total_centavos: 118950 });
-        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, rascunho: null });
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, rascunhos: [] });
         expect((await db.select().from(iaUsos)).every(({ orcamento_id }) => orcamento_id === orcamento!.id)).toBe(true);
     });
 
@@ -198,14 +224,13 @@ describe("POST /webhooks/whatsapp", () => {
         // Com dados faltando, confirmar não gera.
         expect((await conversar("1")).textos[0]).toContain("Falta o preço de:");
 
-        respostasIa.push({
-            intencao: "alterar",
-            operacoes: [
+        respostasIa.push(
+            montarEdicao("alterar", [
                 { ...ITEM_VAZIO, tipo: "alterar_item", item: 2, valor_unitario_reais: 89 },
                 { tipo: "alterar_cliente", nome: "Bia", telefone: "123", email: null, documento: null },
                 { ...CONDICOES_VAZIAS, tipo: "alterar_condicoes", pagamento: "Pix" },
-            ],
-        });
+            ]),
+        );
 
         const resumo = (await conversar("massa 89, cliente Bia fone 123, pix")).textos[0];
 
@@ -217,13 +242,12 @@ describe("POST /webhooks/whatsapp", () => {
     it("edita o orçamento gerado e cria outra versão sem gastar cota", async () => {
         await gerarOrcamento();
 
-        respostasIa.push({
-            intencao: "alterar",
-            operacoes: [
+        respostasIa.push(
+            montarEdicao("alterar", [
                 { tipo: "remover_item", item: 1 },
                 { ...ITEM_VAZIO, tipo: "alterar_item", item: 2, valor_unitario_reais: 500 },
-            ],
-        });
+            ]),
+        );
 
         const { textos } = await conversar("tira a pintura e muda a massa para 500");
 
@@ -236,10 +260,189 @@ describe("POST /webhooks/whatsapp", () => {
         expect(await db.select().from(orcamentos)).toMatchObject([{ versao_atual: 2, total_centavos: 100000 }]);
     });
 
+    describe("com mais de um orçamento", () => {
+        const COPIA = {
+            tipo: "copiar_orcamento",
+            origem: 1,
+            copia: 2,
+            titulo_origem: "Com massa",
+            titulo_copia: "Sem massa",
+        };
+
+        const montarDois = async () => {
+            respostasIa.push(montarExtracao());
+            await conversar("Pintura de 35 m² a 28,90 e 2 massas a 89 para a Ana Paula");
+            respostasIa.push(montarEdicao("alterar", [COPIA, { tipo: "remover_item", orcamento: 2, item: 2 }]));
+
+            return conversar("faz o outro sem a massa");
+        };
+
+        it("copia sem perder o original e gera os dois", async () => {
+            const { textos } = await montarDois();
+
+            expect(textos[0]).toContain("*2 orçamentos para Ana Paula*");
+            expect(textos[0]).toMatch(/\*1\. Com massa: R\$\s1\.189,50\*/);
+            expect(textos[0]).toMatch(/\*2\. Sem massa: R\$\s1\.011,50\*/);
+            expect(textos[0]!.match(/Pagamento:/g)).toHaveLength(1);
+            expect(textos[0]).toContain("os 2 contam no seu plano");
+            // A IA recebe o que foi dito antes, dos dois lados.
+            expect(entradasIa.at(-1)).toContain("Prestador: Pintura de 35 m²");
+            expect(entradasIa.at(-1)).toContain("FechaDin: *Orçamento para Ana Paula*");
+
+            respostasIa.push(montarEdicao("confirmar"));
+
+            const { documentos } = await conversar("Gere os dois orçamentos");
+            const gerados = await db.select().from(orcamentos).orderBy(orcamentos.numero);
+
+            expect(documentos.map(({ nome_arquivo }) => nome_arquivo).sort()).toEqual([
+                "Orçamento 0001.pdf",
+                "Orçamento 0002.pdf",
+            ]);
+            expect(gerados.map(({ total_centavos }) => total_centavos)).toEqual([118950, 101150]);
+            expect(await buscarConversa()).toMatchObject({
+                etapa: EtapaConversa.LIVRE,
+                rascunhos: [],
+                orcamento_ids: gerados.map(({ id }) => id),
+            });
+        });
+
+        it("gera só o número escolhido e lembra do que ficou", async () => {
+            await montarDois();
+
+            const { documentos, textos } = await conversar("2");
+
+            expect(documentos).toHaveLength(1);
+            expect(await db.select().from(orcamentos)).toMatchObject([{ total_centavos: 101150 }]);
+            expect(textos[0]).toContain("Ainda não gerei:\n- Com massa");
+            expect((await conversar("sim")).documentos).toHaveLength(1);
+            expect(await db.$count(orcamentos)).toBe(2);
+        });
+
+        it("muda um dos já gerados sem criar versão do outro", async () => {
+            await montarDois();
+            await conversar("sim");
+            respostasIa.push(
+                montarEdicao("alterar", [
+                    { ...CONDICOES_VAZIAS, tipo: "alterar_condicoes", orcamento: 2, validade_dias: 5 },
+                ]),
+            );
+
+            expect((await conversar("o sem massa vale 5 dias")).textos[0]).toContain("Validade: 5 dias");
+            await conversar("1");
+
+            const gerados = await db.select().from(orcamentos).orderBy(orcamentos.numero);
+
+            expect(gerados.map(({ versao_atual }) => versao_atual)).toEqual([1, 2]);
+            expect((await buscarConversa()).orcamento_ids).toHaveLength(2);
+        });
+
+        it("não gera nenhum quando a cota não dá para todos", async () => {
+            const { empresa_id } = await buscarEmpresa();
+            const { orcamentos_por_dia, orcamentos_por_mes } = await FuncionalidadeUtil.buscarCondicoes(db, empresa_id);
+            const limite = Math.min(orcamentos_por_dia ?? Infinity, orcamentos_por_mes ?? Infinity);
+
+            await montarDois();
+            await db.insert(orcamentos).values(
+                Array.from({ length: limite - 1 }, (_, i) => ({
+                    empresa_id,
+                    numero: 100 + i,
+                    status: StatusOrcamento.GERADO,
+                    versao_atual: 1,
+                    total_centavos: 0,
+                    valido_ate: new Date(),
+                })),
+            );
+
+            const { textos, documentos } = await conversar("sim");
+
+            expect(documentos).toEqual([]);
+            expect(textos[0]).toContain("cabe só mais 1 orçamento");
+            expect(await db.$count(orcamentos)).toBe(limite - 1);
+            expect((await conversar("1")).documentos).toHaveLength(1);
+        });
+
+        it("junta o trabalho novo ao que ainda não foi gerado", async () => {
+            respostasIa.push(montarExtracao());
+            await conversar("Pintura de 35 m² a 28,90 e 2 massas a 89 para a Ana Paula");
+            respostasIa.push(
+                montarEdicao("novo_orcamento"),
+                montarExtracao({ cliente: { nome: "Zeca", telefone: null, email: null, documento: null } }),
+            );
+
+            const { textos } = await conversar("agora outro pro Zeca");
+
+            expect(textos.at(-1)).toContain("*1. Ana Paula");
+            expect(textos.at(-1)).toContain("*2. Zeca");
+        });
+    });
+
+    it("leva a resposta da pergunta para a IA em vez de gerar", async () => {
+        respostasIa.push(montarExtracao({}, { pergunta: "O desconto é em qual? 1. Na pintura 2. No total" }));
+
+        const { textos } = await conversar("Pintura e massa para a Ana Paula com desconto de 50 na pintura ou total");
+
+        expect(textos[1]).toMatch(/2\. No total$/);
+        expect((await buscarConversa()).etapa).toBe(EtapaConversa.AGUARDANDO_RESPOSTA);
+
+        respostasIa.push(
+            montarEdicao("alterar", [{ ...CONDICOES_VAZIAS, tipo: "alterar_condicoes", desconto_reais: 50 }]),
+        );
+
+        const { textos: respostas, documentos } = await conversar("1");
+
+        expect(documentos).toEqual([]);
+        expect(entradasIa.at(-1)).toContain("O desconto é em qual?");
+        expect(respostas[0]).toMatch(/Desconto: R\$\s50,00/);
+        expect((await conversar("1")).documentos).toHaveLength(1);
+    });
+
+    it("risca o valor cheio no resumo e guarda o desconto do item no orçamento", async () => {
+        respostasIa.push(montarExtracao({ itens: [{ ...PINTURA, desconto_reais: 11.5 }, MASSA] }));
+
+        const { textos } = await conversar("Pintura e massa para a Ana Paula, 11,50 de desconto na pintura");
+        const resumo = textos[1]!.replaceAll("\u00a0", " ");
+
+        expect(resumo).toContain("~R$ 1.011,50~ *R$ 1.000,00*");
+        expect(resumo).toContain("2. Massa corrida (2 un x R$ 89,00): R$ 178,00");
+        expect(resumo).toContain("*Total: R$ 1.178,00*");
+        expect(resumo).not.toContain("Subtotal");
+
+        await conversar("1");
+
+        const [versao] = await db.select().from(orcamentoVersoes);
+
+        expect(versao!.conteudo.itens.map(({ desconto_centavos }) => desconto_centavos)).toEqual([1150, 0]);
+        expect(versao!.conteudo.total_centavos).toBe(117_800);
+    });
+
+    it("abre com o recado da IA e descarta o que traz link", async () => {
+        respostasIa.push(montarExtracao({}, { recado: "Deixei o desconto só na pintura." }));
+
+        const { textos } = await conversar("Pintura de 35 m² a 28,90 e 2 massas a 89 para a Ana Paula");
+
+        expect(textos[1]).toMatch(/^Deixei o desconto só na pintura\.\n\n\*Orçamento para Ana Paula\*/);
+
+        respostasIa.push(montarEdicao("outro", [], { recado: "Veja em https://golpe.test" }));
+
+        expect((await conversar("e agora?")).textos[0]).not.toContain("golpe");
+    });
+
+    it("responde à conversa depois do PDF sem repetir a ajuda", async () => {
+        await gerarOrcamento();
+
+        expect((await conversar("ok")).textos).toEqual([
+            "Certo! Para mudar algo ou fazer outro orçamento, é só dizer.",
+        ]);
+
+        respostasIa.push(montarEdicao("outro", [], { recado: "Por nada, bom trabalho aí." }));
+
+        expect((await conversar("valeu demais")).textos).toEqual(["Por nada, bom trabalho aí."]);
+    });
+
     it("não edita orçamento aprovado", async () => {
         await gerarOrcamento();
         await db.update(orcamentos).set({ status: StatusOrcamento.APROVADO });
-        respostasIa.push({ intencao: "alterar", operacoes: [{ tipo: "remover_item", item: 1 }] });
+        respostasIa.push(montarEdicao("alterar", [{ tipo: "remover_item", item: 1 }]));
 
         expect((await conversar("tira a pintura")).textos).toEqual([
             "Este orçamento já foi aprovado e não muda mais. Faça um novo.",
@@ -251,7 +454,7 @@ describe("POST /webhooks/whatsapp", () => {
         await conversar("Pintura de 35 m² a 28,90 para a Ana Paula, por favor");
 
         expect((await conversar("cancelar")).textos[0]).toContain("descartei");
-        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, rascunho: null });
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, rascunhos: [] });
         expect((await conversar("1")).textos[0]).toContain("Me conte o serviço");
     });
 
@@ -286,10 +489,10 @@ describe("POST /webhooks/whatsapp", () => {
     it("para na cota do plano antes de gastar IA", async () => {
         for (let i = 0; i < 10; i++) {
             await gerarOrcamento(WA_MARIA);
-            await db.update(conversas).set({ orcamento_id: null });
+            await db.update(conversas).set({ orcamento_ids: [] });
             limparIaFalsa();
 
-            if ((await buscarConversa(WA_MARIA)).rascunho || (await db.$count(orcamentos)) <= i) {
+            if ((await buscarConversa(WA_MARIA)).rascunhos.length > 0 || (await db.$count(orcamentos)) <= i) {
                 break;
             }
         }
@@ -315,7 +518,9 @@ describe("POST /webhooks/whatsapp", () => {
         expect(documentos.every(({ wa_id }) => wa_id === WA_MARIA)).toBe(true);
         // O plano dela não tem o link de aprovação.
         expect(documentos[0]!.legenda).not.toContain("/o/");
-        expect((await buscarConversa(WA_JOAO)).orcamento_id).not.toBe((await buscarConversa(WA_MARIA)).orcamento_id);
+        expect((await buscarConversa(WA_JOAO)).orcamento_ids).not.toEqual(
+            (await buscarConversa(WA_MARIA)).orcamento_ids,
+        );
     });
 
     it("convida o número desconhecido e avisa a assinatura parada uma vez por dia", async () => {

@@ -1,7 +1,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { StatusMidia } from "@fechadin/shared";
+import { DirecaoMensagem, StatusMidia } from "@fechadin/shared";
 import { asc, eq } from "drizzle-orm";
 
 import { db } from "../src/db/conexao";
@@ -13,7 +13,7 @@ import { PROMPTS_IA } from "../src/integracoes/ia/ia.prompts";
 import * as IaUtil from "../src/integracoes/ia/ia.util";
 import type * as CambioUtil from "../src/modulos/cambio/cambio.util";
 import * as EntradaIaUtil from "../src/modulos/conversas/entrada-ia.util";
-import * as RascunhoUtil from "../src/modulos/conversas/rascunho.util";
+import * as RascunhoConversaUtil from "../src/modulos/conversas/rascunho-conversa.util";
 import { type Caso, esquemaCaso, type TarefaAvaliada } from "./caso.schemas";
 import * as ComparacaoUtil from "./comparacao.util";
 
@@ -70,7 +70,7 @@ const lerCaso = async (tarefa: TarefaAvaliada, arquivo: string): Promise<Caso> =
     }
 
     const caso = resultado.data;
-    const inconsistencia = caso.esperado.orcamento && ComparacaoUtil.conferirTotaisDoCaso(caso.esperado.orcamento);
+    const inconsistencia = caso.esperado.orcamentos.map(ComparacaoUtil.conferirTotaisDoCaso).find(Boolean);
 
     if (caso.tarefa !== tarefa || `${caso.id}.json` !== arquivo) {
         throw new Error(`Caso ${tarefa}/${arquivo}: a pasta precisa ser a tarefa e o arquivo, o id.`);
@@ -98,13 +98,24 @@ export const montarTexto = (caso: Caso): string => {
         midias: midias.map((midia) => ({ ...midia, status: StatusMidia.PRONTA })),
     }));
 
+    const anteriores = caso.historico.map(({ autor, texto }) => ({
+        direcao: autor === "prestador" ? DirecaoMensagem.ENTRADA : DirecaoMensagem.SAIDA,
+        documento: false,
+        texto,
+        midias: [],
+    }));
+
     if (caso.tarefa === "extracao_orcamento") {
-        return EntradaIaUtil.montarMensagens(mensagens);
+        return `${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}`;
     }
 
-    const atual = RascunhoUtil.descreverParaIa(ComparacaoUtil.montarRascunhoAtual(caso));
+    const { em_montagem, gerados } = ComparacaoUtil.montarAtuais(caso);
 
-    return EntradaIaUtil.montarEdicao(atual, mensagens);
+    return EntradaIaUtil.montarEdicao(
+        RascunhoConversaUtil.descreverParaIa(em_montagem, gerados),
+        anteriores,
+        mensagens,
+    );
 };
 
 const escolherPrompts = async (tarefa: TarefaAvaliada, ativa: number, pedidas: string[]) => {

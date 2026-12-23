@@ -11,6 +11,6 @@
     ],
     "esperado": {
         "tem_pedido": false,
-        "orcamento": null
+        "orcamentos": []
     }
 }

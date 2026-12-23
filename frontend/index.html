@@ -12,15 +12,13 @@
         <script>
             // Aplica o tema antes da primeira pintura; a mesma regra está em src/app/utils/tema.ts.
             (function () {
-                var tema = null;
+                var tema = "claro";
 
                 try {
-                    tema = localStorage.getItem("fechadin:tema");
+                    if (localStorage.getItem("fechadin:tema") === "escuro") {
+                        tema = "escuro";
+                    }
                 } catch (erro) {}
-
-                if (tema !== "claro" && tema !== "escuro") {
-                    tema = matchMedia("(prefers-color-scheme: dark)").matches ? "escuro" : "claro";
-                }
 
                 // O link público usa a cor da empresa, sempre sobre fundo claro.
                 if (location.pathname.indexOf("/o/") === 0) {

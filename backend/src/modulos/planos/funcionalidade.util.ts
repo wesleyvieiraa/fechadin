@@ -112,6 +112,20 @@ export const garantirCota = async (transacao: Transacao, empresaId: string): Pro
     return esgotouMes;
 };
 
+/** Lança 429 quando ainda há cota, mas não para `quantidade` orçamentos; sem cota nenhuma, quem avisa é `garantirCota`. */
+export const garantirCotaPara = async (transacao: Transacao, empresaId: string, quantidade: number) => {
+    const { cota_extra } = await garantirGeracao(transacao, empresaId);
+    const doDia = await restante(transacao, empresaId, LimiteFuncionalidade.ORCAMENTOS_POR_DIA);
+    const doMes = await restante(transacao, empresaId, LimiteFuncionalidade.ORCAMENTOS_POR_MES);
+    const disponiveis = Math.min(doDia ?? Infinity, doMes === null ? Infinity : doMes + cota_extra);
+
+    if (disponiveis > 0 && disponiveis < quantidade) {
+        const cabem = disponiveis === 1 ? "só mais 1 orçamento" : `só mais ${disponiveis} orçamentos`;
+
+        throw new ErroApi(429, `No seu plano cabe ${cabem} agora. Diga o número do que você quer gerar.`);
+    }
+};
+
 /** Confere a cota e gasta um orçamento extra quando a do mês acabou. Chame com a empresa travada. */
 export const consumirCota = async (transacao: Transacao, empresaId: string) => {
     if (await garantirCota(transacao, empresaId)) {

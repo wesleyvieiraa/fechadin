@@ -1,4 +1,11 @@
-import { EtapaConversa, type RascunhoOrcamento, StatusMidia, TarefaIa, TipoMidia } from "@fechadin/shared";
+import {
+    EtapaConversa,
+    type RascunhoConversa,
+    type RascunhoOrcamento,
+    StatusMidia,
+    TarefaIa,
+    TipoMidia,
+} from "@fechadin/shared";
 import { and, eq, inArray } from "drizzle-orm";
 
 import { db, type Transacao } from "../../db/conexao";
@@ -12,37 +19,60 @@ import * as OrcamentoUtil from "../orcamentos/orcamento.util";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
 import * as ComandoUtil from "./comando.util";
 import * as ConversaTextoUtil from "./conversa-texto.util";
+import * as ConversaUtil from "./conversa.util";
 import type { MensagemPendente } from "./conversa.util";
 import * as EntradaIaUtil from "./entrada-ia.util";
 import * as MensagemUtil from "./mensagem.util";
+import * as RascunhoConversaUtil from "./rascunho-conversa.util";
 import * as RascunhoUtil from "./rascunho.util";
 
 /** Texto curto e sem arquivo costuma ser cumprimento: não vale avisar que o orçamento está sendo montado. */
 const MINIMO_TEXTO_AVISO = 40;
 
+const ETAPAS_CONFIRMAVEIS: EtapaConversa[] = [EtapaConversa.AGUARDANDO_CONFIRMACAO, EtapaConversa.AGUARDANDO_RESPOSTA];
+
 type Conversa = typeof conversas.$inferSelect;
 
+type Estado = Pick<Conversa, "etapa" | "rascunhos">;
+
 /** O que é respondido e, quando muda, como a conversa fica. */
-type Desfecho = {
-    resposta: string;
-    estado?: Pick<Conversa, "etapa" | "rascunho" | "orcamento_id">;
+type Desfecho = { resposta: string; estado?: Estado };
+
+/** Posições, em `conversa.rascunhos`, do que a pessoa mandou gerar. */
+type Confirmacao = { gerar: number[] };
+
+/** O que vai na resposta além do resumo. */
+type Falas = { avisos: string[]; pergunta: string | null };
+
+const ESTADO_LIVRE: Estado = { etapa: EtapaConversa.LIVRE, rascunhos: [] };
+
+/** O recado da IA abre a resposta, antes dos avisos do código. */
+const montarFalas = (saida: { recado: string | null; pergunta: string | null }, avisos: string[]): Falas => {
+    const recado = ConversaTextoUtil.prepararFala(saida.recado);
+
+    return {
+        avisos: recado ? [recado, ...avisos] : avisos,
+        pergunta: ConversaTextoUtil.prepararFala(saida.pergunta),
+    };
 };
 
-type Base = { rascunho: RascunhoOrcamento; orcamento_id: string | null };
-
-/** Põe em cada item a foto que mostra ele; sem resposta da IA, o rascunho segue sem fotos. */
+/** Põe em cada item a foto que mostra ele; sem resposta da IA, os rascunhos seguem sem fotos. */
 const associarImagens = async (
     empresaId: string,
-    rascunho: RascunhoOrcamento,
+    rascunhos: RascunhoConversa[],
     imagens: EntradaIaUtil.Midia[],
-): Promise<RascunhoOrcamento> => {
+): Promise<RascunhoConversa[]> => {
     const fotos = imagens.filter(({ tipo }) => tipo === TipoMidia.IMAGEM);
+    // O mesmo item em mais de um orçamento entra uma vez, para a foto valer em todos.
+    const descricoes = [
+        ...new Set(rascunhos.flatMap(({ rascunho }) => rascunho.itens.map(({ descricao }) => descricao))),
+    ];
 
-    if (fotos.length === 0 || rascunho.itens.length === 0) {
-        return rascunho;
+    if (fotos.length === 0 || descricoes.length === 0) {
+        return rascunhos;
     }
 
-    const lista = rascunho.itens.map(({ descricao }, i) => `${i + 1}. ${EntradaIaUtil.proteger(descricao)}`);
+    const lista = descricoes.map((descricao, i) => `${i + 1}. ${EntradaIaUtil.proteger(descricao)}`);
     const conteudos = await EntradaIaUtil.carregarImagens(fotos);
     const classificacao = await IaUtil.executar(
         TarefaIa.CLASSIFICACAO_IMAGEM,
@@ -50,43 +80,67 @@ const associarImagens = async (
         { empresa_id: empresaId },
     ).catch(() => ({ imagens: [] }));
 
-    const buscarChave = (posicao: number) => {
+    const buscarChave = (descricao: string) => {
+        const posicao = descricoes.indexOf(descricao) + 1;
         const escolhida = classificacao.imagens.find(({ tipo, item }) => tipo === "foto" && item === posicao);
 
         return escolhida && fotos[escolhida.imagem - 1]?.chave;
     };
 
-    return {
-        ...rascunho,
-        itens: rascunho.itens.map((item, i) => ({ ...item, imagem_chave: buscarChave(i + 1) ?? item.imagem_chave })),
-    };
-};
-
-/** Pergunta o que falta ou mostra o resumo, conforme o rascunho. */
-const apresentar = ({ rascunho, orcamento_id }: Base, avisos: string[]): Desfecho => {
-    const completo = RascunhoUtil.estaCompleto(rascunho);
-
-    return {
-        resposta: completo
-            ? ConversaTextoUtil.montarResumo(rascunho, avisos)
-            : ConversaTextoUtil.montarPergunta(rascunho, avisos),
-        estado: {
-            rascunho,
-            orcamento_id,
-            etapa: completo ? EtapaConversa.AGUARDANDO_CONFIRMACAO : EtapaConversa.AGUARDANDO_DADOS,
+    return rascunhos.map((aberto) => ({
+        ...aberto,
+        rascunho: {
+            ...aberto.rascunho,
+            itens: aberto.rascunho.itens.map((item) => ({
+                ...item,
+                imagem_chave: buscarChave(item.descricao) ?? item.imagem_chave,
+            })),
         },
+    }));
+};
+
+const definirEtapa = (rascunhos: RascunhoConversa[]): EtapaConversa => {
+    return rascunhos.every(({ rascunho }) => RascunhoUtil.estaCompleto(rascunho))
+        ? EtapaConversa.AGUARDANDO_CONFIRMACAO
+        : EtapaConversa.AGUARDANDO_DADOS;
+};
+
+/** Pergunta o que falta ou mostra o resumo, conforme os rascunhos. */
+const apresentar = (rascunhos: RascunhoConversa[], { avisos, pergunta }: Falas): Desfecho => {
+    const etapa = definirEtapa(rascunhos);
+    const completos = etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO;
+    const faltas = () => {
+        return [ConversaTextoUtil.montarPergunta(rascunhos, avisos), pergunta].filter(Boolean).join("\n\n");
+    };
+
+    return {
+        resposta: completos ? ConversaTextoUtil.montarResumo(rascunhos, avisos, pergunta) : faltas(),
+        estado: { rascunhos, etapa: pergunta ? EtapaConversa.AGUARDANDO_RESPOSTA : etapa },
     };
 };
 
-/** Resposta ao que não é pedido: repete o rascunho em andamento ou explica como pedir. */
-const orientar = ({ rascunho, orcamento_id }: Conversa, avisos: string[]): Desfecho => {
-    return rascunho
-        ? apresentar({ rascunho, orcamento_id }, avisos)
-        : { resposta: [...avisos, ConversaTextoUtil.AJUDA].join("\n\n") };
+/** Resposta ao que não muda nada: repete os rascunhos em andamento ou, sem eles, `ajuda` e as falas. */
+const orientar = ({ rascunhos }: Conversa, falas: Falas, ajuda: string | null): Desfecho => {
+    if (rascunhos.length > 0) {
+        return apresentar(rascunhos, falas);
+    }
+
+    const { avisos, pergunta } = falas;
+    const partes = [...avisos, pergunta ?? ajuda].filter(Boolean);
+
+    return {
+        resposta: partes.length > 0 ? partes.join("\n\n") : ConversaTextoUtil.DISPONIVEL,
+        estado: pergunta ? { ...ESTADO_LIVRE, etapa: EtapaConversa.AGUARDANDO_RESPOSTA } : ESTADO_LIVRE,
+    };
 };
 
-const extrair = async (conversa: Conversa, pendentes: MensagemPendente[]): Promise<Desfecho> => {
-    const { empresa_id } = conversa;
+/** Monta os orçamentos do pedido e junta aos que já estavam em montagem. */
+const extrair = async (
+    conversa: Conversa,
+    pendentes: MensagemPendente[],
+    anteriores: EntradaIaUtil.MensagemAnterior[],
+): Promise<Desfecho> => {
+    const { empresa_id, etapa } = conversa;
 
     await db.transaction((transacao) => FuncionalidadeUtil.garantirCota(transacao, empresa_id));
 
@@ -96,27 +150,30 @@ const extrair = async (conversa: Conversa, pendentes: MensagemPendente[]): Promi
         .select()
         .from(empresaConfiguracoes)
         .where(eq(empresaConfiguracoes.empresa_id, empresa_id));
+    // Fora da resposta a uma pergunta, a conversa anterior é de outro trabalho.
+    const historico = etapa === EtapaConversa.AGUARDANDO_RESPOSTA ? EntradaIaUtil.montarHistorico(anteriores) : "";
     const dados = await IaUtil.executar(
         TarefaIa.EXTRACAO_ORCAMENTO,
         {
-            texto: EntradaIaUtil.montarMensagens(pendentes),
+            texto: `${historico}${EntradaIaUtil.montarMensagens(pendentes)}`,
             imagens: await EntradaIaUtil.carregarImagens(imagens),
         },
         { empresa_id },
     );
+    const { rascunhos, avisos } = RascunhoConversaUtil.criar(dados, padroes ?? null);
 
-    if (!dados.tem_pedido || dados.itens.length === 0) {
-        return orientar(conversa, ilegiveis);
+    if (rascunhos.length === 0) {
+        return orientar(conversa, montarFalas(dados, ilegiveis), ConversaTextoUtil.AJUDA);
     }
 
-    const { rascunho, avisos } = RascunhoUtil.criar(dados, padroes ?? null);
-    const comImagens = await associarImagens(empresa_id, rascunho, imagens);
+    const comImagens = await associarImagens(empresa_id, rascunhos, imagens);
+    const limitados = RascunhoConversaUtil.limitar([...conversa.rascunhos, ...comImagens], [...ilegiveis, ...avisos]);
 
-    return apresentar({ rascunho: comImagens, orcamento_id: null }, [...ilegiveis, ...avisos]);
+    return apresentar(limitados.rascunhos, montarFalas(dados, limitados.avisos));
 };
 
 /** Versão atual do orçamento como rascunho; `null` quando ele não existe mais. */
-const carregarOrcamento = async (empresaId: string, orcamentoId: string): Promise<Base | null> => {
+const carregarOrcamento = async (empresaId: string, orcamentoId: string): Promise<RascunhoConversa | null> => {
     const conteudo = await OrcamentoUtil.buscarConteudoAtual(empresaId, orcamentoId);
 
     if (!conteudo) {
@@ -129,77 +186,152 @@ const carregarOrcamento = async (empresaId: string, orcamentoId: string): Promis
         itens: conteudo.itens,
     });
 
-    return { rascunho: RascunhoUtil.criarDoConteudo(conteudo, imagens), orcamento_id: orcamentoId };
+    return RascunhoConversaUtil.criarDoConteudo(orcamentoId, conteudo, imagens);
 };
 
-const editar = async (conversa: Conversa, pendentes: MensagemPendente[], base: Base): Promise<Desfecho | "gerar"> => {
-    const { empresa_id } = conversa;
+/** Os últimos gerados na conversa, fora os que já têm rascunho aberto. */
+const carregarGerados = async ({ empresa_id, rascunhos, orcamento_ids }: Conversa): Promise<RascunhoConversa[]> => {
+    const fechados = orcamento_ids.filter((id) => !rascunhos.some(({ orcamento_id }) => orcamento_id === id));
+    const carregados = await Promise.all(fechados.map((id) => carregarOrcamento(empresa_id, id)));
+
+    return carregados.filter((gerado) => gerado !== null);
+};
+
+/**
+ * Troca os números que a IA devolveu pelas posições dos rascunhos; lista vazia vale por todos. Devolve `[]` quando
+ * falta algo em um deles, para nada ser gerado pela metade.
+ */
+const selecionarConfirmados = ({ rascunhos }: Conversa, numeros: number[]): number[] => {
+    const posicoes = numeros.length > 0 ? [...new Set(numeros)].map((numero) => numero - 1) : [...rascunhos.keys()];
+
+    const existentes = posicoes.filter((i) => rascunhos[i]);
+
+    return existentes.every((i) => RascunhoUtil.estaCompleto(rascunhos[i]!.rascunho)) ? existentes : [];
+};
+
+const editar = async (
+    conversa: Conversa,
+    pendentes: MensagemPendente[],
+    gerados: RascunhoConversa[],
+): Promise<Desfecho | Confirmacao> => {
+    const { empresa_id, rascunhos: emMontagem } = conversa;
 
     await FuncionalidadeUtil.garantirGeracao(db, empresa_id);
 
+    const anteriores = await ConversaUtil.listarAnteriores(conversa.id, pendentes);
     const imagens = EntradaIaUtil.selecionarImagens(pendentes);
     const ilegiveis = EntradaIaUtil.avisarIlegiveis(pendentes);
-    const { intencao, operacoes } = await IaUtil.executar(
+    const saida = await IaUtil.executar(
         TarefaIa.EDICAO_ORCAMENTO,
         {
-            texto: EntradaIaUtil.montarEdicao(RascunhoUtil.descreverParaIa(base.rascunho), pendentes),
+            texto: EntradaIaUtil.montarEdicao(
+                RascunhoConversaUtil.descreverParaIa(emMontagem, gerados),
+                anteriores,
+                pendentes,
+            ),
             imagens: await EntradaIaUtil.carregarImagens(imagens),
         },
-        { empresa_id, orcamento_id: base.orcamento_id },
+        { empresa_id, orcamento_id: (emMontagem[0] ?? gerados[0])?.orcamento_id },
     );
 
-    if (intencao === "novo_orcamento") {
-        return extrair(conversa, pendentes);
+    if (saida.intencao === "novo_orcamento") {
+        return extrair(conversa, pendentes, anteriores);
     }
 
-    if (intencao === "confirmar" && conversa.etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO) {
-        return "gerar";
+    if (saida.intencao === "confirmar" && ETAPAS_CONFIRMAVEIS.includes(conversa.etapa)) {
+        const confirmados = selecionarConfirmados(conversa, saida.confirmados);
+
+        if (confirmados.length > 0) {
+            return { gerar: confirmados };
+        }
     }
 
-    if (intencao !== "alterar" || operacoes.length === 0) {
-        return orientar(conversa, ilegiveis);
+    if (saida.intencao !== "alterar" || saida.operacoes.length === 0) {
+        return orientar(conversa, montarFalas(saida, ilegiveis), null);
     }
 
-    if (base.orcamento_id) {
-        await OrcamentoUtil.garantirEditavel(empresa_id, base.orcamento_id);
+    const { rascunhos, avisos, alterados } = RascunhoConversaUtil.editar(emMontagem, gerados, saida.operacoes);
+
+    for (const i of alterados) {
+        const orcamentoId = rascunhos[i]!.orcamento_id;
+
+        if (orcamentoId) {
+            await OrcamentoUtil.garantirEditavel(empresa_id, orcamentoId);
+        }
     }
 
-    const { rascunho, avisos } = RascunhoUtil.editar(base.rascunho, operacoes);
-    const comImagens = await associarImagens(empresa_id, rascunho, imagens);
+    const falas = montarFalas(saida, [...ilegiveis, ...avisos]);
 
-    return apresentar({ ...base, rascunho: comImagens }, [...ilegiveis, ...avisos]);
+    if (rascunhos.length === 0) {
+        const descartou = emMontagem.length > 0;
+
+        return orientar(
+            { ...conversa, rascunhos },
+            descartou && !falas.pergunta ? { ...falas, avisos } : falas,
+            descartou ? ConversaTextoUtil.RASCUNHO_DESCARTADO : null,
+        );
+    }
+
+    const comImagens = await associarImagens(
+        empresa_id,
+        alterados.map((i) => rascunhos[i]!),
+        imagens,
+    );
+
+    return apresentar(
+        rascunhos.map((aberto, i) => comImagens[alterados.indexOf(i)] ?? aberto),
+        falas,
+    );
 };
 
-/** Resposta às mensagens, ou `gerar` quando elas confirmam o rascunho. */
-const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promise<Desfecho | "gerar"> => {
+/** Número de um dos rascunhos quando ele é a mensagem inteira e há mais de um para escolher. */
+const identificarEscolhido = ({ etapa, rascunhos }: Conversa, pendentes: MensagemPendente[]): number | null => {
+    const [mensagem] = pendentes;
+    const numero =
+        pendentes.length === 1 && mensagem!.midias.length === 0 ? ComandoUtil.identificarNumero(mensagem!.texto) : null;
+    const podeEscolher = etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO && rascunhos.length > 1;
+
+    return podeEscolher && numero !== null && numero <= rascunhos.length ? numero : null;
+};
+
+/** Resposta às mensagens, ou o que gerar quando elas confirmam os rascunhos. */
+const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promise<Desfecho | Confirmacao> => {
     const comandos = pendentes.map(({ texto, midias }) => {
         return midias.length > 0 ? null : ComandoUtil.identificar(texto);
     });
-    const { rascunho, orcamento_id } = conversa;
+    const { rascunhos, orcamento_ids, etapa } = conversa;
+    const semFalas: Falas = { avisos: [], pergunta: null };
+    const ajuda = orcamento_ids.length > 0 ? ConversaTextoUtil.DISPONIVEL : ConversaTextoUtil.AJUDA;
+    const escolhido = identificarEscolhido(conversa, pendentes);
 
     if (comandos.at(-1) === "cancelar") {
-        return rascunho
-            ? {
-                  resposta: ConversaTextoUtil.RASCUNHO_DESCARTADO,
-                  estado: { etapa: EtapaConversa.LIVRE, rascunho: null, orcamento_id },
-              }
-            : orientar(conversa, []);
+        return rascunhos.length > 0
+            ? { resposta: ConversaTextoUtil.RASCUNHO_DESCARTADO, estado: ESTADO_LIVRE }
+            : orientar(conversa, semFalas, ajuda);
     }
 
-    if (comandos.every((comando) => comando !== null)) {
-        const confirmou = comandos.includes("confirmar") && conversa.etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO;
+    if (escolhido !== null) {
+        return { gerar: [escolhido - 1] };
+    }
 
-        return confirmou ? "gerar" : orientar(conversa, []);
+    const confirmou = comandos.includes("confirmar");
+    const respondePergunta = confirmou && etapa === EtapaConversa.AGUARDANDO_RESPOSTA;
+
+    if (comandos.every((comando) => comando !== null) && !respondePergunta) {
+        return confirmou && etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO
+            ? { gerar: [...rascunhos.keys()] }
+            : orientar(conversa, semFalas, ajuda);
     }
 
     if (!EntradaIaUtil.temConteudo(pendentes)) {
         return { resposta: ConversaTextoUtil.SEM_CONTEUDO };
     }
 
-    const orcamentoGerado = orcamento_id ? await carregarOrcamento(conversa.empresa_id, orcamento_id) : null;
-    const base = rascunho ? { rascunho, orcamento_id } : orcamentoGerado;
+    const gerados = await carregarGerados(conversa);
 
-    return base ? editar(conversa, pendentes, base) : extrair(conversa, pendentes);
+    return rascunhos.length > 0 || gerados.length > 0
+        ? editar(conversa, pendentes, gerados)
+        : extrair(conversa, pendentes, await ConversaUtil.listarAnteriores(conversa.id, pendentes));
 };
 
 /** Copia as fotos para junto do orçamento, porque as da conversa são apagadas; a que já foi fica de fora. */
@@ -223,34 +355,70 @@ const marcarRespondidas = async (transacao: Transacao, pendentes: MensagemPenden
     await transacao.update(mensagens).set({ processada_em: new Date() }).where(inArray(mensagens.id, ids));
 };
 
-/** Cria o orçamento ou a versão nova a partir do rascunho e deixa o PDF para enviar. */
-const gerar = async (conversa: Conversa, pendentes: MensagemPendente[]) => {
-    const { empresa_id, orcamento_id } = conversa;
-    const rascunho = conversa.rascunho!;
+/** Grava um orçamento, ou uma versão nova dele, a partir do rascunho. */
+const salvar = async (
+    transacao: Transacao,
+    empresaId: string,
+    { orcamento_id, rascunho }: RascunhoConversa,
+    imagens: (string | null)[],
+) => {
     const dados = RascunhoUtil.converterParaOrcamento(rascunho);
-    const imagens = await fixarImagens(empresa_id, rascunho);
 
-    const salvar = async (transacao: Transacao) => {
-        return orcamento_id
-            ? {
-                  orcamento_id,
-                  orcamento_versao_id: await OrcamentoUtil.editar(transacao, empresa_id, orcamento_id, dados, imagens),
-              }
-            : OrcamentoUtil.criar(transacao, empresa_id, dados, imagens);
-    };
+    return orcamento_id
+        ? {
+              orcamento_id,
+              orcamento_versao_id: await OrcamentoUtil.editar(transacao, empresaId, orcamento_id, dados, imagens),
+          }
+        : OrcamentoUtil.criar(transacao, empresaId, dados, imagens);
+};
+
+/** Gera os rascunhos escolhidos, todos ou nenhum, e deixa os PDFs para enviar; os outros seguem em montagem. */
+const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes: number[]) => {
+    const { empresa_id, rascunhos, orcamento_ids } = conversa;
+    const escolhidos = posicoes.map((i) => rascunhos[i]!);
+    const restantes = rascunhos.filter((_, i) => !posicoes.includes(i));
+    const novos = escolhidos.filter(({ orcamento_id }) => orcamento_id === null).length;
+    const imagens = await Promise.all(escolhidos.map(({ rascunho }) => fixarImagens(empresa_id, rascunho)));
+    const chave = pendentes.at(-1)!.id;
 
     await db.transaction(async (transacao) => {
-        const gerado = await salvar(transacao);
+        const gerados: string[] = [];
 
-        await IaUsoUtil.vincularOrcamento(transacao, empresa_id, gerado.orcamento_id);
-        await MensagemUtil.gravarSaida(transacao, {
-            conversa_id: conversa.id,
-            chave_envio: `${pendentes.at(-1)!.id}-documento`,
-            orcamento_versao_id: gerado.orcamento_versao_id,
-        });
+        await FuncionalidadeUtil.garantirCotaPara(transacao, empresa_id, novos);
+
+        for (const [i, escolhido] of escolhidos.entries()) {
+            const gerado = await salvar(transacao, empresa_id, escolhido, imagens[i]!);
+
+            gerados.push(gerado.orcamento_id);
+            await IaUsoUtil.vincularOrcamento(transacao, empresa_id, gerado.orcamento_id);
+            await MensagemUtil.gravarSaida(transacao, {
+                conversa_id: conversa.id,
+                chave_envio: `${chave}-documento-${i + 1}`,
+                orcamento_versao_id: gerado.orcamento_versao_id,
+            });
+        }
+
+        if (restantes.length > 0) {
+            await MensagemUtil.gravarSaida(transacao, {
+                conversa_id: conversa.id,
+                chave_envio: `${chave}-restantes`,
+                texto: ConversaTextoUtil.montarRestantes(restantes),
+            });
+        }
+
+        // Mudar um dos últimos gerados não tira os outros do alcance da conversa.
+        const mesmoGrupo = gerados.some((id) => orcamento_ids.includes(id));
+
         await transacao
             .update(conversas)
-            .set({ etapa: EtapaConversa.LIVRE, rascunho: null, orcamento_id: gerado.orcamento_id })
+            .set({
+                etapa: restantes.length > 0 ? definirEtapa(restantes) : EtapaConversa.LIVRE,
+                rascunhos: restantes,
+                orcamento_ids: [...new Set([...gerados, ...(mesmoGrupo ? orcamento_ids : [])])].slice(
+                    0,
+                    RascunhoConversaUtil.MAXIMO_RASCUNHOS,
+                ),
+            })
             .where(and(eq(conversas.id, conversa.id), eq(conversas.empresa_id, empresa_id)));
         await marcarRespondidas(transacao, pendentes);
     });
@@ -261,7 +429,7 @@ export const mereceAviso = (conversa: Conversa, pendentes: MensagemPendente[]): 
     const tamanho = pendentes.reduce((soma, { texto }) => soma + texto.length, 0);
     const temMidia = pendentes.some(({ midias }) => midias.some(({ status }) => status === StatusMidia.PRONTA));
 
-    return !conversa.rascunho && (temMidia || tamanho >= MINIMO_TEXTO_AVISO);
+    return conversa.rascunhos.length === 0 && (temMidia || tamanho >= MINIMO_TEXTO_AVISO);
 };
 
 /**
@@ -269,14 +437,16 @@ export const mereceAviso = (conversa: Conversa, pendentes: MensagemPendente[]): 
  * qualquer outro é lançado, com as mensagens ainda pendentes.
  */
 export const responder = async (conversa: Conversa, pendentes: MensagemPendente[]) => {
-    let desfecho: Desfecho | "gerar";
+    let desfecho: Desfecho;
 
     try {
-        desfecho = await decidir(conversa, pendentes);
+        const decisao = await decidir(conversa, pendentes);
 
-        if (desfecho === "gerar") {
-            return await gerar(conversa, pendentes);
+        if ("gerar" in decisao) {
+            return await gerar(conversa, pendentes, decisao.gerar);
         }
+
+        desfecho = decisao;
     } catch (erro) {
         if (!(erro instanceof ErroApi)) {
             throw erro;

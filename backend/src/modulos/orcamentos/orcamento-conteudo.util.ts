@@ -18,7 +18,11 @@ type Empresa = typeof empresas.$inferSelect;
 
 /** Lança 422 quando o desconto passa do subtotal. */
 export const calcularTotais = ({ itens, desconto_centavos }: Pick<DadosOrcamento, "itens" | "desconto_centavos">) => {
-    const itensCalculados = itens.map((item) => ({ ...item, total_centavos: calcularTotalItem(item) }));
+    const itensCalculados = itens.map((item) => ({
+        ...item,
+        desconto_centavos: item.desconto_centavos ?? 0,
+        total_centavos: calcularTotalItem(item),
+    }));
     const subtotal = itensCalculados.reduce((soma, item) => soma + item.total_centavos, 0);
 
     if (!Number.isSafeInteger(subtotal)) {

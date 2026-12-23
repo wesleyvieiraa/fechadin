@@ -51,6 +51,15 @@ export default function LinhaItem({ controle, posicao, aoRemover }: PropsLinhaIt
                     placeholder="R$ 0,00"
                 />
             </div>
+            <div className={styles.valor}>
+                <CampoNumero
+                    controle={controle}
+                    nome={`itens.${posicao}.desconto_centavos`}
+                    rotulo="Desconto (opcional)"
+                    formato="moeda"
+                    placeholder="R$ 0,00"
+                />
+            </div>
 
             <div className={styles.rodape}>
                 {aoRemover ? (

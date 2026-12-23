@@ -1,0 +1,50 @@
+{
+    "id": "valores-separados-um-so",
+    "tarefa": "extracao_orcamento",
+    "ramo": "limpeza",
+    "objetivo": "Pedir valores separados não é pedir dois orçamentos.",
+    "mensagens": [
+        {
+            "texto": "orcamento pra Rita quero os valor tudo separado certinho faxina 200 passar roupa 80 limpar vidro 120",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["rita"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["faxina"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 20000
+                    },
+                    {
+                        "descricao": ["passar"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 8000
+                    },
+                    {
+                        "descricao": ["vidro"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 12000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 40000
+            }
+        ]
+    }
+}

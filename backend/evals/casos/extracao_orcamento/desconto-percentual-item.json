@@ -1,0 +1,45 @@
+{
+    "id": "desconto-percentual-item",
+    "tarefa": "extracao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Porcentagem num item só fica no item, sem pergunta.",
+    "mensagens": [
+        {
+            "texto": "Orçamento da Paula, limpeza de pele 200 e massagem 150, dou 10% de desconto só na massagem",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["paula"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["limpeza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 20000
+                    },
+                    {
+                        "descricao": ["massagem"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000,
+                        "desconto_centavos": 1500
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 33500
+            }
+        ]
+    }
+}

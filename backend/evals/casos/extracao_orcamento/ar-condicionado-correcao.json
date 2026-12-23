@@ -19,32 +19,34 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["patricia"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["instala", "split"],
-                    "quantidade": 3,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": 65000
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["patricia"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["higieniza"],
-                    "quantidade": 3,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": 18000
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 249000
-        }
+                "itens": [
+                    {
+                        "descricao": ["instala", "split"],
+                        "quantidade": 3,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 65000
+                    },
+                    {
+                        "descricao": ["higieniza"],
+                        "quantidade": 3,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 18000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 249000
+            }
+        ]
     }
 }

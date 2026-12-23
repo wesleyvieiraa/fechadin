@@ -2,6 +2,7 @@
 import {
     aplicarMascaraDocumento,
     aplicarMascaraTelefone,
+    calcularValorItem,
     CampoOrcamento,
     type ConteudoOrcamento,
     formatarCentavos,
@@ -79,9 +80,29 @@ export function DadosCliente({ conteudo, camposVisiveis }: Pick<PropsLayout, "co
     );
 }
 
-const descreverConta = ({ quantidade, unidade, valor_unitario_centavos }: ItemOrcamento): string => {
-    return `${formatarQuantidade(quantidade, unidade)} x ${formatarCentavos(valor_unitario_centavos)}`;
+const descreverDesconto = ({ desconto_centavos }: ItemOrcamento): string => {
+    return desconto_centavos ? `desconto de ${formatarCentavos(desconto_centavos)}` : "";
 };
+
+const descreverConta = (item: ItemOrcamento): string => {
+    const conta = `${formatarQuantidade(item.quantidade, item.unidade)} x ${formatarCentavos(item.valor_unitario_centavos)}`;
+
+    return [conta, descreverDesconto(item)].filter(Boolean).join(" · ");
+};
+
+/** Total do item; com desconto, o valor cheio aparece antes, menor e riscado. */
+function ValorItem({ item }: { item: ItemOrcamento }) {
+    if (!item.desconto_centavos) {
+        return formatarCentavos(item.total_centavos);
+    }
+
+    return (
+        <>
+            <s className="orc-valor-cheio">{formatarCentavos(calcularValorItem(item))}</s>{" "}
+            <strong className="orc-valor-final">{formatarCentavos(item.total_centavos)}</strong>
+        </>
+    );
+}
 
 type PropsItens = { itens: ItemOrcamento[]; imagens?: PropsLayout["imagens"] };
 
@@ -96,7 +117,9 @@ export function ItensEmBlocos({ itens, imagens = {} }: PropsItens) {
                         <p className="orc-item-descricao">{item.descricao}</p>
                         <p className="orc-item-conta">{descreverConta(item)}</p>
                     </div>
-                    <p className="orc-valor">{formatarCentavos(item.total_centavos)}</p>
+                    <p className="orc-valor">
+                        <ValorItem item={item} />
+                    </p>
                 </li>
             ))}
         </ul>
@@ -117,10 +140,17 @@ export function ItensEmTabela({ itens }: PropsItens) {
             <tbody>
                 {itens.map((item, i) => (
                     <tr key={i}>
-                        <td className="orc-item-descricao">{item.descricao}</td>
+                        <td>
+                            <p className="orc-item-descricao">{item.descricao}</p>
+                            {item.desconto_centavos ? (
+                                <p className="orc-item-conta">Com {descreverDesconto(item)}</p>
+                            ) : null}
+                        </td>
                         <td className="orc-valor">{formatarQuantidade(item.quantidade, item.unidade)}</td>
                         <td className="orc-valor">{formatarCentavos(item.valor_unitario_centavos)}</td>
-                        <td className="orc-valor">{formatarCentavos(item.total_centavos)}</td>
+                        <td className="orc-valor">
+                            <ValorItem item={item} />
+                        </td>
                     </tr>
                 ))}
             </tbody>

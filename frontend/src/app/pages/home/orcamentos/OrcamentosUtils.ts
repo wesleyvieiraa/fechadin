@@ -21,6 +21,7 @@ export const ITEM_VAZIO = {
     quantidade: 1,
     unidade: "",
     valor_unitario_centavos: null,
+    desconto_centavos: null,
 } as unknown as DadosItemOrcamento;
 
 /** Contato no formato do formulário, com as máscaras. */
@@ -43,11 +44,12 @@ export const montarValoresIniciais = (empresa: DadosEmpresa, cliente?: Cliente):
 /** Valores da versão de volta ao formato do formulário, com a validade em dias. */
 export const montarValoresEdicao = (conteudo: ConteudoOrcamento): DadosOrcamento => ({
     cliente: montarCliente(conteudo.cliente),
-    itens: conteudo.itens.map(({ descricao, quantidade, unidade, valor_unitario_centavos }) => ({
+    itens: conteudo.itens.map(({ descricao, quantidade, unidade, valor_unitario_centavos, desconto_centavos }) => ({
         descricao,
         quantidade,
         unidade,
         valor_unitario_centavos,
+        desconto_centavos: desconto_centavos || null,
     })),
     desconto_centavos: conteudo.desconto_centavos,
     pagamento: conteudo.pagamento,
@@ -56,8 +58,8 @@ export const montarValoresEdicao = (conteudo: ConteudoOrcamento): DadosOrcamento
 });
 
 /** Total da linha durante o preenchimento; zero enquanto falta a quantidade ou o valor. */
-export const calcularParcial = ({ quantidade, valor_unitario_centavos }: DadosItemOrcamento): number => {
-    return quantidade && valor_unitario_centavos ? calcularTotalItem({ quantidade, valor_unitario_centavos }) : 0;
+export const calcularParcial = (item: DadosItemOrcamento): number => {
+    return item.quantidade && item.valor_unitario_centavos ? calcularTotalItem(item) : 0;
 };
 
 export const descreverTotal = (total: number): string => {

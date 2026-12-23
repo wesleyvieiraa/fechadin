@@ -1,6 +1,8 @@
 import { extrairDiaBrasilia, obterInicioDoDiaBrasilia } from "./datas";
 import { StatusOrcamento } from "./enums/status-orcamento";
-import type { DadosItemOrcamento } from "./esquemas/orcamento";
+
+/** Escrito à mão, e não tirado do schema do item, porque o schema usa `calcularValorItem`. */
+type ContaItem = { quantidade: number; valor_unitario_centavos: number };
 
 const MILISSEGUNDOS_POR_DIA = 24 * 60 * 60 * 1000;
 
@@ -14,14 +16,19 @@ export const formatarQuantidade = (quantidade: number, unidade: string): string 
     return `${FORMATADOR_QUANTIDADE.format(quantidade)} ${unidade}`.trim();
 };
 
-/** Quantidade em milésimos vezes o valor, em inteiros, com meio centavo arredondado para cima. */
-export const calcularTotalItem = ({
-    quantidade,
-    valor_unitario_centavos,
-}: Pick<DadosItemOrcamento, "quantidade" | "valor_unitario_centavos">): number => {
+/** Antes do desconto: quantidade em milésimos vezes o valor, em inteiros, com meio centavo arredondado para cima. */
+export const calcularValorItem = ({ quantidade, valor_unitario_centavos }: ContaItem): number => {
     const milesimos = BigInt(Math.round(quantidade * 1000)) * BigInt(valor_unitario_centavos);
 
     return Number((milesimos + 500n) / 1000n);
+};
+
+/** Valor do item menos o desconto dele; nunca negativo. */
+export const calcularTotalItem = ({
+    desconto_centavos,
+    ...item
+}: ContaItem & { desconto_centavos?: number | null }): number => {
+    return Math.max(0, calcularValorItem(item) - (desconto_centavos ?? 0));
 };
 
 /** Número digitado como "Nº 0123", "#123" ou "123"; `null` quando o texto é outra coisa. */

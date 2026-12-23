@@ -119,10 +119,8 @@
     color: var(--cor-texto);
 }
 
-.valor {
-    flex-shrink: 0;
+.itens li > :last-child {
     font-weight: 600;
-    font-variant-numeric: tabular-nums;
 }
 
 .totais {

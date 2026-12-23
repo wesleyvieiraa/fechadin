@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import styles from "../styles/BotaoTema.module.css";
 import * as TemaUtil from "../utils/tema";
 
-/** Alterna entre o tema claro e o escuro; sem escolha, a tela acompanha o aparelho. */
+/** Alterna entre o tema claro e o escuro; sem escolha, vale o claro. */
 export default function BotaoTema() {
     const [tema, setTema] = useState(TemaUtil.lerAtual);
     const outroTema: TemaUtil.Tema = tema === "escuro" ? "claro" : "escuro";

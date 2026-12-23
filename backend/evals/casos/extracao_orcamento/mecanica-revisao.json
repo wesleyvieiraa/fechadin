@@ -11,44 +11,46 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["ricardo"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["oleo", "5w30"],
-                    "quantidade": 4,
-                    "unidade": ["l", "lt", "litro", "litros"],
-                    "valor_unitario_centavos": 4200
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["ricardo"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["filtro", "oleo"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 3800
-                },
-                {
-                    "descricao": ["filtro", "ar"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 5500
-                },
-                {
-                    "descricao": ["mao de obra"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 12000
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": 7,
-            "observacoes": ["3 meses"],
-            "desconto_centavos": 0,
-            "total_centavos": 38100
-        }
+                "itens": [
+                    {
+                        "descricao": ["oleo", "5w30"],
+                        "quantidade": 4,
+                        "unidade": ["l", "lt", "litro", "litros"],
+                        "valor_unitario_centavos": 4200
+                    },
+                    {
+                        "descricao": ["filtro", "oleo"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 3800
+                    },
+                    {
+                        "descricao": ["filtro", "ar"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 5500
+                    },
+                    {
+                        "descricao": ["mao de obra"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 12000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": 7,
+                "observacoes": ["3 meses"],
+                "desconto_centavos": 0,
+                "total_centavos": 38100
+            }
+        ]
     }
 }

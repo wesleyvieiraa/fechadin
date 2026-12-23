@@ -2,6 +2,7 @@ import {
     formatarCentavos,
     formatarNumeroOrcamento,
     formatarQuantidade,
+    type RascunhoConversa,
     type RascunhoOrcamento,
 } from "@fechadin/shared";
 
@@ -9,6 +10,7 @@ import { env } from "../../config/env";
 import * as RascunhoUtil from "./rascunho.util";
 
 const MAXIMO_ITENS_RESUMO = 40;
+const LIMITE_FALA = 400;
 
 export const RECEBIDO = "Recebi! Montando seu orçamento...";
 
@@ -25,6 +27,8 @@ export const FALHA_PDF = `Tive um problema para gerar o PDF. Seu orçamento est�
 
 export const RASCUNHO_DESCARTADO = "Certo, descartei. Quando quiser, mande outro orçamento.";
 
+export const DISPONIVEL = "Certo! Para mudar algo ou fazer outro orçamento, é só dizer.";
+
 export const SEM_ACESSO = {
     cadastro: `Oi! Aqui é o FechaDin. Eu transformo suas mensagens em orçamento com a sua marca. Crie sua conta em ${env.LANDING_URL} e me mande o primeiro.`,
     assinatura: `Sua assinatura do FechaDin está parada. Regularize em ${env.APP_URL}/ajustes/assinatura para continuar fazendo orçamentos.`,
@@ -39,53 +43,93 @@ const listar = (partes: string[]): string => {
     return partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : (partes[0] ?? "");
 };
 
-/** Uma pergunta só, com tudo o que falta. */
-export const montarPergunta = (rascunho: RascunhoOrcamento, avisos: string[]): string => {
-    const faltas = RascunhoUtil.listarFaltas(rascunho);
-    const semPreco = rascunho.itens.flatMap((item, i) =>
-        item.valor_unitario_centavos === null ? [`${i + 1}. ${limpar(item.descricao)}`] : [],
+/**
+ * Fala escrita pela IA, pronta para o WhatsApp; `null` quando está vazia ou traz um link, que poderia ter vindo de
+ * um documento ou página de terceiros.
+ */
+export const prepararFala = (texto: string | null): string | null => {
+    const fala = limpar(texto ?? "")
+        .replaceAll("\u2014", "-")
+        .trim()
+        .slice(0, LIMITE_FALA);
+
+    return fala && !/https?:|www\./i.test(fala) ? fala : null;
+};
+
+/** "Sem pintura", ou "Orçamento 2" quando o rascunho não tem título. */
+const nomear = ({ titulo }: RascunhoConversa, i: number) => limpar(titulo) || `Orçamento ${i + 1}`;
+
+/** Uma pergunta só, com tudo o que falta em todos os rascunhos. */
+export const montarPergunta = (abertos: RascunhoConversa[], avisos: string[]): string => {
+    const varios = abertos.length > 1;
+    const faltas = abertos.map(({ rascunho }) => RascunhoUtil.listarFaltas(rascunho));
+    const falta = (campo: "cliente" | "pagamento" | "validade") => faltas.some((lista) => lista[campo]);
+    const semPreco = abertos.flatMap(({ rascunho }) =>
+        rascunho.itens.flatMap((item, i) =>
+            item.valor_unitario_centavos === null ? [`${varios ? "-" : `${i + 1}.`} ${limpar(item.descricao)}`] : [],
+        ),
     );
+    const semItens = abertos.flatMap((aberto, i) => (faltas[i]!.itens ? [nomear(aberto, i)] : []));
     const outras = listar(
         [
-            faltas.cliente && "o nome do cliente",
-            faltas.pagamento && "a forma de pagamento",
-            faltas.validade && "por quantos dias o orçamento vale",
+            falta("cliente") && "o nome do cliente",
+            falta("pagamento") && "a forma de pagamento",
+            falta("validade") && "por quantos dias o orçamento vale",
         ].filter((parte) => typeof parte === "string"),
     );
 
-    if (faltas.itens) {
-        return [...avisos, "O orçamento está sem itens. O que entra nele?"].join("\n\n");
+    if (semItens.length > 0) {
+        const quais = varios ? `Sem itens: ${listar(semItens)}.` : "O orçamento está sem itens.";
+
+        return [...avisos, `${quais} O que entra nele?`].join("\n\n");
     }
 
     return [
         ...avisos,
-        semPreco.length > 0 && `Falta o preço de:\n${semPreco.join("\n")}`,
+        semPreco.length > 0 && `Falta o preço de:\n${[...new Set(semPreco)].join("\n")}`,
         outras && `${semPreco.length > 0 ? "Me diga também" : "Só falta"} ${outras}.`,
     ]
         .filter(Boolean)
         .join("\n\n");
 };
 
-const montarLinhaItem = (item: RascunhoOrcamento["itens"][number], posicao: number): string => {
-    const total = formatarCentavos(RascunhoUtil.calcularItem(item));
+const montarLinhaItem = (item: RascunhoOrcamento["itens"][number], marcador: string): string => {
+    const { valor_centavos, desconto_centavos, total_centavos } = RascunhoUtil.calcularItem(item);
+    const total =
+        desconto_centavos > 0
+            ? `~${formatarCentavos(valor_centavos)}~ *${formatarCentavos(total_centavos)}*`
+            : formatarCentavos(total_centavos);
     const medida =
         item.quantidade === 1 && !item.unidade
             ? ""
             : ` (${formatarQuantidade(item.quantidade, item.unidade)} x ${formatarCentavos(item.valor_unitario_centavos ?? 0)})`;
 
-    return `${posicao}. ${limpar(item.descricao)}${medida}: ${total}`;
+    return `${marcador} ${limpar(item.descricao)}${medida}: ${total}`;
 };
 
-/** Resumo do rascunho completo, com o pedido de confirmação. */
-export const montarResumo = (rascunho: RascunhoOrcamento, avisos: string[]): string => {
+const montarItens = ({ itens }: RascunhoOrcamento, maximo: number, numerar: boolean): string => {
+    const visiveis = itens.slice(0, maximo).map((item, i) => montarLinhaItem(item, numerar ? `${i + 1}.` : "-"));
+    const ocultos = itens.length - visiveis.length;
+
+    return [...visiveis, ocultos > 0 && `e mais ${ocultos} itens`].filter(Boolean).join("\n");
+};
+
+const montarCondicoes = ({ pagamento, validade_dias, observacoes }: RascunhoOrcamento): string => {
+    return [
+        `Pagamento: ${limpar(pagamento ?? "")}`,
+        `Validade: ${validade_dias} ${validade_dias === 1 ? "dia" : "dias"}`,
+        observacoes && `Observações: ${limpar(observacoes)}`,
+    ]
+        .filter(Boolean)
+        .join("\n");
+};
+
+const montarResumoUnico = (rascunho: RascunhoOrcamento): string[] => {
     const { subtotal_centavos, desconto_centavos, total_centavos } = RascunhoUtil.calcularTotais(rascunho);
-    const itens = rascunho.itens.slice(0, MAXIMO_ITENS_RESUMO).map((item, i) => montarLinhaItem(item, i + 1));
-    const ocultos = rascunho.itens.length - itens.length;
 
     return [
-        ...avisos,
         `*Orçamento para ${limpar(rascunho.cliente.nome)}*`,
-        [...itens, ocultos > 0 && `e mais ${ocultos} itens`].filter(Boolean).join("\n"),
+        montarItens(rascunho, MAXIMO_ITENS_RESUMO, true),
         [
             desconto_centavos > 0 && `Subtotal: ${formatarCentavos(subtotal_centavos)}`,
             desconto_centavos > 0 && `Desconto: ${formatarCentavos(desconto_centavos)}`,
@@ -93,15 +137,64 @@ export const montarResumo = (rascunho: RascunhoOrcamento, avisos: string[]): str
         ]
             .filter(Boolean)
             .join("\n"),
-        [
-            `Pagamento: ${limpar(rascunho.pagamento ?? "")}`,
-            `Validade: ${rascunho.validade_dias} ${rascunho.validade_dias === 1 ? "dia" : "dias"}`,
-            rascunho.observacoes && `Observações: ${limpar(rascunho.observacoes)}`,
+        montarCondicoes(rascunho),
+    ];
+};
+
+/** Um bloco por orçamento, com o total no título; o que é igual em todos aparece uma vez só. */
+const montarResumoVarios = (abertos: RascunhoConversa[]): string[] => {
+    const clientes = new Set(abertos.map(({ rascunho }) => limpar(rascunho.cliente.nome)));
+    const condicoes = new Set(abertos.map(({ rascunho }) => montarCondicoes(rascunho)));
+    const maximo = Math.floor(MAXIMO_ITENS_RESUMO / abertos.length);
+    const blocos = abertos.map((aberto, i) => {
+        const { rascunho, titulo } = aberto;
+        const { desconto_centavos, total_centavos } = RascunhoUtil.calcularTotais(rascunho);
+        const nome = [clientes.size > 1 && limpar(rascunho.cliente.nome), limpar(titulo)].filter(Boolean).join(", ");
+
+        return [
+            `*${i + 1}. ${nome || nomear(aberto, i)}: ${formatarCentavos(total_centavos)}*`,
+            montarItens(rascunho, maximo, false),
+            desconto_centavos > 0 && `Desconto: ${formatarCentavos(desconto_centavos)}`,
+            condicoes.size > 1 && montarCondicoes(rascunho),
         ]
             .filter(Boolean)
-            .join("\n"),
-        "Confere? Responda *1* para gerar ou diga o que mudar.",
-    ].join("\n\n");
+            .join("\n");
+    });
+
+    return [
+        `*${abertos.length} orçamentos${clientes.size === 1 ? ` para ${[...clientes][0]}` : ""}*`,
+        ...blocos,
+        ...(condicoes.size === 1 ? condicoes : []),
+    ];
+};
+
+const montarConfirmacao = (abertos: RascunhoConversa[]): string => {
+    if (abertos.length === 1) {
+        return "Confere? Responda *1* para gerar ou diga o que mudar.";
+    }
+
+    const novos = abertos.filter(({ orcamento_id }) => orcamento_id === null).length;
+    const cota = novos > 1 ? `Cada um sai no seu PDF e os ${novos} contam no seu plano.\n` : "";
+
+    return `${cota}Confere? Responda *sim* para gerar os ${abertos.length}, o número para gerar só um, ou diga o que mudar.`;
+};
+
+/** Resumo dos rascunhos completos. Termina na `pergunta`, quando há uma, ou no pedido de confirmação. */
+export const montarResumo = (abertos: RascunhoConversa[], avisos: string[], pergunta: string | null = null): string => {
+    const resumo = abertos.length === 1 ? montarResumoUnico(abertos[0]!.rascunho) : montarResumoVarios(abertos);
+
+    return [...avisos, ...resumo, pergunta ?? montarConfirmacao(abertos)].join("\n\n");
+};
+
+/** Lembra do que ficou em montagem depois que só uma parte foi gerada. */
+export const montarRestantes = (abertos: RascunhoConversa[]): string => {
+    const nomes = abertos.map((aberto, i) => {
+        const total = formatarCentavos(RascunhoUtil.calcularTotais(aberto.rascunho).total_centavos);
+
+        return `- ${nomear(aberto, i)}: ${total}`;
+    });
+
+    return `Ainda não gerei:\n${nomes.join("\n")}\n\nResponda *sim* para gerar ou *cancelar* para descartar.`;
 };
 
 type DadosLegenda = { numero: number; cliente_nome: string; total_centavos: number; link: string | null };

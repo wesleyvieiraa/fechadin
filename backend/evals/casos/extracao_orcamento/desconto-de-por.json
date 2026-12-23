@@ -1,0 +1,45 @@
+{
+    "id": "desconto-de-por",
+    "tarefa": "extracao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Preço cheio e preço final viram desconto no item, com a conta feita no código.",
+    "mensagens": [
+        {
+            "texto": "faz pra Paula limpeza de pele de 200 por 180 e massagem 150",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["paula"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["limpeza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 20000,
+                        "desconto_centavos": 2000
+                    },
+                    {
+                        "descricao": ["massagem"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 33000
+            }
+        ]
+    }
+}

@@ -1,0 +1,84 @@
+{
+    "id": "responde-numero",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "\"1\" responde à pergunta da conversa anterior, não confirma.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Paula",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 20000
+                },
+                {
+                    "descricao": "Massagem",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 15000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "observacoes": ""
+        }
+    ],
+    "historico": [
+        {
+            "autor": "prestador",
+            "texto": "Orçamento da Paula, limpeza de pele 200 e massagem 150, 20 reais de desconto na massagem ou no total, não sei"
+        },
+        {
+            "autor": "fechadin",
+            "texto": "O desconto de R$ 20,00 é em qual? 1. Só na massagem 2. No total"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "1",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["paula"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["limpeza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 20000
+                    },
+                    {
+                        "descricao": ["massagem"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000,
+                        "desconto_centavos": 2000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": 15,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 33000
+            }
+        ]
+    }
+}

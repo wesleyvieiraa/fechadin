@@ -48,11 +48,6 @@
     color: var(--cor-texto);
 }
 
-.valor {
-    flex-shrink: 0;
-    font-variant-numeric: tabular-nums;
-}
-
 .totais {
     padding-top: var(--espaco-2);
     font-variant-numeric: tabular-nums;

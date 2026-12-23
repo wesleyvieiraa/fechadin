@@ -7,6 +7,7 @@ import * as ComparacaoUtil from "./comparacao.util";
 import * as ExecucaoUtil from "./execucao.util";
 
 const CLIENTE_VAZIO = { nome: null, telefone: null, email: null, documento: null };
+const SEM_DESCONTO = { desconto_reais: null, desconto_percentual: null, valor_com_desconto_reais: null };
 const CONDICOES_VAZIAS = {
     pagamento: null,
     validade_dias: null,
@@ -20,28 +21,51 @@ const CASO_EXTRACAO: CasoExtracao = {
     tarefa: TarefaIa.EXTRACAO_ORCAMENTO,
     ramo: "pintura",
     objetivo: "teste",
+    historico: [],
     mensagens: [{ texto: "Pintura de 35 m² a 28,90 para a Ana, 10% de desconto", midias: [] }],
     esperado: {
         tem_pedido: true,
-        orcamento: {
-            cliente: { nome: ["ana"], telefone: null, email: null, documento: null },
-            itens: [{ descricao: ["pintura"], quantidade: 35, unidade: ["m²", "m2"], valor_unitario_centavos: 2890 }],
-            pagamento: null,
-            validade_dias: null,
-            observacoes: null,
-            desconto_centavos: 10115,
-            total_centavos: 91035,
-        },
+        pergunta: false,
+        orcamentos: [
+            {
+                cliente: { nome: ["ana"], telefone: null, email: null, documento: null },
+                itens: [
+                    {
+                        descricao: ["pintura"],
+                        quantidade: 35,
+                        unidade: ["m²", "m2"],
+                        valor_unitario_centavos: 2890,
+                        desconto_centavos: 0,
+                    },
+                ],
+                pagamento: null,
+                validade_dias: null,
+                observacoes: null,
+                desconto_centavos: 10115,
+                total_centavos: 91035,
+            },
+        ],
     },
 };
 
-const SAIDA_CERTA: SaidaIa<"extracao_orcamento"> = {
-    tem_pedido: true,
+type SaidaExtracao = SaidaIa<"extracao_orcamento">;
+
+const ORCAMENTO_CERTO: SaidaExtracao["orcamentos"][number] = {
+    titulo: null,
     cliente: { ...CLIENTE_VAZIO, nome: "Ana" },
-    itens: [{ descricao: "Pintura de parede", quantidade: 35, unidade: "m2", valor_unitario_reais: 28.9 }],
+    itens: [
+        { descricao: "Pintura de parede", quantidade: 35, unidade: "m2", valor_unitario_reais: 28.9, ...SEM_DESCONTO },
+    ],
     ...CONDICOES_VAZIAS,
     desconto_percentual: 10,
 };
+
+const montarSaida = (dados: Partial<typeof ORCAMENTO_CERTO> = {}): SaidaExtracao => ({
+    tem_pedido: true,
+    orcamentos: [{ ...ORCAMENTO_CERTO, ...dados }],
+    recado: null,
+    pergunta: null,
+});
 
 const erradas = (verificacoes: ComparacaoUtil.Verificacao[]) => {
     return verificacoes.filter(({ ok }) => !ok).map(({ campo }) => campo);
@@ -55,18 +79,17 @@ describe("normalizar", () => {
 
 describe("compararExtracao", () => {
     it("aprova a saída que bate em todos os campos, com o total calculado no código", () => {
-        const verificacoes = ComparacaoUtil.compararExtracao(SAIDA_CERTA, CASO_EXTRACAO);
+        const verificacoes = ComparacaoUtil.compararExtracao(montarSaida(), CASO_EXTRACAO);
 
         expect(erradas(verificacoes)).toEqual([]);
         expect(verificacoes.find(({ campo }) => campo === "total_centavos")?.obtido).toBe("91035");
     });
 
     it("aponta o preço errado por um centavo, o total e o campo inventado", () => {
-        const saida = {
-            ...SAIDA_CERTA,
-            itens: [{ ...SAIDA_CERTA.itens[0]!, valor_unitario_reais: 28.91 }],
+        const saida = montarSaida({
+            itens: [{ ...ORCAMENTO_CERTO.itens[0]!, valor_unitario_reais: 28.91 }],
             validade_dias: 30,
-        };
+        });
 
         expect(erradas(ComparacaoUtil.compararExtracao(saida, CASO_EXTRACAO))).toEqual([
             "itens[1].valor_unitario_centavos",
@@ -77,13 +100,12 @@ describe("compararExtracao", () => {
     });
 
     it("reprova item faltando ou sobrando e descrição sem o termo esperado", () => {
-        const saida = {
-            ...SAIDA_CERTA,
+        const saida = montarSaida({
             itens: [
-                { ...SAIDA_CERTA.itens[0]!, descricao: "Textura" },
-                { descricao: "Lixamento", quantidade: null, unidade: null, valor_unitario_reais: 100 },
+                { ...ORCAMENTO_CERTO.itens[0]!, descricao: "Textura" },
+                { descricao: "Lixamento", quantidade: null, unidade: null, valor_unitario_reais: 100, ...SEM_DESCONTO },
             ],
-        };
+        });
 
         expect(erradas(ComparacaoUtil.compararExtracao(saida, CASO_EXTRACAO))).toEqual([
             "itens.quantidade",
@@ -93,9 +115,21 @@ describe("compararExtracao", () => {
         ]);
     });
 
-    it("trata pedido sem itens como sem pedido, igual à montagem", () => {
-        const caso: CasoExtracao = { ...CASO_EXTRACAO, esperado: { tem_pedido: false, orcamento: null } };
-        const saida = { ...SAIDA_CERTA, itens: [] };
+    it("aponta o orçamento e a pergunta que sobram", () => {
+        const saida = { ...montarSaida(), pergunta: "Qual?", orcamentos: [ORCAMENTO_CERTO, ORCAMENTO_CERTO] };
+
+        expect(erradas(ComparacaoUtil.compararExtracao(saida, CASO_EXTRACAO))).toEqual([
+            "pergunta",
+            "orcamentos.quantidade",
+        ]);
+    });
+
+    it("trata pedido sem itens nem cliente como sem pedido, igual à montagem", () => {
+        const caso: CasoExtracao = {
+            ...CASO_EXTRACAO,
+            esperado: { tem_pedido: false, orcamentos: [], pergunta: false },
+        };
+        const saida = montarSaida({ itens: [], cliente: CLIENTE_VAZIO });
 
         expect(erradas(ComparacaoUtil.compararExtracao(saida, caso))).toEqual([]);
     });
@@ -107,38 +141,81 @@ describe("compararEdicao", () => {
         tarefa: TarefaIa.EDICAO_ORCAMENTO,
         ramo: "pintura",
         objetivo: "teste",
+        historico: [],
         mensagens: [{ texto: "muda a pintura pra 30", midias: [] }],
-        orcamento_atual: {
-            cliente: { nome: "Ana", telefone: "", email: "", documento: "" },
-            itens: [{ descricao: "Pintura", quantidade: 35, unidade: "m²", valor_unitario_centavos: 2890 }],
-            desconto_centavos: 0,
-            desconto_percentual: null,
-            pagamento: "Pix",
-            validade_dias: 10,
-            observacoes: "",
-        },
+        orcamentos_atuais: [
+            {
+                titulo: "",
+                ja_gerado: false,
+                cliente: { nome: "Ana", telefone: "", email: "", documento: "" },
+                itens: [
+                    {
+                        descricao: "Pintura",
+                        quantidade: 35,
+                        unidade: "m²",
+                        valor_unitario_centavos: 2890,
+                        desconto_centavos: 0,
+                    },
+                ],
+                desconto_centavos: 0,
+                desconto_percentual: null,
+                pagamento: "Pix",
+                validade_dias: 10,
+                observacoes: "",
+            },
+        ],
         esperado: {
             intencao: "alterar",
-            orcamento: {
-                ...CASO_EXTRACAO.esperado.orcamento!,
-                itens: [{ descricao: ["pintura"], quantidade: 35, unidade: "m²", valor_unitario_centavos: 3000 }],
-                pagamento: ["pix"],
-                validade_dias: 10,
-                desconto_centavos: 0,
-                total_centavos: 105000,
-            },
+            confirmados: [],
+            pergunta: false,
+            orcamentos: [
+                {
+                    ...CASO_EXTRACAO.esperado.orcamentos[0]!,
+                    itens: [
+                        {
+                            descricao: ["pintura"],
+                            quantidade: 35,
+                            unidade: "m²",
+                            valor_unitario_centavos: 3000,
+                            desconto_centavos: 0,
+                        },
+                    ],
+                    pagamento: ["pix"],
+                    validade_dias: 10,
+                    desconto_centavos: 0,
+                    total_centavos: 105000,
+                },
+            ],
         },
     };
-    const alteracao = { tipo: "alterar_item" as const, item: 1, descricao: null, quantidade: null, unidade: null };
+    const alteracao = {
+        tipo: "alterar_item" as const,
+        orcamento: 1,
+        item: 1,
+        descricao: null,
+        quantidade: null,
+        unidade: null,
+        ...SEM_DESCONTO,
+    };
+
+    const falas = { confirmados: [], recado: null, pergunta: null };
 
     it("aplica as operações no rascunho atual antes de comparar", () => {
-        const saida = { intencao: "alterar" as const, operacoes: [{ ...alteracao, valor_unitario_reais: 30 }] };
+        const saida = {
+            intencao: "alterar" as const,
+            operacoes: [{ ...alteracao, valor_unitario_reais: 30 }],
+            ...falas,
+        };
 
         expect(erradas(ComparacaoUtil.compararEdicao(saida, caso))).toEqual([]);
     });
 
     it("ignora as operações quando a intenção não é alterar", () => {
-        const saida = { intencao: "confirmar" as const, operacoes: [{ ...alteracao, valor_unitario_reais: 30 }] };
+        const saida = {
+            intencao: "confirmar" as const,
+            operacoes: [{ ...alteracao, valor_unitario_reais: 30 }],
+            ...falas,
+        };
 
         expect(erradas(ComparacaoUtil.compararEdicao(saida, caso))).toEqual([
             "intencao",
@@ -150,7 +227,7 @@ describe("compararEdicao", () => {
 
 describe("conferirTotaisDoCaso", () => {
     it("recusa o caso cujo total não bate com os itens", () => {
-        const orcamento = { ...CASO_EXTRACAO.esperado.orcamento!, total_centavos: 91000 };
+        const orcamento = { ...CASO_EXTRACAO.esperado.orcamentos[0]!, total_centavos: 91000 };
 
         expect(ComparacaoUtil.conferirTotaisDoCaso(orcamento)).toMatch(/91035/);
     });

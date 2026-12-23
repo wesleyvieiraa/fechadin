@@ -7,7 +7,11 @@ import type { TipoEventoOrcamento } from "../enums/tipo-evento-orcamento";
 import type { DadosItemOrcamento } from "../esquemas/orcamento";
 import type { PaginaResultado } from "./listagem";
 
-export type ItemOrcamento = DadosItemOrcamento & { total_centavos: number };
+export type ItemOrcamento = Omit<DadosItemOrcamento, "desconto_centavos"> & {
+    /** Já descontado de `total_centavos`; ausente nas versões gravadas antes deste campo. */
+    desconto_centavos?: number;
+    total_centavos: number;
+};
 
 /** JSON imutável de uma versão: tudo o que o cliente lê, com os totais já calculados. */
 export type ConteudoOrcamento = {

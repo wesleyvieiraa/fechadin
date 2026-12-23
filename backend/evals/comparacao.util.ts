@@ -1,6 +1,7 @@
-import { extrairDigitos, type ItemRascunho, type RascunhoOrcamento } from "@fechadin/shared";
+import { extrairDigitos, type ItemRascunho, type RascunhoConversa, type RascunhoOrcamento } from "@fechadin/shared";
 
 import type { SaidaIa } from "../src/integracoes/ia/ia.tarefas";
+import * as RascunhoConversaUtil from "../src/modulos/conversas/rascunho-conversa.util";
 import * as RascunhoUtil from "../src/modulos/conversas/rascunho.util";
 import type { CasoEdicao, CasoExtracao, OrcamentoEsperado } from "./caso.schemas";
 
@@ -55,6 +56,11 @@ const verificarItem = (posicao: number, esperado: OrcamentoEsperado["itens"][num
             esperado.valor_unitario_centavos,
             obtido === undefined ? "(sem item)" : obtido.valor_unitario_centavos,
         ),
+        verificarIgual(
+            `${campo}.desconto_centavos`,
+            esperado.desconto_centavos,
+            obtido === undefined ? "(sem item)" : RascunhoUtil.calcularItem(obtido).desconto_centavos,
+        ),
     ];
 };
 
@@ -90,38 +96,83 @@ export const compararOrcamento = (rascunho: RascunhoOrcamento, esperado: Orcamen
     ];
 };
 
-/** Mesma decisão da montagem: sem pedido ou sem itens, a conversa não vira rascunho. */
-export const compararExtracao = (saida: SaidaIa<"extracao_orcamento">, caso: CasoExtracao): Verificacao[] => {
-    const { esperado } = caso;
-    const temPedido = saida.tem_pedido && saida.itens.length > 0;
-    const pedido = verificarIgual("tem_pedido", esperado.tem_pedido, temPedido);
+/** Confere os orçamentos na ordem; o prefixo só entra quando há mais de um. */
+const compararOrcamentos = (rascunhos: RascunhoConversa[], esperados: OrcamentoEsperado[]): Verificacao[] => {
+    const campos = esperados.flatMap((esperado, i) => {
+        const obtido = rascunhos[i];
+        const prefixo = esperados.length > 1 ? `orcamentos[${i + 1}].` : "";
+        const verificacoes = obtido
+            ? compararOrcamento(obtido.rascunho, esperado)
+            : [verificar("existe", false, "sim", "não")];
 
-    if (!esperado.orcamento) {
-        return [pedido];
-    }
+        return verificacoes.map((verificacao) => ({ ...verificacao, campo: `${prefixo}${verificacao.campo}` }));
+    });
 
-    return [pedido, ...compararOrcamento(RascunhoUtil.criar(saida, null).rascunho, esperado.orcamento)];
+    return [verificarIgual("orcamentos.quantidade", esperados.length, rascunhos.length), ...campos];
 };
 
-/** Rascunho do caso no formato da conversa, sem fotos. */
-export const montarRascunhoAtual = (caso: CasoEdicao): RascunhoOrcamento => ({
-    ...caso.orcamento_atual,
-    itens: caso.orcamento_atual.itens.map((item) => ({ ...item, imagem_chave: null })),
-});
+const compararPergunta = (esperada: boolean, obtida: string | null) => {
+    return verificar("pergunta", esperada === Boolean(obtida), esperada ? "(alguma)" : null, obtida);
+};
+
+/** Mesma decisão da montagem: sem pedido ou sem orçamento aproveitável, a conversa não vira rascunho. */
+export const compararExtracao = (saida: SaidaIa<"extracao_orcamento">, caso: CasoExtracao): Verificacao[] => {
+    const { esperado } = caso;
+    const { rascunhos } = RascunhoConversaUtil.criar(saida, null);
+    const pedido = verificarIgual("tem_pedido", esperado.tem_pedido, rascunhos.length > 0);
+
+    return esperado.tem_pedido
+        ? [
+              pedido,
+              compararPergunta(esperado.pergunta, saida.pergunta),
+              ...compararOrcamentos(rascunhos, esperado.orcamentos),
+          ]
+        : [pedido];
+};
+
+/** Orçamentos do caso no formato da conversa, sem fotos. */
+export const montarAtuais = ({ orcamentos_atuais }: CasoEdicao) => {
+    const converter = ({ titulo, ja_gerado, ...rascunho }: CasoEdicao["orcamentos_atuais"][number]) => ({
+        titulo,
+        orcamento_id: ja_gerado ? "gerado" : null,
+        rascunho: { ...rascunho, itens: rascunho.itens.map((item) => ({ ...item, imagem_chave: null })) },
+    });
+
+    return {
+        em_montagem: orcamentos_atuais.filter(({ ja_gerado }) => !ja_gerado).map(converter),
+        gerados: orcamentos_atuais.filter(({ ja_gerado }) => ja_gerado).map(converter),
+    };
+};
 
 /** As operações só valem com a intenção "alterar", como na montagem. */
 export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdicao): Verificacao[] => {
     const { esperado } = caso;
     const intencao = verificarIgual("intencao", esperado.intencao, saida.intencao);
 
-    if (!esperado.orcamento) {
+    if (esperado.intencao === "confirmar") {
+        const total = caso.orcamentos_atuais.filter(({ ja_gerado }) => !ja_gerado).length;
+        const listar = (numeros: number[]) => {
+            const escolhidos = numeros.length > 0 ? numeros : Array.from({ length: total }, (_, i) => i + 1);
+
+            return [...escolhidos].sort((primeiro, segundo) => primeiro - segundo).join(", ");
+        };
+
+        return [intencao, verificarIgual("confirmados", listar(esperado.confirmados), listar(saida.confirmados))];
+    }
+
+    if (esperado.intencao !== "alterar") {
         return [intencao];
     }
 
-    const atual = montarRascunhoAtual(caso);
-    const rascunho = saida.intencao === "alterar" ? RascunhoUtil.editar(atual, saida.operacoes).rascunho : atual;
+    const { em_montagem, gerados } = montarAtuais(caso);
+    const operacoes = saida.intencao === "alterar" ? saida.operacoes : [];
+    const { rascunhos } = RascunhoConversaUtil.editar(em_montagem, gerados, operacoes);
 
-    return [intencao, ...compararOrcamento(rascunho, esperado.orcamento)];
+    return [
+        intencao,
+        compararPergunta(esperado.pergunta, saida.pergunta),
+        ...compararOrcamentos(rascunhos, esperado.orcamentos),
+    ];
 };
 
 /**
@@ -131,11 +182,12 @@ export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdi
 export const conferirTotaisDoCaso = (esperado: OrcamentoEsperado): string | null => {
     const totais = RascunhoUtil.calcularTotais({
         cliente: { nome: "", telefone: "", email: "", documento: "" },
-        itens: esperado.itens.map(({ quantidade, valor_unitario_centavos }) => ({
+        itens: esperado.itens.map(({ quantidade, valor_unitario_centavos, desconto_centavos }) => ({
             descricao: "",
             quantidade,
             unidade: "",
             valor_unitario_centavos,
+            desconto_centavos,
             imagem_chave: null,
         })),
         desconto_centavos: esperado.desconto_centavos,

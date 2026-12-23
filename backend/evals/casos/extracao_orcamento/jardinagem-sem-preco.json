@@ -11,32 +11,34 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["antonio"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["grama"],
-                    "quantidade": 300,
-                    "unidade": "m²",
-                    "valor_unitario_centavos": 250
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["antonio"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["poda", "arvore"],
-                    "quantidade": 4,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": null
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 75000
-        }
+                "itens": [
+                    {
+                        "descricao": ["grama"],
+                        "quantidade": 300,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 250
+                    },
+                    {
+                        "descricao": ["poda", "arvore"],
+                        "quantidade": 4,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": null
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 75000
+            }
+        ]
     }
 }

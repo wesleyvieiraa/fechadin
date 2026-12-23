@@ -27,6 +27,7 @@ Os valores ficam em `src/app/styles/main.css`. Componentes usam só os aliases.
 O bloco `:root` é igual nos três apps: ao mudar um token, mude nos três `main.css`/`globals.css`. Dois blocos a mais trocam só os aliases:
 
 - **Tom do admin** (`frontend-admin/src/app/styles/main.css`): mesma paleta, um grau mais escura (primária `#1A1B1F`, fundo `#E3E2DD`).
+- **Tema claro é o padrão**, mesmo com o aparelho no escuro; o escuro só entra quando a pessoa escolhe no `BotaoTema`.
 - **Tema escuro** (`:root[data-tema="escuro"]`, só no `frontend`): fundo `#121317`, superfície `#1F2025`, texto `#F2F1ED`, primária `#E8E6E1` com texto Tinta, dinheiro `#7FCF98` com texto Tinta. Texto sobre verde usa `--cor-sobre-dinheiro`. O que representa o papel do cliente (prévia do orçamento) fica claro nos dois temas.
 
 ## Tipografia
@@ -54,6 +55,7 @@ Títulos com `letter-spacing: -0.02em`. Dinheiro e colunas de número com `font-
 ## Elementos
 
 - **Folha do talão** (orçamento, cartão com cabeçalho): branca, cabeçalho separado por picote (`2px dashed`), número em vermelho, itens em linhas pautadas, total em verde.
+- **Desconto no item** (`ValorItem`): valor cheio menor, sem negrito e com risco de 1px em `--cor-texto-secundario`; ao lado, o valor com desconto em 700. Sem selo e sem cor. No PDF, o mesmo desenho; nas tabelas, um embaixo do outro.
 - **Botões:** principal (grafite), dinheiro (verde), secundário (branco, borda grafite de 2px), perigo (branco, borda vermelha), texto. CTA laranja com texto Tinta só na landing e em cobrança de orçamento parado.
 - **Campos:** borda de 2px, rótulo 600 em cima, erro em vermelho embaixo dizendo o que fazer.
 - **Código de verificação:** um quadrado por dígito (`CampoCodigo`), com um único campo de verdade por cima.

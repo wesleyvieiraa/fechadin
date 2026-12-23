@@ -11,38 +11,40 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["marcos"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["registro"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 18000
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["marcos"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["desentup", "pia"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 15000
-                },
-                {
-                    "descricao": ["vazamento"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 22000
-                }
-            ],
-            "pagamento": ["pix"],
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 5500,
-            "total_centavos": 49500
-        }
+                "itens": [
+                    {
+                        "descricao": ["registro"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 18000
+                    },
+                    {
+                        "descricao": ["desentup", "pia"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000
+                    },
+                    {
+                        "descricao": ["vazamento"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 22000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 5500,
+                "total_centavos": 49500
+            }
+        ]
     }
 }

@@ -1,7 +1,7 @@
 import {
     DirecaoMensagem,
     EtapaConversa,
-    type RascunhoOrcamento,
+    type RascunhoConversa,
     StatusMidia,
     TipoMensagem,
     TipoMidia,
@@ -21,7 +21,7 @@ import {
 
 import { colunaId, colunasTempo } from "./comum";
 import { empresas } from "./contas";
-import { orcamentos, orcamentoVersoes } from "./orcamentos";
+import { orcamentoVersoes } from "./orcamentos";
 
 export const etapaConversaEnum = pgEnum("etapa_conversa", EtapaConversa);
 export const direcaoMensagemEnum = pgEnum("direcao_mensagem", DirecaoMensagem);
@@ -38,10 +38,10 @@ export const conversas = pgTable(
             .notNull()
             .references(() => empresas.id, { onDelete: "cascade" }),
         etapa: etapaConversaEnum().notNull().default(EtapaConversa.LIVRE),
-        /** Vazio na etapa livre. */
-        rascunho: jsonb().$type<RascunhoOrcamento>(),
-        /** Na etapa livre, o último orçamento gerado; com rascunho, o que ele altera (vazio quando é novo). */
-        orcamento_id: uuid().references(() => orcamentos.id, { onDelete: "set null" }),
+        /** Orçamentos em montagem, na ordem em que a pessoa os vê numerados; vazio na etapa livre. */
+        rascunhos: jsonb().$type<RascunhoConversa[]>().notNull().default([]),
+        /** Os últimos gerados na conversa, que ainda podem ser mudados ou copiados; um deles pode não existir mais. */
+        orcamento_ids: uuid().array().notNull().default([]),
         ultima_mensagem_em: timestamp({ withTimezone: true }),
         ...colunasTempo,
     },

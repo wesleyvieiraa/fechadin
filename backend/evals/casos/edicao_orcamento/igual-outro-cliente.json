@@ -1,0 +1,62 @@
+{
+    "id": "igual-outro-cliente",
+    "tarefa": "edicao_orcamento",
+    "ramo": "jardinagem",
+    "objetivo": "\"Igual pra outra pessoa\" copia um já gerado e troca o cliente.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Zé",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Corte de grama",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 15000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "observacoes": "",
+            "ja_gerado": true
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "faz um igualzinho pra dona marta",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["marta"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["grama"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": 15,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 15000
+            }
+        ]
+    }
+}

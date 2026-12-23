@@ -1,8 +1,12 @@
 import type { DadosItemOrcamento, DadosOrcamento } from "../esquemas/orcamento";
 
-export type ItemRascunho = Omit<DadosItemOrcamento, "valor_unitario_centavos"> & {
+export type ItemRascunho = Omit<DadosItemOrcamento, "valor_unitario_centavos" | "desconto_centavos"> & {
     /** `null` enquanto a empresa não informa o preço. */
     valor_unitario_centavos: number | null;
+    /** Desconto sobre o item inteiro; ausente nos rascunhos gravados antes deste campo. */
+    desconto_centavos?: number;
+    /** Quando preenchido, vale no lugar de `desconto_centavos` e acompanha o valor do item. */
+    desconto_percentual?: number | null;
     /** Foto do item no armazenamento. */
     imagem_chave: string | null;
 };
@@ -17,4 +21,13 @@ export type RascunhoOrcamento = {
     pagamento: string | null;
     validade_dias: number | null;
     observacoes: string;
+};
+
+/** Um dos orçamentos em montagem na conversa. */
+export type RascunhoConversa = {
+    /** O que distingue este dos outros ("Sem preenchimento"); vazio quando não precisa. */
+    titulo: string;
+    /** Orçamento já gerado que este altera; `null` quando é novo. */
+    orcamento_id: string | null;
+    rascunho: RascunhoOrcamento;
 };

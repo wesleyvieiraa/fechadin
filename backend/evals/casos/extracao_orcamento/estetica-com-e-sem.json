@@ -1,0 +1,79 @@
+{
+    "id": "estetica-com-e-sem",
+    "tarefa": "extracao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Pedido confuso de duas opções com desconto num item só; a instrução não vaza para as observações.",
+    "mensagens": [
+        {
+            "texto": "Orçamento pra minha cliente Joana Reis ela tem interesse em fazer botox no valor de 850,00, preenchimento labial de 1.200,00 e limpeza de pele de 180,00 quero dar um desconto especial de 100,00 no botox, mas quero que esse desconto seja aplicado somente nele o preenchimento labial.\n Precisa ficar separado dos outros dois procedimentos, pq ela comentou que talvez não queira fazer agora quero que monte o orçamento com os valores individuais, mostrando o desconto e o total dos procedimentos sem o preenchimento e também uma opção incluindo ele.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["joana"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["botox"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 85000,
+                        "desconto_centavos": 10000
+                    },
+                    {
+                        "descricao": ["limpeza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 18000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 93000
+            },
+            {
+                "cliente": {
+                    "nome": ["joana"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["botox"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 85000,
+                        "desconto_centavos": 10000
+                    },
+                    {
+                        "descricao": ["preenchimento"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 120000
+                    },
+                    {
+                        "descricao": ["limpeza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 18000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 213000
+            }
+        ]
+    }
+}

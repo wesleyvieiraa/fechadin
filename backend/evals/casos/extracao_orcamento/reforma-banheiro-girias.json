@@ -16,44 +16,46 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["ze"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["demoli"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 200000
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["ze"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["porcelanato"],
-                    "quantidade": 6,
-                    "unidade": "m²",
-                    "valor_unitario_centavos": 9500
-                },
-                {
-                    "descricao": ["assentamento"],
-                    "quantidade": 6,
-                    "unidade": "m²",
-                    "valor_unitario_centavos": 4500
-                },
-                {
-                    "descricao": ["vaso"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 35000
-                }
-            ],
-            "pagamento": ["40%"],
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 319000
-        }
+                "itens": [
+                    {
+                        "descricao": ["demoli"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 200000
+                    },
+                    {
+                        "descricao": ["porcelanato"],
+                        "quantidade": 6,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 9500
+                    },
+                    {
+                        "descricao": ["assentamento"],
+                        "quantidade": 6,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 4500
+                    },
+                    {
+                        "descricao": ["vaso"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 35000
+                    }
+                ],
+                "pagamento": ["40%"],
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 319000
+            }
+        ]
     }
 }

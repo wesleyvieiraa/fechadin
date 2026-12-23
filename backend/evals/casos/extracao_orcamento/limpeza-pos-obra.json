@@ -11,26 +11,28 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["fernanda lima"],
-                "telefone": null,
-                "email": null,
-                "documento": "52998224725"
-            },
-            "itens": [
-                {
-                    "descricao": ["limpeza", "obra", "120m"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 180000
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": 10,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 180000
-        }
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["fernanda lima"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": "52998224725"
+                },
+                "itens": [
+                    {
+                        "descricao": ["limpeza", "obra", "120m"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 180000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": 10,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 180000
+            }
+        ]
     }
 }

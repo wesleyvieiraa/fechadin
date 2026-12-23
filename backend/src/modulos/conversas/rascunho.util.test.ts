@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 
 import * as ComandoUtil from "./comando.util";
 import { proteger } from "./entrada-ia.util";
+import * as RascunhoConversaUtil from "./rascunho-conversa.util";
 import * as RascunhoUtil from "./rascunho.util";
 
+const SEM_DESCONTO = { desconto_reais: null, desconto_percentual: null, valor_com_desconto_reais: null };
 const CONDICOES = {
     pagamento: null,
     validade_dias: null,
@@ -19,14 +21,12 @@ const montarItem = (dados: object = {}) => ({
     quantidade: null,
     unidade: null,
     valor_unitario_reais: 100,
+    ...SEM_DESCONTO,
     ...dados,
 });
 
 const criar = (dados: object = {}, padroes: RascunhoUtil.PadroesEmpresa = PADROES) => {
-    return RascunhoUtil.criar(
-        { tem_pedido: true, cliente: SEM_CLIENTE, itens: [montarItem()], ...CONDICOES, ...dados },
-        padroes,
-    );
+    return RascunhoUtil.criar({ cliente: SEM_CLIENTE, itens: [montarItem()], ...CONDICOES, ...dados }, padroes);
 };
 
 describe("RascunhoUtil.criar", () => {
@@ -87,10 +87,72 @@ describe("RascunhoUtil.calcularTotais", () => {
     });
 });
 
+describe("desconto de um item", () => {
+    const calcular = (dados: object) => {
+        const item = criar({ itens: [montarItem(dados)] }).rascunho.itens[0]!;
+
+        return RascunhoUtil.calcularItem(item);
+    };
+
+    it("aceita valor, porcentagem ou o preço final por unidade", () => {
+        const conta = { quantidade: 3, valor_unitario_reais: 35 };
+
+        expect(calcular({ ...conta, desconto_reais: 5 })).toEqual({
+            valor_centavos: 10500,
+            desconto_centavos: 500,
+            total_centavos: 10000,
+        });
+        expect(calcular({ ...conta, desconto_percentual: 10 }).total_centavos).toBe(9450);
+        expect(calcular({ ...conta, valor_com_desconto_reais: 30 }).total_centavos).toBe(9000);
+    });
+
+    it("não passa do valor do item nem vira acréscimo", () => {
+        expect(calcular({ desconto_reais: 500 }).total_centavos).toBe(0);
+        expect(calcular({ valor_com_desconto_reais: 120 }).desconto_centavos).toBe(0);
+        expect(calcular({ valor_unitario_reais: null, desconto_reais: 10 }).desconto_centavos).toBe(0);
+    });
+
+    it("vai para o orçamento em centavos, separado do desconto geral", () => {
+        const { rascunho } = criar({
+            cliente: { ...SEM_CLIENTE, nome: "Ana" },
+            itens: [montarItem({ desconto_percentual: 10 }), montarItem()],
+            desconto_reais: 20,
+        });
+        const orcamento = RascunhoUtil.converterParaOrcamento(rascunho);
+
+        expect(orcamento.itens.map(({ desconto_centavos }) => desconto_centavos)).toEqual([1000, 0]);
+        expect(orcamento.desconto_centavos).toBe(2000);
+        expect(RascunhoUtil.calcularTotais(rascunho)).toEqual({
+            subtotal_centavos: 19000,
+            desconto_centavos: 2000,
+            total_centavos: 17000,
+        });
+    });
+
+    it("continua no item quando outra coisa muda e sai quando a pessoa pede", () => {
+        const { rascunho } = criar({ itens: [montarItem({ desconto_percentual: 10 })] });
+        const mudar = (dados: object) => {
+            const vazio = montarItem({ descricao: null, valor_unitario_reais: null });
+            const editado = RascunhoUtil.editar(rascunho, [{ ...vazio, ...dados, tipo: "alterar_item", item: 1 }]);
+
+            return RascunhoUtil.calcularItem(editado.rascunho.itens[0]!).total_centavos;
+        };
+
+        expect(mudar({ valor_unitario_reais: 200 })).toBe(18000);
+        expect(mudar({ desconto_reais: 0 })).toBe(10000);
+    });
+});
+
 describe("RascunhoUtil.editar", () => {
     it("usa sempre a numeração original dos itens", () => {
         const itens = ["A", "B", "C"].map((descricao) => montarItem({ descricao }));
-        const alteracao = { descricao: null, quantidade: null, unidade: null, valor_unitario_reais: 7 };
+        const alteracao = {
+            descricao: null,
+            quantidade: null,
+            unidade: null,
+            valor_unitario_reais: 7,
+            ...SEM_DESCONTO,
+        };
         const { rascunho, avisos } = RascunhoUtil.editar(criar({ itens }).rascunho, [
             { tipo: "remover_item", item: 1 },
             { ...alteracao, tipo: "alterar_item", item: 3 },
@@ -113,6 +175,59 @@ describe("RascunhoUtil.editar", () => {
         ]).rascunho;
 
         expect(limpo).toMatchObject({ desconto_percentual: null, desconto_centavos: 0, observacoes: "" });
+    });
+});
+
+describe("RascunhoConversaUtil.editar", () => {
+    const montar = (titulo: string, orcamentoId: string | null = null) => ({
+        titulo,
+        orcamento_id: orcamentoId,
+        rascunho: criar({ itens: [montarItem({ descricao: "A" }), montarItem({ descricao: "B" })] }).rascunho,
+    });
+
+    it("copia do original, mesmo com a cópia escrita depois das operações dela", () => {
+        const { rascunhos, alterados } = RascunhoConversaUtil.editar(
+            [montar("")],
+            [],
+            [
+                { tipo: "remover_item", orcamento: 2, item: 1 },
+                { tipo: "remover_item", orcamento: 1, item: 2 },
+                { tipo: "copiar_orcamento", origem: 1, copia: 2, titulo_origem: "Só A", titulo_copia: "Só B" },
+            ],
+        );
+
+        expect(
+            rascunhos.map(({ titulo, rascunho }) => [titulo, ...rascunho.itens.map((item) => item.descricao)]),
+        ).toEqual([
+            ["Só A", "A"],
+            ["Só B", "B"],
+        ]);
+        expect(alterados).toEqual([0, 1]);
+    });
+
+    it("só traz o já gerado quando uma operação mexe nele", () => {
+        const gerados = [montar("", "um"), montar("", "dois")];
+        const copiado = RascunhoConversaUtil.editar([], gerados, [
+            { tipo: "copiar_orcamento", origem: 2, copia: 3, titulo_origem: null, titulo_copia: null },
+        ]);
+        const mudado = RascunhoConversaUtil.editar([], gerados, [{ tipo: "remover_item", orcamento: 2, item: 1 }]);
+
+        expect(copiado.rascunhos.map(({ orcamento_id }) => orcamento_id)).toEqual([null]);
+        expect(mudado.rascunhos.map(({ orcamento_id }) => orcamento_id)).toEqual(["dois"]);
+    });
+
+    it("avisa o número que não existe e descarta só o pedido", () => {
+        const { rascunhos, avisos } = RascunhoConversaUtil.editar(
+            [montar("um"), montar("dois")],
+            [],
+            [
+                { tipo: "remover_orcamento", orcamento: 1 },
+                { tipo: "remover_item", orcamento: 7, item: 1 },
+            ],
+        );
+
+        expect(rascunhos.map(({ titulo }) => titulo)).toEqual(["dois"]);
+        expect(avisos).toEqual(["Não achei o orçamento 7."]);
     });
 });
 

@@ -7,10 +7,12 @@ import {
     type LanguageModelUsage,
     NoObjectGeneratedError,
     Output,
+    type Schema,
     transcribe,
 } from "ai";
 import type { z } from "zod";
 
+import * as EsquemaAnthropicUtil from "./esquema-anthropic.util";
 import { CONSUMO_ZERO, type ConsumoIa, ErroIa, type PedidoIa, type ProvedorIa } from "./ia";
 
 type OpcoesProvedor = NonNullable<Parameters<typeof generateText>[0]["providerOptions"]>;
@@ -20,6 +22,8 @@ type ConfiguracaoAdapter = {
     /** Vai junto das instruções, para o provedor guardar essa parte em cache. */
     opcoes_instrucoes?: OpcoesProvedor;
     opcoes_chamada?: OpcoesProvedor;
+    /** Ajusta o schema ao que o provedor aceita; a saída continua no formato original. */
+    adaptar_esquema?: <Esquema extends z.ZodType>(esquema: Esquema) => Schema<z.infer<Esquema>>;
 };
 
 const ERROS_DEMORA = ["AbortError", "TimeoutError"];
@@ -75,7 +79,9 @@ export const converterErro = (erro: unknown): ErroIa => {
     return new ErroIa("indisponivel", { codigo: erro instanceof Error ? erro.name : "desconhecido" });
 };
 
-const criarGerarObjeto = ({ criarModelo, opcoes_instrucoes, opcoes_chamada }: ConfiguracaoAdapter) => {
+const criarGerarObjeto = (configuracao: ConfiguracaoAdapter) => {
+    const { criarModelo, opcoes_instrucoes, opcoes_chamada, adaptar_esquema } = configuracao;
+
     return async <Esquema extends z.ZodType>(pedido: PedidoIa<Esquema>) => {
         const imagens = (pedido.entrada.imagens ?? []).flatMap(({ conteudo, mime }, i) => [
             { type: "text" as const, text: `Imagem ${i + 1}:` },
@@ -87,7 +93,7 @@ const criarGerarObjeto = ({ criarModelo, opcoes_instrucoes, opcoes_chamada }: Co
                 model: criarModelo(pedido.modelo),
                 instructions: { role: "system", content: pedido.instrucoes, providerOptions: opcoes_instrucoes },
                 messages: [{ role: "user", content: [...imagens, { type: "text", text: pedido.entrada.texto }] }],
-                output: Output.object({ schema: pedido.esquema }),
+                output: Output.object({ schema: adaptar_esquema?.(pedido.esquema) ?? pedido.esquema }),
                 reasoning: pedido.raciocinio,
                 maxOutputTokens: pedido.maximo_tokens,
                 maxRetries: 0,
@@ -110,6 +116,7 @@ export const criarProvedorAnthropic = (chave: string): ProvedorIa => ({
     gerarObjeto: criarGerarObjeto({
         criarModelo: createAnthropic({ apiKey: chave }),
         opcoes_instrucoes: { anthropic: { cacheControl: { type: "ephemeral" } } },
+        adaptar_esquema: EsquemaAnthropicUtil.adaptar,
     }),
 });
 

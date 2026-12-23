@@ -34,6 +34,9 @@ export const montarEstilos = (familia: string): string => `
 .orc-item-descricao { font-weight: 600; white-space: pre-line; }
 .orc-item-conta { font-size: 10pt; color: #4d4f57; }
 .orc-item .orc-valor { font-size: 12.5pt; font-weight: 600; }
+.orc-valor-cheio { margin-right: 1.5mm; font-size: 0.78em; font-weight: 400; opacity: 0.72; text-decoration-thickness: 0.2mm; }
+.orc-valor-final { font-weight: 700; }
+.orc-tabela .orc-valor-cheio { display: block; margin-right: 0; }
 .orc-totais { align-self: flex-end; width: 84mm; break-inside: avoid; }
 .orc-totais div { display: flex; align-items: baseline; justify-content: space-between; gap: 4mm; padding: 1.2mm 0; }
 .orc-totais .orc-total { font-size: 18pt; font-weight: 700; }

@@ -1,0 +1,59 @@
+{
+    "id": "dois-clientes",
+    "tarefa": "extracao_orcamento",
+    "ramo": "jardinagem",
+    "objetivo": "Dois clientes na mesma mensagem viram dois orçamentos.",
+    "mensagens": [
+        {
+            "texto": "faz ai pro seu zé corte de grama 150 e pra dona marta poda da mangueira 280",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["ze"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["grama"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 15000
+            },
+            {
+                "cliente": {
+                    "nome": ["marta"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["poda"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 28000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 28000
+            }
+        ]
+    }
+}

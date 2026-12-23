@@ -30,7 +30,7 @@ Falta só o **QR Code Pix**. As opções (layouts, fontes, campos) ficam no `@fe
 - **Componentes puros:** recebem tudo por props (dados da versão do orçamento + configuração do template + URLs já assinadas das imagens) e não fazem requisição, não usam hooks de dados, não leem `window` nem `document`. Assim rodam no navegador e no Node.
 - **Estilo autocontido:** CSS inline ou uma folha de estilo gerada pelo próprio pacote (sem CSS Modules do app, sem tokens da plataforma). As cores vêm da configuração do template da empresa. Use `@page` e unidades de impressão para o A4.
 - **Fontes** limitadas a uma lista fixa (no `@fechadin/shared`), embutidas para o PDF sair igual em qualquer máquina.
-- **Valores já calculados:** os totais vêm prontos da versão do orçamento (centavos); o componente só formata (`formatarCentavos`). Nunca some valores aqui.
+- **Valores já calculados:** os totais vêm prontos da versão do orçamento (centavos); o componente só formata (`formatarCentavos`). Nunca some valores aqui; o valor cheio de um item com desconto vem de `calcularValorItem`.
 - **Marca d'água** do plano grátis é uma prop (`comMarcaDagua`), decidida pelo backend.
 - Cada layout é um componente (`LayoutModerno.tsx`...) e o ponto de entrada `TemplateOrcamento` escolhe pelo `layout`.
 - Mudança visual em layout = conferir o preview e o PDF lado a lado.

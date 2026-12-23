@@ -46,11 +46,11 @@ const TAREFAS: Record<TarefaIa, { modelos: string[]; maximo_tokens: number; temp
     },
     [TarefaIa.CLASSIFICACAO_IMAGEM]: { modelos: [HAIKU, LUNA], maximo_tokens: 4_000, tempo_limite_ms: 30_000 },
     [TarefaIa.EXTRACAO_ORCAMENTO]: {
-        modelos: [HAIKU, LUNA, SONNET],
+        modelos: [LUNA, SONNET],
         maximo_tokens: 16_000,
         tempo_limite_ms: 60_000,
     },
-    [TarefaIa.EDICAO_ORCAMENTO]: { modelos: [HAIKU, LUNA], maximo_tokens: 8_000, tempo_limite_ms: 40_000 },
+    [TarefaIa.EDICAO_ORCAMENTO]: { modelos: [LUNA, SONNET], maximo_tokens: 8_000, tempo_limite_ms: 40_000 },
 };
 
 /** Cria o que falta e publica as versões novas dos prompts, sem desfazer modelos e limites já alterados. */

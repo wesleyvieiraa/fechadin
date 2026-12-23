@@ -1,6 +1,6 @@
 import {
     calcularDiasValidade,
-    calcularTotalItem,
+    calcularValorItem,
     type ConteudoOrcamento,
     type DadosOrcamento,
     esquemaOrcamento,
@@ -18,12 +18,19 @@ const { descricao, quantidade, unidade, valor_unitario_centavos } = esquemaItens
 
 const ITENS_MAXIMOS = 200;
 
-type ClienteIa = SaidaIa<"extracao_orcamento">["cliente"];
-type ItemIa = SaidaIa<"extracao_orcamento">["itens"][number];
+type OrcamentoIa = Omit<SaidaIa<"extracao_orcamento">["orcamentos"][number], "titulo">;
+type ClienteIa = OrcamentoIa["cliente"];
+type ItemIa = OrcamentoIa["itens"][number];
+type DescontoIa = Pick<ItemIa, "desconto_reais" | "desconto_percentual" | "valor_com_desconto_reais">;
 type CondicoesIa = Pick<
-    SaidaIa<"extracao_orcamento">,
+    OrcamentoIa,
     "pagamento" | "validade_dias" | "observacoes" | "desconto_reais" | "desconto_percentual"
 >;
+
+type SemAlvo<Operacao> = Operacao extends { orcamento: number } ? Omit<Operacao, "orcamento"> : never;
+
+/** Operação sobre o conteúdo de um orçamento, já separada pelo orçamento em que mexe. */
+export type OperacaoConteudo = SemAlvo<Exclude<OperacaoIa, { tipo: "copiar_orcamento" | "remover_orcamento" }>>;
 
 /** Valores que a empresa usa quando a mensagem não diz outra coisa. */
 export type PadroesEmpresa = {
@@ -48,6 +55,27 @@ const VAZIO: RascunhoOrcamento = {
 /** Arredonda pelo texto decimal, porque 1.005 * 100 em ponto flutuante dá 100.49999. */
 const converterReais = (reais: number): number => Math.round(Number(`${reais}e2`));
 
+/** Antes do desconto; só conta o item com preço. */
+const calcularValor = ({
+    quantidade,
+    valor_unitario_centavos,
+}: Pick<ItemRascunho, "quantidade" | "valor_unitario_centavos">): number => {
+    return calcularValorItem({ quantidade, valor_unitario_centavos: valor_unitario_centavos ?? 0 });
+};
+
+/** Em centavos, sem passar do valor. */
+const calcularDesconto = (
+    valorCentavos: number,
+    { desconto_centavos, desconto_percentual }: Pick<ItemRascunho, "desconto_centavos" | "desconto_percentual">,
+): number => {
+    const desconto =
+        typeof desconto_percentual === "number"
+            ? Math.round((valorCentavos * desconto_percentual) / 100)
+            : (desconto_centavos ?? 0);
+
+    return Math.min(desconto, valorCentavos);
+};
+
 const aceitar = <Valor>(
     esquema: { safeParse: (valor: unknown) => { success: boolean; data?: Valor } },
     valor: unknown,
@@ -55,6 +83,38 @@ const aceitar = <Valor>(
     const resultado = esquema.safeParse(valor);
 
     return resultado.success ? (resultado.data ?? null) : null;
+};
+
+/** Campos do desconto que mudam; vazio quando a IA não falou dele. */
+const lerDesconto = ({ desconto_reais, desconto_percentual }: Omit<DescontoIa, "valor_com_desconto_reais">) => {
+    if (desconto_reais === null && desconto_percentual === null) {
+        return {};
+    }
+
+    const percentualValido = desconto_percentual !== null && desconto_percentual > 0 && desconto_percentual <= 100;
+
+    return {
+        desconto_percentual: percentualValido ? desconto_percentual : null,
+        desconto_centavos: Math.max(0, converterReais(desconto_reais ?? 0) || 0),
+    };
+};
+
+/** O mesmo que `lerDesconto`, para um item. O preço final por unidade vira desconto em centavos. */
+const converterDesconto = (
+    { desconto_reais, desconto_percentual, valor_com_desconto_reais }: DescontoIa,
+    item: Pick<ItemRascunho, "quantidade" | "valor_unitario_centavos">,
+) => {
+    if (valor_com_desconto_reais !== null && item.valor_unitario_centavos !== null) {
+        const precoFinal = aceitar(valor_unitario_centavos, converterReais(valor_com_desconto_reais));
+        const valorFinal = calcularValorItem({
+            quantidade: item.quantidade,
+            valor_unitario_centavos: precoFinal ?? item.valor_unitario_centavos,
+        });
+
+        return { desconto_percentual: null, desconto_centavos: Math.max(0, calcularValor(item) - valorFinal) };
+    }
+
+    return lerDesconto({ desconto_reais, desconto_percentual });
 };
 
 /** Aplica só os campos preenchidos; um preço inválido vira preço que falta. */
@@ -65,12 +125,14 @@ const aplicarItem = (item: ItemRascunho, dados: Omit<ItemIa, "descricao"> & { de
             : aceitar(valor_unitario_centavos, converterReais(dados.valor_unitario_reais));
     const medida = dados.quantidade === null ? null : aceitar(quantidade, Number(dados.quantidade.toFixed(3)));
 
+    const conta = { quantidade: medida ?? item.quantidade, valor_unitario_centavos: preco };
+
     return {
+        ...item,
+        ...conta,
+        ...converterDesconto(dados, conta),
         descricao: aceitar(descricao, dados.descricao?.trim().slice(0, 500)) ?? item.descricao,
-        quantidade: medida ?? item.quantidade,
         unidade: dados.unidade === null ? item.unidade : (aceitar(unidade, dados.unidade) ?? item.unidade),
-        valor_unitario_centavos: preco,
-        imagem_chave: item.imagem_chave,
     };
 };
 
@@ -107,18 +169,9 @@ const aplicarCliente = (cliente: RascunhoOrcamento["cliente"], dados: ClienteIa,
 };
 
 const aplicarCondicoes = (rascunho: RascunhoOrcamento, dados: CondicoesIa): RascunhoOrcamento => {
-    const mudaDesconto = dados.desconto_reais !== null || dados.desconto_percentual !== null;
-    const percentual = dados.desconto_percentual;
-    const desconto = mudaDesconto
-        ? {
-              desconto_percentual: percentual !== null && percentual > 0 && percentual <= 100 ? percentual : null,
-              desconto_centavos: Math.max(0, converterReais(dados.desconto_reais ?? 0) || 0),
-          }
-        : {};
-
     return {
         ...rascunho,
-        ...desconto,
+        ...lerDesconto(dados),
         pagamento: aceitar(pagamento, dados.pagamento?.trim().slice(0, 200)) ?? rascunho.pagamento,
         validade_dias: aceitar(validade_dias, dados.validade_dias) ?? rascunho.validade_dias,
         observacoes:
@@ -128,24 +181,23 @@ const aplicarCondicoes = (rascunho: RascunhoOrcamento, dados: CondicoesIa): Rasc
     };
 };
 
-/** Só conta o item com preço. */
-export const calcularItem = ({ quantidade, valor_unitario_centavos }: ItemRascunho): number => {
-    return calcularTotalItem({ quantidade, valor_unitario_centavos: valor_unitario_centavos ?? 0 });
+/** Valor cheio, desconto e total de um item; tudo zero enquanto ele não tem preço. */
+export const calcularItem = (item: ItemRascunho) => {
+    const valor = calcularValor(item);
+    const desconto = calcularDesconto(valor, item);
+
+    return { valor_centavos: valor, desconto_centavos: desconto, total_centavos: valor - desconto };
 };
 
-/** O desconto nunca passa da soma dos itens. */
+/** O subtotal soma os itens já com o desconto de cada um; o desconto do orçamento nunca passa dele. */
 export const calcularTotais = (rascunho: RascunhoOrcamento) => {
-    const subtotal = rascunho.itens.reduce((soma, item) => soma + calcularItem(item), 0);
-    const desconto =
-        rascunho.desconto_percentual === null
-            ? rascunho.desconto_centavos
-            : Math.round((subtotal * rascunho.desconto_percentual) / 100);
-    const descontoAplicado = Math.min(desconto, subtotal);
+    const subtotal = rascunho.itens.reduce((soma, item) => soma + calcularItem(item).total_centavos, 0);
+    const desconto = calcularDesconto(subtotal, rascunho);
 
     return {
         subtotal_centavos: subtotal,
-        desconto_centavos: descontoAplicado,
-        total_centavos: subtotal - descontoAplicado,
+        desconto_centavos: desconto,
+        total_centavos: subtotal - desconto,
     };
 };
 
@@ -170,7 +222,7 @@ const limitarItens = (rascunho: RascunhoOrcamento, avisos: string[]): RascunhoOr
 };
 
 /** Rascunho novo a partir da extração, com os padrões da empresa no que a mensagem não disse. */
-export const criar = (dados: SaidaIa<"extracao_orcamento">, padroes: PadroesEmpresa): RascunhoConvertido => {
+export const criar = (dados: OrcamentoIa, padroes: PadroesEmpresa): RascunhoConvertido => {
     const avisos: string[] = [];
     const base: RascunhoOrcamento = {
         ...VAZIO,
@@ -188,7 +240,7 @@ export const criar = (dados: SaidaIa<"extracao_orcamento">, padroes: PadroesEmpr
 };
 
 /** Aplica as operações sobre o rascunho; os números de item são sempre os do rascunho recebido. */
-export const editar = (original: RascunhoOrcamento, operacoes: OperacaoIa[]): RascunhoConvertido => {
+export const editar = (original: RascunhoOrcamento, operacoes: OperacaoConteudo[]): RascunhoConvertido => {
     const avisos: string[] = [];
     const itens: (ItemRascunho | null)[] = [...original.itens];
     const novos: ItemRascunho[] = [];
@@ -231,6 +283,7 @@ export const criarDoConteudo = (conteudo: ConteudoOrcamento, imagens: ImagensIte
         quantidade: item.quantidade,
         unidade: item.unidade,
         valor_unitario_centavos: item.valor_unitario_centavos,
+        desconto_centavos: item.desconto_centavos ?? 0,
         imagem_chave: imagens[i] ?? null,
     })),
     desconto_centavos: conteudo.desconto_centavos,
@@ -244,6 +297,7 @@ export const criarDoConteudo = (conteudo: ConteudoOrcamento, imagens: ImagensIte
 export const converterParaOrcamento = (rascunho: RascunhoOrcamento): DadosOrcamento => {
     const resultado = esquemaOrcamento.safeParse({
         ...rascunho,
+        itens: rascunho.itens.map((item) => ({ ...item, desconto_centavos: calcularItem(item).desconto_centavos })),
         desconto_centavos: calcularTotais(rascunho).desconto_centavos,
     });
 
@@ -252,6 +306,12 @@ export const converterParaOrcamento = (rascunho: RascunhoOrcamento): DadosOrcame
     }
 
     return resultado.data;
+};
+
+const descreverDesconto = ({ desconto_centavos, desconto_percentual }: Partial<ItemRascunho>) => {
+    return typeof desconto_percentual === "number"
+        ? { desconto_percentual }
+        : { desconto_reais: (desconto_centavos ?? 0) / 100 };
 };
 
 /** Texto do rascunho para a IA, com os itens numerados a partir de 1 e os valores em reais. */
@@ -268,8 +328,9 @@ export const descreverParaIa = (rascunho: RascunhoOrcamento): string => {
                 unidade: item.unidade,
                 valor_unitario_reais:
                     item.valor_unitario_centavos === null ? "falta informar" : item.valor_unitario_centavos / 100,
+                ...descreverDesconto(item),
             })),
-            ...(desconto_percentual === null ? { desconto_reais: desconto_centavos / 100 } : { desconto_percentual }),
+            ...descreverDesconto({ desconto_centavos, desconto_percentual }),
             ...condicoes,
         },
         null,

@@ -94,8 +94,11 @@ Prefixo por superfície, cada uma com a sua autenticação:
 webhook → recebimento.util (grava) → midia.extrair + conversa.processar → orcamento.montar → whatsapp.enviar
 ```
 
-- `conversas` tem uma linha por empresa, com a `etapa` e o `rascunho`. `montagem.util.ts` decide a resposta e grava tudo (conversa, resposta, mensagens respondidas) numa transação; os jobs só enfileiram.
-- `rascunho.util.ts` é puro: converte o que a IA devolveu, aplica as operações de edição, calcula e diz o que falta. Os textos ficam em `conversa-texto.util.ts` e os comandos ("pronto", "1", "cancelar") em `comando.util.ts`.
+- `conversas` tem uma linha por empresa, com a `etapa`, os `rascunhos` em montagem (até 5, cada um com o `orcamento_id` que altera, ou `null` quando é novo) e os `orcamento_ids` gerados por último. `montagem.util.ts` decide a resposta e grava tudo (conversa, resposta, mensagens respondidas) numa transação; os jobs só enfileiram.
+- `rascunho.util.ts` (um orçamento) e `rascunho-conversa.util.ts` (a lista) são puros: convertem o que a IA devolveu, aplicam as operações de edição e cópia, calculam e dizem o que falta. Os textos ficam em `conversa-texto.util.ts` e os comandos ("pronto", "1", "cancelar") em `comando.util.ts`.
+- A edição recebe os rascunhos, os últimos gerados e as últimas 12 mensagens do dia, dos dois lados (`ConversaUtil.listarAnteriores`); a extração só recebe essas mensagens quando responde a uma pergunta.
+- `recado` e `pergunta` são os únicos textos da IA que a pessoa lê. Passam por `ConversaTextoUtil.prepararFala`, que descarta o que traz link; itens, valores e totais vêm sempre do código. Com `pergunta`, a etapa é `aguardando_resposta`: "1" e "sim" vão para a IA em vez de confirmar.
+- Gerar vários é tudo ou nada: uma transação só, com a cota conferida antes (`FuncionalidadeUtil.garantirCotaPara`).
 - Erro que a pessoa resolve é `ErroApi` e vira resposta; qualquer outro manda o aviso de falha e deixa as mensagens pendentes para o próximo "pronto".
 - Formato novo de arquivo entra em `midias/documento.util.ts`. Os leitores usam `pdftotext`, `pdftoppm`, `pdfimages`, `ffmpeg` e `ffprobe`, que precisam estar no PATH do worker.
 

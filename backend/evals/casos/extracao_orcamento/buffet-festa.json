@@ -11,38 +11,40 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["larissa"],
-                "telefone": null,
-                "email": "larissa.m@exemplo.com",
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["buffet"],
-                    "quantidade": 80,
-                    "unidade": ["pessoa", "pessoas", "un", "pax", ""],
-                    "valor_unitario_centavos": 6500
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["larissa"],
+                    "telefone": null,
+                    "email": "larissa.m@exemplo.com",
+                    "documento": null
                 },
-                {
-                    "descricao": ["bolo", "4kg"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 28000
-                },
-                {
-                    "descricao": ["garcom"],
-                    "quantidade": 2,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": 18000
-                }
-            ],
-            "pagamento": ["50%", "reserva"],
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 584000
-        }
+                "itens": [
+                    {
+                        "descricao": ["buffet"],
+                        "quantidade": 80,
+                        "unidade": ["pessoa", "pessoas", "un", "pax", ""],
+                        "valor_unitario_centavos": 6500
+                    },
+                    {
+                        "descricao": ["bolo", "4kg"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 28000
+                    },
+                    {
+                        "descricao": ["garco"],
+                        "quantidade": 2,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 18000
+                    }
+                ],
+                "pagamento": ["50%", "reserva"],
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 584000
+            }
+        ]
     }
 }

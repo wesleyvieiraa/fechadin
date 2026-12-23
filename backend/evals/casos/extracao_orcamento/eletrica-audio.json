@@ -16,38 +16,40 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["roberto"],
-                "telefone": "41998765432",
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["tomada"],
-                    "quantidade": 12,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": 3500
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["roberto"],
+                    "telefone": "41998765432",
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["chuveiro"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 12000
-                },
-                {
-                    "descricao": ["quadro", "distribui"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 85000
-                }
-            ],
-            "pagamento": ["pix"],
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 139000
-        }
+                "itens": [
+                    {
+                        "descricao": ["tomada"],
+                        "quantidade": 12,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 3500
+                    },
+                    {
+                        "descricao": ["chuveiro"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 12000
+                    },
+                    {
+                        "descricao": ["quadro", "distribui"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 85000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 139000
+            }
+        ]
     }
 }

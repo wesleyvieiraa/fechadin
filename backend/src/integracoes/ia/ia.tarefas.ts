@@ -14,6 +14,11 @@ const esquemaItem = z.object({
     quantidade: numero,
     unidade: texto,
     valor_unitario_reais: numero,
+    /** Sobre o item inteiro, não por unidade. */
+    desconto_reais: numero,
+    desconto_percentual: numero,
+    /** Preço por unidade depois do desconto, quando a pessoa disse o preço final e não o desconto. */
+    valor_com_desconto_reais: numero,
 });
 
 const esquemaCondicoes = z.object({
@@ -24,16 +29,38 @@ const esquemaCondicoes = z.object({
     desconto_percentual: numero,
 });
 
+/** O que a pessoa lê além do resumo, que é montado no código. */
+const esquemaFala = z.object({ recado: texto, pergunta: texto });
+
+const esquemaOrcamento = z.object({
+    titulo: texto,
+    cliente: esquemaCliente,
+    itens: z.array(esquemaItem),
+    ...esquemaCondicoes.shape,
+});
+
+/** Orçamento em que a operação mexe, pela numeração enviada à IA; as cópias continuam a contagem. */
+const alvo = { orcamento: z.number() };
+
 /**
  * Sem `oneOf`: a OpenAI só aceita `anyOf`, que é o que `z.union` gera. O `tipo` vem primeiro em todas porque o
  * modelo escreve os campos nesta ordem: com ele depois, a operação é escolhida antes de ser pensada.
  */
 const esquemaOperacao = z.union([
-    z.object({ tipo: z.literal("adicionar_item"), ...esquemaItem.shape }),
-    z.object({ tipo: z.literal("alterar_item"), item: z.number(), ...esquemaItem.shape, descricao: texto }),
-    z.object({ tipo: z.literal("remover_item"), item: z.number() }),
-    z.object({ tipo: z.literal("alterar_cliente"), ...esquemaCliente.shape }),
-    z.object({ tipo: z.literal("alterar_condicoes"), ...esquemaCondicoes.shape }),
+    z.object({ tipo: z.literal("adicionar_item"), ...alvo, ...esquemaItem.shape }),
+    z.object({ tipo: z.literal("alterar_item"), ...alvo, item: z.number(), ...esquemaItem.shape, descricao: texto }),
+    z.object({ tipo: z.literal("remover_item"), ...alvo, item: z.number() }),
+    z.object({ tipo: z.literal("alterar_cliente"), ...alvo, ...esquemaCliente.shape }),
+    z.object({ tipo: z.literal("alterar_condicoes"), ...alvo, ...esquemaCondicoes.shape }),
+    z.object({
+        tipo: z.literal("copiar_orcamento"),
+        origem: z.number(),
+        /** Número que as outras operações usam para mexer na cópia. */
+        copia: z.number(),
+        titulo_origem: texto,
+        titulo_copia: texto,
+    }),
+    z.object({ tipo: z.literal("remover_orcamento"), ...alvo }),
 ]);
 
 export type OperacaoIa = z.infer<typeof esquemaOperacao>;
@@ -48,9 +75,8 @@ export const TAREFAS_IA = {
         raciocinio: "low",
         esquema: z.object({
             tem_pedido: z.boolean(),
-            cliente: esquemaCliente,
-            itens: z.array(esquemaItem),
-            ...esquemaCondicoes.shape,
+            orcamentos: z.array(esquemaOrcamento),
+            ...esquemaFala.shape,
         }),
     },
     [TarefaIa.EDICAO_ORCAMENTO]: {
@@ -58,6 +84,9 @@ export const TAREFAS_IA = {
         esquema: z.object({
             intencao: z.enum(["alterar", "confirmar", "novo_orcamento", "outro"]),
             operacoes: z.array(esquemaOperacao),
+            /** Só em "confirmar": os orçamentos a gerar; vazio vale por todos. */
+            confirmados: z.array(z.number()),
+            ...esquemaFala.shape,
         }),
     },
     [TarefaIa.CLASSIFICACAO_IMAGEM]: {

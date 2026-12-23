@@ -11,26 +11,28 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["juliana"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["armario", "mdf", "branco"],
-                    "quantidade": 3.2,
-                    "unidade": "m",
-                    "valor_unitario_centavos": 145000
-                }
-            ],
-            "pagamento": ["30%", "3x"],
-            "validade_dias": null,
-            "observacoes": ["instala", "inclus"],
-            "desconto_centavos": 0,
-            "total_centavos": 464000
-        }
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["juliana"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["armario", "mdf", "branco"],
+                        "quantidade": 3.2,
+                        "unidade": "m",
+                        "valor_unitario_centavos": 145000
+                    }
+                ],
+                "pagamento": ["30%", "3x"],
+                "validade_dias": null,
+                "observacoes": ["instala", "inclus"],
+                "desconto_centavos": 0,
+                "total_centavos": 464000
+            }
+        ]
     }
 }

@@ -155,6 +155,20 @@
       "when": 1797600550185,
       "tag": "0021_conversoes_anuncio",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1798026737812,
+      "tag": "0022_conversa_varios_rascunhos",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1798026740856,
+      "tag": "0023_conversa_remove_rascunho_unico",
+      "breakpoints": true
     }
   ]
 }

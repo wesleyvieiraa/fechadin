@@ -10,6 +10,7 @@ import { ChevronRight, Pencil } from "lucide-react";
 import { Link } from "react-router";
 
 import LinkBotao from "../../../components/LinkBotao";
+import ValorItem from "../../../components/ValorItem";
 import styles from "../../../styles/FolhaOrcamento.module.css";
 
 type PropsFolhaOrcamento = {
@@ -78,8 +79,11 @@ export default function FolhaOrcamento({ conteudo, clienteId, urlEdicao }: Props
                                 {formatarQuantidade(item.quantidade, item.unidade)} x{" "}
                                 {formatarCentavos(item.valor_unitario_centavos)}
                             </span>
+                            {item.desconto_centavos ? (
+                                <span>Desconto de {formatarCentavos(item.desconto_centavos)}</span>
+                            ) : null}
                         </span>
-                        <span className={styles.valor}>{formatarCentavos(item.total_centavos)}</span>
+                        <ValorItem item={item} />
                     </li>
                 ))}
             </ul>

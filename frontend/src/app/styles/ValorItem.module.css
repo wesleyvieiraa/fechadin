@@ -1,0 +1,25 @@
+/* Sem espaço para os dois lado a lado, o valor com desconto desce para a linha de baixo. */
+.valor {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-content: flex-start;
+    align-items: baseline;
+    justify-content: flex-end;
+    column-gap: var(--espaco-2);
+    max-width: 50%;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+}
+
+.valor s {
+    font-size: 14px;
+    font-weight: 400;
+    text-decoration-thickness: 1px;
+    color: var(--cor-texto-secundario);
+}
+
+.comDesconto > span {
+    font-weight: 700;
+}

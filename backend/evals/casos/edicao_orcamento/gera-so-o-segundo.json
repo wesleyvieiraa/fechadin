@@ -1,0 +1,81 @@
+{
+    "id": "gera-so-o-segundo",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Confirma só o orçamento citado.",
+    "orcamentos_atuais": [
+        {
+            "titulo": "Sem preenchimento",
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 10000,
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "observacoes": "Desconto de R$ 100,00 no botox."
+        },
+        {
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Preenchimento labial",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 120000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 10000,
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "observacoes": "Desconto de R$ 100,00 no botox.",
+            "titulo": "Com preenchimento"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "pode fazer só o com preenchimento",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "confirmar",
+        "orcamentos": [],
+        "confirmados": [2]
+    }
+}

@@ -11,10 +11,19 @@ const CONFIRMACOES = [
     "confirmo",
     "confirmado",
     "gerar",
+    "gera",
+    "gere",
     "pode gerar",
     "pode mandar",
+    "pode fazer",
+    "manda",
     "isso",
+    "isso ai",
     "isso mesmo",
+    "beleza",
+    "blz",
+    "joia",
+    "perfeito",
     "certo",
     "ta certo",
     "👍",
@@ -43,9 +52,17 @@ export const identificar = (texto: string): Comando | null => {
     return CANCELAMENTOS.includes(limpo) ? "cancelar" : null;
 };
 
+/** Número de uma opção quando ele é a mensagem inteira; `null` em outro texto. */
+export const identificarNumero = (texto: string): number | null => {
+    const digito = /^([1-9])[.!)]?$/.exec(texto.trim())?.[1];
+
+    return digito ? Number(digito) : null;
+};
+
 /** Diz se a resposta pode sair sem esperar outras mensagens. */
 export const ehImediato = (texto: string, etapa: EtapaConversa): boolean => {
     const comando = identificar(texto);
+    const responde = comando === "confirmar" || identificarNumero(texto) !== null;
 
-    return comando === "confirmar" ? etapa !== EtapaConversa.LIVRE : comando !== null;
+    return responde ? etapa !== EtapaConversa.LIVRE : comando !== null;
 };

@@ -18,6 +18,17 @@ describe("totais do orçamento", () => {
         expect(totais).toMatchObject({ subtotal_centavos: 55_463, total_centavos: 55_000 });
     });
 
+    it("soma os itens já com o desconto de cada um", () => {
+        const itens = [{ ...criarItem(1, 85_000), desconto_centavos: 10_000 }, criarItem(1, 18_000)];
+        const totais = calcularTotais({ itens, desconto_centavos: 3000 });
+
+        expect(totais.itens.map((item) => [item.desconto_centavos, item.total_centavos])).toEqual([
+            [10_000, 75_000],
+            [0, 18_000],
+        ]);
+        expect(totais).toMatchObject({ subtotal_centavos: 93_000, total_centavos: 90_000 });
+    });
+
     it("recusa desconto maior que a soma", () => {
         expect(() => calcularTotais({ itens: [criarItem(1, 100)], desconto_centavos: 101 })).toThrow("desconto");
     });

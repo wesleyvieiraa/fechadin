@@ -4,17 +4,12 @@ export type Tema = "claro" | "escuro";
 const CHAVE_TEMA = "fechadin:tema";
 const CORES_BARRA: Record<Tema, string> = { claro: "#2b2d33", escuro: "#121317" };
 
-const preferenciaSistema = window.matchMedia("(prefers-color-scheme: dark)");
-
-const lerSistema = (): Tema => (preferenciaSistema.matches ? "escuro" : "claro");
-
-const lerEscolha = (): Tema | null => {
+/** Claro enquanto a pessoa não escolhe o escuro, qualquer que seja o tema do aparelho. */
+const lerEscolha = (): Tema => {
     try {
-        const escolha = localStorage.getItem(CHAVE_TEMA);
-
-        return escolha === "claro" || escolha === "escuro" ? escolha : null;
+        return localStorage.getItem(CHAVE_TEMA) === "escuro" ? "escuro" : "claro";
     } catch {
-        return null;
+        return "claro";
     }
 };
 
@@ -25,14 +20,10 @@ const aplicar = (tema: Tema) => {
 
 export const lerAtual = (): Tema => (document.documentElement.dataset.tema === "escuro" ? "escuro" : "claro");
 
-/** Escolher o mesmo tema do aparelho apaga a escolha, e a tela volta a acompanhar o aparelho. */
+/** Aplica o tema e guarda a escolha neste navegador. */
 export const escolher = (tema: Tema) => {
     try {
-        if (tema === lerSistema()) {
-            localStorage.removeItem(CHAVE_TEMA);
-        } else {
-            localStorage.setItem(CHAVE_TEMA, tema);
-        }
+        localStorage.setItem(CHAVE_TEMA, tema);
     } catch {
         // Sem armazenamento a escolha vale só até recarregar.
     }
@@ -40,18 +31,14 @@ export const escolher = (tema: Tema) => {
     aplicar(tema);
 };
 
-/** Avisa quando o aparelho ou outra aba muda o tema; devolve a função que cancela. */
+/** Avisa quando outra aba muda o tema; devolve a função que cancela. */
 export const acompanhar = (aoMudar: () => void) => {
     const atualizar = () => {
-        aplicar(lerEscolha() ?? lerSistema());
+        aplicar(lerEscolha());
         aoMudar();
     };
 
-    preferenciaSistema.addEventListener("change", atualizar);
     window.addEventListener("storage", atualizar);
 
-    return () => {
-        preferenciaSistema.removeEventListener("change", atualizar);
-        window.removeEventListener("storage", atualizar);
-    };
+    return () => window.removeEventListener("storage", atualizar);
 };

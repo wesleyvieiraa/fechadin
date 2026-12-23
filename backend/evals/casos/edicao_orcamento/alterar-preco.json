@@ -3,33 +3,35 @@
     "tarefa": "edicao_orcamento",
     "ramo": "pintura",
     "objetivo": "Muda só o preço do item pedido.",
-    "orcamento_atual": {
-        "cliente": {
-            "nome": "Ana Paula",
-            "telefone": "",
-            "email": "",
-            "documento": ""
-        },
-        "itens": [
-            {
-                "descricao": "Pintura de 2 quartos e sala",
-                "quantidade": 85,
-                "unidade": "m²",
-                "valor_unitario_centavos": 2890
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Ana Paula",
+                "telefone": "",
+                "email": "",
+                "documento": ""
             },
-            {
-                "descricao": "Massa corrida",
-                "quantidade": 40,
-                "unidade": "m²",
-                "valor_unitario_centavos": 1800
-            }
-        ],
-        "desconto_centavos": 0,
-        "desconto_percentual": null,
-        "pagamento": "50% de entrada e 50% no final",
-        "validade_dias": 15,
-        "observacoes": "Prazo de 7 dias úteis."
-    },
+            "itens": [
+                {
+                    "descricao": "Pintura de 2 quartos e sala",
+                    "quantidade": 85,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 2890
+                },
+                {
+                    "descricao": "Massa corrida",
+                    "quantidade": 40,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 1800
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "50% de entrada e 50% no final",
+            "validade_dias": 15,
+            "observacoes": "Prazo de 7 dias úteis."
+        }
+    ],
     "mensagens": [
         {
             "texto": "Muda o preço da massa corrida pra 20 o metro",
@@ -38,32 +40,34 @@
     ],
     "esperado": {
         "intencao": "alterar",
-        "orcamento": {
-            "cliente": {
-                "nome": ["ana paula"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["pintura"],
-                    "quantidade": 85,
-                    "unidade": "m²",
-                    "valor_unitario_centavos": 2890
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["ana paula"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["massa corrida"],
-                    "quantidade": 40,
-                    "unidade": "m²",
-                    "valor_unitario_centavos": 2000
-                }
-            ],
-            "pagamento": ["50%", "entrada"],
-            "validade_dias": 15,
-            "observacoes": ["7 dias"],
-            "desconto_centavos": 0,
-            "total_centavos": 325650
-        }
+                "itens": [
+                    {
+                        "descricao": ["pintura"],
+                        "quantidade": 85,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 2890
+                    },
+                    {
+                        "descricao": ["massa corrida"],
+                        "quantidade": 40,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 2000
+                    }
+                ],
+                "pagamento": ["50%", "entrada"],
+                "validade_dias": 15,
+                "observacoes": ["7 dias"],
+                "desconto_centavos": 0,
+                "total_centavos": 325650
+            }
+        ]
     }
 }

@@ -3,25 +3,37 @@ import { z } from "zod";
 import { SituacaoOrcamento } from "../enums/situacao-orcamento";
 import { esquemaClienteOrcamento } from "./cliente";
 import { esquemaCondicoesEmpresa } from "./dados-empresa";
+import { calcularValorItem } from "../orcamento";
 import { esquemaFiltrosListagem } from "./listagem";
 
 const VALOR_MAXIMO_CENTAVOS = 10_000_000_000;
 
-export const esquemaItemOrcamento = z.object({
-    descricao: z.string().trim().min(1, "Descreva o item.").max(500, "Use até 500 caracteres no item."),
-    quantidade: z
-        .number("Informe a quantidade.")
-        .positive("A quantidade precisa ser maior que zero.")
-        .max(1_000_000, "Essa quantidade é grande demais.")
-        .refine((quantidade) => Number(quantidade.toFixed(3)) === quantidade, "Use até 3 casas na quantidade."),
-    /** Ex.: "m²", "un", "h"; vazio quando o item não tem unidade. */
-    unidade: z.string().trim().max(10, "Use até 10 caracteres na unidade."),
-    valor_unitario_centavos: z
-        .number("Informe o valor do item.")
-        .int("Informe o valor do item.")
-        .nonnegative("O valor não pode ser negativo.")
-        .max(VALOR_MAXIMO_CENTAVOS, "Esse valor é grande demais."),
-});
+export const esquemaItemOrcamento = z
+    .object({
+        descricao: z.string().trim().min(1, "Descreva o item.").max(500, "Use até 500 caracteres no item."),
+        quantidade: z
+            .number("Informe a quantidade.")
+            .positive("A quantidade precisa ser maior que zero.")
+            .max(1_000_000, "Essa quantidade é grande demais.")
+            .refine((quantidade) => Number(quantidade.toFixed(3)) === quantidade, "Use até 3 casas na quantidade."),
+        /** Ex.: "m²", "un", "h"; vazio quando o item não tem unidade. */
+        unidade: z.string().trim().max(10, "Use até 10 caracteres na unidade."),
+        valor_unitario_centavos: z
+            .number("Informe o valor do item.")
+            .int("Informe o valor do item.")
+            .nonnegative("O valor não pode ser negativo.")
+            .max(VALOR_MAXIMO_CENTAVOS, "Esse valor é grande demais."),
+        /** Sobre a quantidade toda, não por unidade; vazio quando o item não tem desconto. */
+        desconto_centavos: z
+            .number("Informe o desconto.")
+            .int("Informe o desconto.")
+            .nonnegative("O desconto não pode ser negativo.")
+            .nullish(),
+    })
+    .refine((item) => (item.desconto_centavos ?? 0) <= calcularValorItem(item), {
+        path: ["desconto_centavos"],
+        message: "O desconto é maior que o valor do item.",
+    });
 
 export type DadosItemOrcamento = z.infer<typeof esquemaItemOrcamento>;
 

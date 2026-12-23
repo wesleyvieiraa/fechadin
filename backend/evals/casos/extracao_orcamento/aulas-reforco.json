@@ -11,32 +11,34 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["claudia"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["aula", "matematica"],
-                    "quantidade": 8,
-                    "unidade": ["un", "aula", "aulas", ""],
-                    "valor_unitario_centavos": 9000
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["claudia"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["material"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 6000
-                }
-            ],
-            "pagamento": ["boleto"],
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 78000
-        }
+                "itens": [
+                    {
+                        "descricao": ["aula", "matematica"],
+                        "quantidade": 8,
+                        "unidade": ["un", "aula", "aulas", ""],
+                        "valor_unitario_centavos": 9000
+                    },
+                    {
+                        "descricao": ["material"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 6000
+                    }
+                ],
+                "pagamento": ["boleto"],
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 78000
+            }
+        ]
     }
 }

@@ -37,6 +37,17 @@ it("arredonda meio centavo para cima, sem erro de ponto flutuante", () => {
     expect(calcular(1_000_000, 10_000_000_000)).toBe(1e16);
 });
 
+it("desconta do item e recusa desconto maior que o valor dele", () => {
+    const item = { descricao: "Botox", quantidade: 2, unidade: "", valor_unitario_centavos: 85_000 };
+    const validar = (descontoCentavos?: number | null) =>
+        esquemaItemOrcamento.safeParse({ ...item, desconto_centavos: descontoCentavos }).success;
+
+    expect(calcularTotalItem({ ...item, desconto_centavos: 10_000 })).toBe(160_000);
+    expect(calcularTotalItem({ ...item, desconto_centavos: 999_999 })).toBe(0);
+    expect([undefined, null, 0, 170_000].map(validar)).toEqual([true, true, true, true]);
+    expect([-1, 1.5, 170_001].map(validar)).toEqual([false, false, false]);
+});
+
 it("reconhece o número do orçamento na busca", () => {
     expect(["Nº 0123", "#123", "123", " n 7 "].map(extrairNumeroOrcamento)).toEqual([123, 123, 123, 7]);
     expect(["", "Ana", "12x", "1234567890"].map(extrairNumeroOrcamento)).toEqual([null, null, null, null]);

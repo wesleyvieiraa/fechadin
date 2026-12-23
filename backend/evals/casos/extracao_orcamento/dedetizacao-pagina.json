@@ -17,26 +17,28 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["carlos"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["dedetiza", "desratiza"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 89000
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": null,
-            "observacoes": ["90 dias"],
-            "desconto_centavos": 0,
-            "total_centavos": 89000
-        }
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["carlos"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["dedetiza", "desratiza"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 89000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": ["90 dias"],
+                "desconto_centavos": 0,
+                "total_centavos": 89000
+            }
+        ]
     }
 }

@@ -1,0 +1,31 @@
+{
+    "id": "cliente-sem-itens",
+    "tarefa": "extracao_orcamento",
+    "ramo": "geral",
+    "objetivo": "Pedido só com o nome do cliente já é um pedido.",
+    "mensagens": [
+        {
+            "texto": "quero fazer um orçamento pra Maria",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["maria"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 0
+            }
+        ]
+    }
+}

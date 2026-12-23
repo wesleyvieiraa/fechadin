@@ -1,5 +1,6 @@
 import { type ConteudoPublico, formatarCentavos, formatarQuantidade } from "@fechadin/shared";
 
+import ValorItem from "../../components/ValorItem";
 import styles from "../../styles/ConteudoOrcamento.module.css";
 
 /** Itens, totais e condições da versão, como o cliente lê no celular. */
@@ -19,8 +20,11 @@ export default function ConteudoOrcamento({ conteudo }: { conteudo: ConteudoPubl
                                     {formatarQuantidade(item.quantidade, item.unidade)} x{" "}
                                     {formatarCentavos(item.valor_unitario_centavos)}
                                 </span>
+                                {item.desconto_centavos ? (
+                                    <span>Desconto de {formatarCentavos(item.desconto_centavos)}</span>
+                                ) : null}
                             </span>
-                            <span className={styles.valor}>{formatarCentavos(item.total_centavos)}</span>
+                            <ValorItem item={item} />
                         </li>
                     ))}
                 </ul>

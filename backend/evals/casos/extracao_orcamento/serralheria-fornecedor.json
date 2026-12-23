@@ -17,32 +17,34 @@
     ],
     "esperado": {
         "tem_pedido": true,
-        "orcamento": {
-            "cliente": {
-                "nome": ["valdir"],
-                "telefone": null,
-                "email": null,
-                "documento": null
-            },
-            "itens": [
-                {
-                    "descricao": ["portao", "basculante"],
-                    "quantidade": 1,
-                    "unidade": ["un", ""],
-                    "valor_unitario_centavos": 389000
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["valdir"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
                 },
-                {
-                    "descricao": ["instala"],
-                    "quantidade": 1,
-                    "unidade": "",
-                    "valor_unitario_centavos": 60000
-                }
-            ],
-            "pagamento": null,
-            "validade_dias": null,
-            "observacoes": null,
-            "desconto_centavos": 0,
-            "total_centavos": 449000
-        }
+                "itens": [
+                    {
+                        "descricao": ["portao", "basculante"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 389000
+                    },
+                    {
+                        "descricao": ["instala"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 60000
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 449000
+            }
+        ]
     }
 }

@@ -1,4 +1,4 @@
-import { StatusMidia, TipoMidia } from "@fechadin/shared";
+import { DirecaoMensagem, StatusMidia, TipoMidia } from "@fechadin/shared";
 
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
 import type { ImagemIa } from "../../integracoes/ia/ia";
@@ -8,6 +8,7 @@ import type { MensagemPendente } from "./conversa.util";
 
 const MAXIMO_IMAGENS = 12;
 const LIMITE_TEXTO = 80_000;
+const LIMITE_TEXTO_HISTORICO = 4_000;
 
 export type Midia = MensagemPendente["midias"][number];
 
@@ -63,9 +64,32 @@ export const montarMensagens = (pendentes: MensagemTexto[]): string => {
     return `<mensagens>\n${partes.filter(Boolean).join("\n").slice(0, LIMITE_TEXTO)}\n</mensagens>`;
 };
 
-/** Entrada da edição: o orçamento atual, já descrito para a IA, e as mensagens novas. */
-export const montarEdicao = (orcamentoAtual: string, pendentes: MensagemTexto[]): string => {
-    return `<orcamento_atual>\n${proteger(orcamentoAtual)}\n</orcamento_atual>\n\n${montarMensagens(pendentes)}`;
+/** Mensagem já respondida ou resposta do sistema, para a IA entender a que as novas se referem. */
+export type MensagemAnterior = MensagemTexto & { direcao: DirecaoMensagem; documento: boolean };
+
+/** Últimas mensagens dos dois lados, na ordem; vazio quando não há nenhuma. */
+export const montarHistorico = (anteriores: MensagemAnterior[]): string => {
+    const falas = anteriores.flatMap(({ direcao, documento, texto, midias }) => {
+        const conteudo = [documento ? "(PDF do orçamento)" : "", proteger(texto), ...midias.map(descreverMidia)]
+            .filter(Boolean)
+            .join("\n")
+            .slice(0, LIMITE_TEXTO_HISTORICO);
+
+        return conteudo ? [`${direcao === DirecaoMensagem.ENTRADA ? "Prestador" : "FechaDin"}: ${conteudo}`] : [];
+    });
+
+    return falas.length > 0 ? `<conversa_anterior>\n${falas.join("\n\n")}\n</conversa_anterior>\n\n` : "";
+};
+
+/** Entrada da edição: os orçamentos atuais, já descritos para a IA, o histórico e as mensagens novas. */
+export const montarEdicao = (
+    orcamentosAtuais: string,
+    anteriores: MensagemAnterior[],
+    pendentes: MensagemTexto[],
+): string => {
+    const atuais = `<orcamentos_atuais>\n${proteger(orcamentosAtuais)}\n</orcamentos_atuais>`;
+
+    return `${atuais}\n\n${montarHistorico(anteriores)}${montarMensagens(pendentes)}`;
 };
 
 /** Aviso com o nome do que veio e não deu para ler. */

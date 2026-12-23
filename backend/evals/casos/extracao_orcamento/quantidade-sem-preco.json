@@ -1,0 +1,44 @@
+{
+    "id": "quantidade-sem-preco",
+    "tarefa": "extracao_orcamento",
+    "ramo": "elétrica",
+    "objetivo": "Quantidade dita sem preço vai para a quantidade, não só para a descrição.",
+    "mensagens": [
+        {
+            "texto": "Orçamento pra Carla: troca do quadro de luz por 450 e instalação de 6 luminárias. O preço da instalação te falo amanhã",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["carla"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["quadro"],
+                        "quantidade": 1,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": 45000
+                    },
+                    {
+                        "descricao": ["luminaria"],
+                        "quantidade": 6,
+                        "unidade": ["un", ""],
+                        "valor_unitario_centavos": null
+                    }
+                ],
+                "pagamento": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 45000
+            }
+        ]
+    }
+}
