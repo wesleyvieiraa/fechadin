@@ -260,6 +260,13 @@
       "when": 1798299238340,
       "tag": "0036_blog_sugestoes_afirmacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1798324751685,
+      "tag": "0037_formato_envio_padrao_a4",
+      "breakpoints": true
     }
   ]
 }

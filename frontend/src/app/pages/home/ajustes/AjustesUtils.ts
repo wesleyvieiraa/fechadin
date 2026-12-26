@@ -33,8 +33,8 @@ export const FONTES = [
 ];
 
 export const FORMATOS = [
-    { valor: FormatoPdf.CELULAR, rotulo: "Celular" },
     { valor: FormatoPdf.A4, rotulo: "Folha A4" },
+    { valor: FormatoPdf.CELULAR, rotulo: "Celular" },
 ];
 
 export const CAMPOS = [

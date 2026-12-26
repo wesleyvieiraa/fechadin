@@ -41,7 +41,7 @@ export const buscarVigente = async (empresaId: string) => {
         cor_secundaria,
         fonte,
         campos_visiveis,
-        formato_envio: template?.formato_envio ?? FormatoPdf.CELULAR,
+        formato_envio: template?.formato_envio ?? FormatoPdf.A4,
         logo_chave: template?.logo_chave ?? null,
         personalizavel,
         com_marca_dagua: !semMarcaDagua,

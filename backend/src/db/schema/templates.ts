@@ -27,7 +27,7 @@ export const templates = pgTable(
         fonte: fonteTemplateEnum().notNull().default(FonteTemplate.MODERNA),
         campos_visiveis: campoOrcamentoEnum().array().notNull().default(CAMPOS_VISIVEIS_PADRAO),
         /** Arquivo que vai no WhatsApp; os dois formatos são sempre gerados. */
-        formato_envio: formatoPdfEnum().notNull().default(FormatoPdf.CELULAR),
+        formato_envio: formatoPdfEnum().notNull().default(FormatoPdf.A4),
         /** Chave do arquivo no armazenamento, não a URL. */
         logo_chave: text(),
         ...colunasTempo,

@@ -20,7 +20,7 @@ const MODELO = {
     cor_secundaria: "#E9D8C4",
     fonte: "classica",
     campos_visiveis: ["pagamento", "assinatura"],
-    formato_envio: "a4",
+    formato_envio: "celular",
 };
 
 const PADRAO = {
@@ -29,7 +29,7 @@ const PADRAO = {
     cor_secundaria: null,
     fonte: "moderna",
     campos_visiveis: CAMPOS_VISIVEIS_PADRAO,
-    formato_envio: "celular",
+    formato_envio: "a4",
     logo_url: null,
 };
 
@@ -147,7 +147,7 @@ describe("modelo do orçamento", () => {
 
         const basico = await chamar("PATCH", "/template/basico", tokenGratis, MODELO);
 
-        expect(basico.json()).toMatchObject({ ...PADRAO, cor_principal: "#1f4e8c", formato_envio: "a4" });
+        expect(basico.json()).toMatchObject({ ...PADRAO, cor_principal: "#1f4e8c", formato_envio: "celular" });
     });
 
     it("ao perder a funcionalidade, o PDF volta ao padrão e a escolha fica guardada", async () => {
@@ -166,7 +166,7 @@ describe("modelo do orçamento", () => {
         expect(await buscar(tokenEssencial)).toMatchObject({
             ...PADRAO,
             cor_principal: "#1f4e8c",
-            formato_envio: "a4",
+            formato_envio: "celular",
         });
         expect(await gerarPagina(tokenEssencial)).toContain("orc-moderno");
 

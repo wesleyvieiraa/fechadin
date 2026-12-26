@@ -212,7 +212,7 @@ describe("POST /webhooks/whatsapp", () => {
         expect((await db.select().from(iaUsos)).every(({ orcamento_id }) => orcamento_id === orcamento!.id)).toBe(true);
     });
 
-    it("manda o PDF para celular, ou o A4 quando a empresa escolhe", async () => {
+    it("manda o PDF em A4, ou o de celular quando a empresa escolhe", async () => {
         const { empresa_id } = await buscarEmpresa();
         const gerarDocumento = async (...respostas: unknown[]) => {
             respostasIa.push(...respostas, montarExtracao());
@@ -221,11 +221,11 @@ describe("POST /webhooks/whatsapp", () => {
             return (await conversar("1")).documentos[0]!.conteudo.toString();
         };
 
-        expect(await gerarDocumento()).toContain("orc-celular");
+        expect(await gerarDocumento()).toContain("orc-a4");
 
-        await db.insert(templates).values({ empresa_id, formato_envio: "a4" });
+        await db.insert(templates).values({ empresa_id, formato_envio: "celular" });
 
-        expect(await gerarDocumento(montarEdicao("novo_orcamento"))).toContain("orc-a4");
+        expect(await gerarDocumento(montarEdicao("novo_orcamento"))).toContain("orc-celular");
     });
 
     it("junta as mensagens seguidas numa resposta só", async () => {
