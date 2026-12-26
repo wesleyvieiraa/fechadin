@@ -1,3 +1,4 @@
+import type { EsperaCodigo } from "@fechadin/shared";
 import { isAxiosError } from "axios";
 
 const MENSAGEM_PADRAO = "Não foi possível concluir. Tente novamente.";
@@ -9,4 +10,9 @@ export const extrairMensagemErro = (erro: unknown): string => {
     }
 
     return MENSAGEM_PADRAO;
+};
+
+/** Segundos de espera de um bloqueio por tempo (429); `null` nos demais erros. */
+export const extrairEspera = (erro: unknown): number | null => {
+    return isAxiosError<Partial<EsperaCodigo>>(erro) ? (erro.response?.data?.aguardar_segundos ?? null) : null;
 };

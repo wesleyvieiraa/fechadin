@@ -4,6 +4,8 @@ import Aviso from "../../components/Aviso";
 import Botao from "../../components/Botao";
 import LinkVoltar from "../../components/LinkVoltar";
 import BotaoTema from "../../components/BotaoTema";
+import { useUsuarioLogado } from "../../queries/autenticacao.queries";
+import AcessoExcluirConta from "../home/ajustes/AcessoExcluirConta";
 import MolduraAjuste from "./MolduraAjuste";
 import styles from "../../styles/Assistente.module.css";
 
@@ -25,7 +27,7 @@ type PropsMolduraPasso = {
     children: ReactNode;
 };
 
-/** Cabeçalho com o progresso, formulário do passo e os botões de continuar e de deixar para depois. */
+/** Cabeçalho com o progresso, formulário do passo os botões de continuar e de deixar para depois e, com o assistente pendente, a exclusão da conta. */
 export default function MolduraPasso({
     passo,
     emAjustes = false,
@@ -39,6 +41,7 @@ export default function MolduraPasso({
     aoPular,
     children,
 }: PropsMolduraPasso) {
+    const { data: usuario } = useUsuarioLogado();
     const referenciaTitulo = useRef<HTMLHeadingElement>(null);
 
     /** Cada passo abre no topo da tela, com o foco no título para o leitor de tela anunciar a troca. */
@@ -94,6 +97,8 @@ export default function MolduraPasso({
                     </Botao>
                 </div>
             </form>
+
+            {usuario?.assistente_pendente ? <AcessoExcluirConta usuario={usuario} /> : null}
         </main>
     );
 }

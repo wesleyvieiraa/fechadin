@@ -5,7 +5,7 @@ import { env } from "../../config/env";
 import { filaAgendados, filaSaida } from "../../filas/filas";
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
 import { provedorEmail } from "../../integracoes/email/email.fabrica";
-import { montarCorpo } from "../../integracoes/email/email.layout";
+import * as EmailTextos from "../../integracoes/email/email.textos";
 import { TemplateWhatsapp } from "../../integracoes/whatsapp/whatsapp";
 import { canalMensagem } from "../../integracoes/whatsapp/whatsapp.fabrica";
 import { enfileirarEncerramento } from "../assinaturas/assinaturas.jobs";
@@ -110,19 +110,9 @@ export const processarAvisarInatividadeEmail = async ({ data }: Job<DadosAvisarI
         return;
     }
 
-    const dia = formatarDia(aviso.excluida_em.toISOString());
-
     await provedorEmail.enviar({
         para: aviso.dono_email,
-        assunto: `Sua conta no FechaDin será excluída em ${dia}`,
-        ...montarCorpo({
-            titulo: "Sua conta está sem uso",
-            paragrafos: [
-                `Faz tempo que ninguém usa a sua conta no FechaDin. Se continuar assim, ela será excluída em ${dia}, com os orçamentos, os clientes e os dados da empresa.`,
-                `Para manter a conta, basta entrar na plataforma (${env.APP_URL}) ou mandar uma mensagem para o número do FechaDin no WhatsApp.`,
-                "Se não quiser mais usar, não precisa fazer nada.",
-            ],
-        }),
+        ...EmailTextos.montarContaInativa({ dia: formatarDia(aviso.excluida_em.toISOString()) }),
     });
 };
 

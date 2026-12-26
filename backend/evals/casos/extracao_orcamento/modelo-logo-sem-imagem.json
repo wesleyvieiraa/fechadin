@@ -1,0 +1,24 @@
+{
+    "id": "modelo-logo-sem-imagem",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Pediu o logo e não mandou a imagem.",
+    "mensagens": [
+        {
+            "texto": "quero colocar meu logo nos orçamentos",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": false,
+        "orcamentos": [],
+        "modelo": {
+            "mudancas": [
+                {
+                    "campo": "logo",
+                    "valor": ""
+                }
+            ]
+        }
+    }
+}

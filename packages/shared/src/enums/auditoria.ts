@@ -24,6 +24,9 @@ export const AcaoAuditoria = {
     REPROCESSAR: "reprocessar",
     GERENCIAR_FILA: "gerenciar_fila",
     ENCAMINHAR: "encaminhar",
+    RESPONDER: "responder",
+    PUBLICAR: "publicar",
+    RECUSAR: "recusar",
 } as const;
 
 export type AcaoAuditoria = (typeof AcaoAuditoria)[keyof typeof AcaoAuditoria];
@@ -43,6 +46,9 @@ export const EntidadeAuditoria = {
     JOBS: "jobs",
     EVENTOS_WEBHOOK: "eventos_webhook",
     PEDIDOS_TITULAR: "pedidos_titular",
+    ATENDIMENTOS: "atendimentos",
+    BLOG_POSTS: "blog_posts",
+    BLOG_TEMAS: "blog_temas",
 } as const;
 
 export type EntidadeAuditoria = (typeof EntidadeAuditoria)[keyof typeof EntidadeAuditoria];
@@ -52,6 +58,7 @@ export const AREAS_AUDITORIA = [
     "clientes",
     "planos",
     "cupons",
+    "blog",
     "ia",
     "configuracoes",
     "acessos",
@@ -63,9 +70,10 @@ export type AreaAuditoria = (typeof AREAS_AUDITORIA)[number];
 
 /** Entidades de cada área do filtro da auditoria. */
 export const ENTIDADES_AREA_AUDITORIA: Record<Exclude<AreaAuditoria, "todas">, EntidadeAuditoria[]> = {
-    clientes: [EntidadeAuditoria.EMPRESAS, EntidadeAuditoria.FATURAS],
+    clientes: [EntidadeAuditoria.EMPRESAS, EntidadeAuditoria.FATURAS, EntidadeAuditoria.ATENDIMENTOS],
     planos: [EntidadeAuditoria.PLANOS],
     cupons: [EntidadeAuditoria.CUPONS],
+    blog: [EntidadeAuditoria.BLOG_POSTS, EntidadeAuditoria.BLOG_TEMAS],
     ia: [EntidadeAuditoria.IA_MODELOS, EntidadeAuditoria.IA_TAREFAS, EntidadeAuditoria.IA_PROMPTS],
     configuracoes: [EntidadeAuditoria.CONFIGURACOES],
     acessos: [EntidadeAuditoria.ADMINISTRADORES, EntidadeAuditoria.PERFIS_ACESSO],

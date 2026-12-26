@@ -13,6 +13,7 @@ import { alias } from "drizzle-orm/pg-core";
 import { type Db, db, type Transacao } from "../../db/conexao";
 import {
     administradores,
+    atendimentos,
     auditorias,
     empresas,
     faturas,
@@ -37,6 +38,7 @@ export const registrar = async (transacao: Db | Transacao, auditoria: NovaAudito
 const alvoAdministrador = alias(administradores, "alvo_administrador");
 const empresaFatura = alias(empresas, "empresa_fatura");
 const empresaPedido = alias(empresas, "empresa_pedido");
+const empresaAtendimento = alias(empresas, "empresa_atendimento");
 
 const COLUNAS_ORDENACAO = { criado_em: auditorias.criado_em };
 
@@ -59,6 +61,7 @@ const montarNomeAlvo = () => {
         ${empresas.nome},
         ${empresaFatura.nome} || ' - ' || ${faturas.descricao},
         'Pedido de titular - ' || ${empresaPedido.nome},
+        'Atendimento - ' || ${empresaAtendimento.nome},
         ${planos.nome},
         ${alvoAdministrador.nome},
         ${perfisAcesso.nome},
@@ -103,7 +106,9 @@ export const listar = async (filtros: FiltrosAuditorias): Promise<ListaAuditoria
             entidade: auditorias.entidade,
             entidade_id: auditorias.entidade_id,
             alvo_nome: nomeAlvo,
-            empresa_id: sql<string | null>`coalesce(${empresas.id}, ${empresaFatura.id}, ${empresaPedido.id})`,
+            empresa_id: sql<
+                string | null
+            >`coalesce(${empresas.id}, ${empresaFatura.id}, ${empresaPedido.id}, ${empresaAtendimento.id})`,
             administrador_id: auditorias.administrador_id,
             administrador_nome: administradores.nome,
             antes: auditorias.antes,
@@ -123,6 +128,8 @@ export const listar = async (filtros: FiltrosAuditorias): Promise<ListaAuditoria
         .leftJoin(iaPrompts, naEntidade(EntidadeAuditoria.IA_PROMPTS, iaPrompts.id))
         .leftJoin(pedidosTitular, naEntidade(EntidadeAuditoria.PEDIDOS_TITULAR, pedidosTitular.id))
         .leftJoin(empresaPedido, eq(empresaPedido.id, pedidosTitular.empresa_id))
+        .leftJoin(atendimentos, naEntidade(EntidadeAuditoria.ATENDIMENTOS, atendimentos.id))
+        .leftJoin(empresaAtendimento, eq(empresaAtendimento.id, atendimentos.empresa_id))
         .where(
             and(
                 condicaoArea(filtros.area),

@@ -7,9 +7,11 @@ import Layout from "../../layout/Layout";
 import { filtrarMenu } from "../../layout/MenuConfig";
 import ModuloPendente from "./ModuloPendente";
 
+const AtendimentosPage = lazy(() => import("./atendimentos/AtendimentosPage"));
 const AuditoriaPage = lazy(() => import("./auditoria/AuditoriaPage"));
 const AssinaturasPage = lazy(() => import("./cobranca/AssinaturasPage"));
 const AdministradoresPage = lazy(() => import("./acessos/AdministradoresPage"));
+const BlogPage = lazy(() => import("./blog/BlogPage"));
 const ConfiguracoesPage = lazy(() => import("./configuracoes/ConfiguracoesPage"));
 const CuponsPage = lazy(() => import("./cupons/CuponsPage"));
 const FaturasPage = lazy(() => import("./cobranca/FaturasPage"));
@@ -25,9 +27,14 @@ const ComponentesPage = import.meta.env.DEV ? lazy(() => import("./componentes/C
 const ROTAS_PRONTAS = [
     "/painel",
     "/empresas",
+    "/atendimentos",
     "/configuracoes",
     "/planos",
     "/cupons",
+    "/blog/posts",
+    "/blog/temas",
+    "/blog/sugestoes",
+    "/blog/buscas",
     "/assinaturas",
     "/faturas",
     "/administradores",
@@ -61,12 +68,16 @@ export default function HomePage({ usuario }: { usuario: AdministradorLogado }) 
                     {pode(PermissaoAdmin.CLIENTES_VISUALIZAR) ? (
                         <Route path="/empresas/*" element={<EmpresasPage />} />
                     ) : null}
+                    {pode(PermissaoAdmin.ATENDIMENTOS_VISUALIZAR) ? (
+                        <Route path="/atendimentos/*" element={<AtendimentosPage />} />
+                    ) : null}
                     {pode(PermissaoAdmin.PLANOS_VISUALIZAR) ? (
                         <Route path="/planos/*" element={<PlanosPage />} />
                     ) : null}
                     {pode(PermissaoAdmin.CUPONS_VISUALIZAR) ? (
                         <Route path="/cupons/*" element={<CuponsPage />} />
                     ) : null}
+                    {pode(PermissaoAdmin.BLOG_VISUALIZAR) ? <Route path="/blog/*" element={<BlogPage />} /> : null}
                     {pode(PermissaoAdmin.ASSINATURA_VALORES) ? (
                         <Route path="/assinaturas" element={<AssinaturasPage />} />
                     ) : null}

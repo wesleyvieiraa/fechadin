@@ -1,9 +1,10 @@
 import {
     aplicarMascaraTelefone,
     CanalCodigo,
-    esquemaLoginWhatsapp,
+    type EsperaCodigo,
+    esquemaConferirCodigo,
     esquemaPedidoCodigoSenha,
-    esquemaRedefinirSenha,
+    formatarContagem,
 } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -13,8 +14,9 @@ import Aviso from "../../components/Aviso";
 import Botao from "../../components/Botao";
 import CampoCodigo from "../../components/CampoCodigo";
 import CampoTexto from "../../components/CampoTexto";
+import { useContagem } from "../../hooks/useContagem";
 import styles from "../../styles/Acesso.module.css";
-import { extrairMensagemErro } from "../../utils/alerts";
+import { extrairEspera, extrairMensagemErro } from "../../utils/alerts";
 
 /** Os campos dos dois canais; o schema da etapa valida só os que estão na tela. */
 type ValoresCodigo = {
@@ -22,59 +24,71 @@ type ValoresCodigo = {
     email: string;
     whatsapp: string;
     codigo: string;
-    senha: string;
 };
 
 /** Parte do resultado de `useMutation` que o formulário usa. */
-type Mutacao = {
-    mutate: (valores: ValoresCodigo, opcoes?: { onSuccess?: () => void }) => void;
+type Mutacao<Resposta> = {
+    mutate: (
+        valores: ValoresCodigo,
+        opcoes?: { onSuccess?: (resposta: Resposta) => void; onError?: (erro: Error) => void },
+    ) => void;
     reset: () => void;
     error: Error | null;
     isPending: boolean;
 };
 
-type PropsFormularioCodigo = {
+type PropsFormularioCodigo<Confirmacao> = {
     canal: CanalCodigo;
-    pedirCodigo: Mutacao;
-    confirmar: Mutacao;
+    pedirCodigo: Mutacao<EsperaCodigo>;
+    confirmar: Mutacao<Confirmacao>;
     textoConfirmar: string;
-    /** Pede também a senha nova junto com o código. */
-    comSenhaNova?: boolean;
+    aoConfirmar?: (resposta: Confirmacao) => void;
 };
 
 /** Duas etapas no mesmo formulário: o número ou e-mail recebe o código e depois o código é conferido. */
-export default function FormularioCodigo({
+export default function FormularioCodigo<Confirmacao>({
     canal,
     pedirCodigo,
     confirmar,
     textoConfirmar,
-    comSenhaNova = false,
-}: PropsFormularioCodigo) {
+    aoConfirmar,
+}: PropsFormularioCodigo<Confirmacao>) {
     const [codigoEnviado, setCodigoEnviado] = useState(false);
+    const espera = useContagem();
 
-    const esquemaConfirmacao = comSenhaNova ? esquemaRedefinirSenha : esquemaLoginWhatsapp;
-    const esquemaEtapa = codigoEnviado ? esquemaConfirmacao : esquemaPedidoCodigoSenha;
+    const esquemaEtapa = codigoEnviado ? esquemaConferirCodigo : esquemaPedidoCodigoSenha;
     const porEmail = canal === CanalCodigo.EMAIL;
 
     const formulario = useForm<ValoresCodigo>({
         resolver: zodResolver(esquemaEtapa) as unknown as Resolver<ValoresCodigo>,
-        defaultValues: { canal, email: "", whatsapp: "", codigo: "", senha: "" },
+        defaultValues: { canal, email: "", whatsapp: "", codigo: "" },
     });
 
     /** Cada etapa começa sem envio registrado; senão, o código mostraria erro desde o primeiro dígito. */
-    const abrirEtapaCodigo = () => {
+    const abrirEtapaCodigo = (aguardarSegundos: number) => {
+        espera.iniciar(aguardarSegundos);
         formulario.reset(undefined, { keepValues: true });
         setCodigoEnviado(true);
     };
 
     const enviarCodigo = (valores: ValoresCodigo) => {
         confirmar.reset();
-        pedirCodigo.mutate(valores, { onSuccess: abrirEtapaCodigo });
+        pedirCodigo.mutate(valores, {
+            onSuccess: ({ aguardar_segundos }) => abrirEtapaCodigo(aguardar_segundos),
+            onError: (erro) => {
+                const aguardarSegundos = extrairEspera(erro);
+
+                // O código pedido antes, talvez em outro navegador, ainda pode ser digitado.
+                if (aguardarSegundos !== null) {
+                    abrirEtapaCodigo(aguardarSegundos);
+                }
+            },
+        });
     };
 
     const enviar = formulario.handleSubmit((valores) => {
         if (codigoEnviado) {
-            confirmar.mutate(valores);
+            confirmar.mutate(valores, { onSuccess: aoConfirmar });
         } else {
             enviarCodigo(valores);
         }
@@ -87,7 +101,8 @@ export default function FormularioCodigo({
         setCodigoEnviado(false);
     };
 
-    const erro = confirmar.error ?? pedirCodigo.error;
+    const erroPedido = extrairEspera(pedirCodigo.error) === null ? pedirCodigo.error : null;
+    const erro = confirmar.error ?? erroPedido;
 
     return (
         <form className={styles.formulario} onSubmit={enviar} noValidate>
@@ -104,16 +119,6 @@ export default function FormularioCodigo({
                         nome="codigo"
                         textoApoio="6 dígitos. Vale por 10 minutos."
                     />
-                    {comSenhaNova ? (
-                        <CampoTexto
-                            controle={formulario.control}
-                            nome="senha"
-                            rotulo="Senha nova"
-                            textoApoio="8 caracteres ou mais."
-                            tipo="password"
-                            autoComplete="new-password"
-                        />
-                    ) : null}
                 </>
             ) : porEmail ? (
                 <CampoTexto
@@ -143,10 +148,13 @@ export default function FormularioCodigo({
                 <>
                     <Botao
                         variante="texto"
-                        disabled={pedirCodigo.isPending}
+                        className={styles.reenviar}
+                        disabled={pedirCodigo.isPending || espera.restantes > 0}
                         onClick={() => enviarCodigo(formulario.getValues())}
                     >
-                        Reenviar código
+                        {espera.restantes > 0
+                            ? `Reenviar código em ${formatarContagem(espera.restantes)}`
+                            : "Reenviar código"}
                     </Botao>
                     <Botao variante="texto" onClick={trocarDestino}>
                         {porEmail ? "Usar outro e-mail" : "Usar outro número"}

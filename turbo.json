@@ -5,6 +5,10 @@
             "dependsOn": ["^build"],
             "outputs": ["dist/**", "out/**", ".next/**", "!.next/cache/**"]
         },
+        "@fechadin/landing#build": {
+            "dependsOn": ["^build"],
+            "cache": false
+        },
         "typecheck": {
             "dependsOn": ["^typecheck"]
         },

@@ -1,0 +1,56 @@
+/* Papel do cliente: claro nos dois temas. */
+.folha {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 72px;
+    padding: 5px;
+    border: 1px solid var(--grafite-300);
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: var(--branco);
+}
+
+.celular {
+    aspect-ratio: 9 / 16;
+    border-radius: 7px;
+}
+
+.a4 {
+    aspect-ratio: 210 / 297;
+}
+
+.topo,
+.linha,
+.total {
+    flex-shrink: 0;
+    border-radius: 2px;
+    background-color: var(--cor-marca);
+}
+
+.topo {
+    height: 14px;
+    margin: -5px -5px 0;
+    border-radius: 0;
+}
+
+.linha {
+    height: 3px;
+    background-color: var(--grafite-300);
+}
+
+.celular .linha {
+    height: 7px;
+}
+
+.total {
+    align-self: flex-end;
+    width: 50%;
+    height: 4px;
+    margin-top: auto;
+}
+
+.celular .total {
+    width: 100%;
+    height: 8px;
+}

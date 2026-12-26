@@ -2,7 +2,7 @@ import type { Job } from "bullmq";
 
 import { filaSaida } from "../../filas/filas";
 import { provedorEmail } from "../../integracoes/email/email.fabrica";
-import { montarCorpo } from "../../integracoes/email/email.layout";
+import * as EmailTextos from "../../integracoes/email/email.textos";
 import { TemplateWhatsapp } from "../../integracoes/whatsapp/whatsapp";
 import { canalMensagem } from "../../integracoes/whatsapp/whatsapp.fabrica";
 import { cifrar, decifrar } from "../../utils/seguranca";
@@ -51,14 +51,9 @@ export const processarCodigoEmail = async (job: Job<DadosCodigoEmail>) => {
 
     await provedorEmail.enviar({
         para: job.data.email,
-        assunto: "Seu código para criar uma senha nova",
-        ...montarCorpo({
-            titulo: "Crie sua senha nova",
-            destaque: decifrar(job.data.codigo_cifrado),
-            paragrafos: [
-                `Digite este código no FechaDin. Ele vale por ${VALIDADE_CODIGO_SEGUNDOS / 60} minutos.`,
-                "Não pediu? Ignore este e-mail. Sua senha continua a mesma.",
-            ],
+        ...EmailTextos.montarCodigoSenha({
+            codigo: decifrar(job.data.codigo_cifrado),
+            validadeMinutos: VALIDADE_CODIGO_SEGUNDOS / 60,
         }),
     });
 };

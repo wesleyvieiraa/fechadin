@@ -41,8 +41,12 @@ export default function Planos({ titulo = "Planos" }: PropsPlanos) {
 
                 <div className={styles.planos}>
                     {opcoes?.planos.map((plano) => (
-                        <article key={plano.id} className={styles.plano}>
+                        <article
+                            key={plano.id}
+                            className={`${styles.plano} ${plano.mais_vendido ? styles.maisVendido : ""}`}
+                        >
                             <h3>{plano.nome}</h3>
+                            {plano.mais_vendido ? <span className={styles.selo}>Mais vendido</span> : null}
                             <p className={styles.preco}>
                                 {formatarCentavos(plano.preco_centavos)}
                                 <span>/mês</span>

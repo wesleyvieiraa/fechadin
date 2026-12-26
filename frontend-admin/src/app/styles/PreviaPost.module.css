@@ -1,0 +1,62 @@
+.previa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+    max-width: 720px;
+    margin: 0 auto;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.previa h3 {
+    font-size: 24px;
+    line-height: 1.2;
+}
+
+.previa h4 {
+    margin-top: var(--espaco-3);
+    font-size: 19px;
+}
+
+.previa ul,
+.previa ol {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    margin: 0;
+    padding-left: var(--espaco-6);
+}
+
+.previa a {
+    font-weight: 600;
+    color: var(--cor-texto);
+    text-decoration-color: var(--cor-destaque);
+    text-underline-offset: 3px;
+}
+
+.previa a:hover {
+    text-decoration-thickness: 2px;
+}
+
+/* Como o post aparece na busca. */
+.google {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie-suave);
+}
+
+.google b {
+    font-size: 16px;
+    color: var(--cor-texto);
+}
+
+.leitura {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}

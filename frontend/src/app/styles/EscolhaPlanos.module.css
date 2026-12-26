@@ -79,6 +79,7 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
     gap: var(--espaco-4);
+    padding-top: var(--espaco-2);
 }
 
 .plano {
@@ -94,6 +95,30 @@
 .atual {
     border-color: transparent;
     background-color: var(--cor-selecionado);
+}
+
+/* A sombra engrossa a borda sem deslocar o conteúdo em relação aos outros cartões. */
+.maisVendido {
+    position: relative;
+    border-color: var(--cor-destaque);
+    box-shadow: 0 0 0 1px var(--cor-destaque);
+}
+
+.selo {
+    position: absolute;
+    top: -14px;
+    left: var(--espaco-5);
+    padding: 4px 12px;
+    border-radius: var(--raio-carimbo);
+    font-family: var(--fonte-carimbo);
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+    color: var(--cor-sobre-destaque);
+    text-transform: uppercase;
+    white-space: nowrap;
+    background-color: var(--cor-destaque);
 }
 
 .plano h3 {

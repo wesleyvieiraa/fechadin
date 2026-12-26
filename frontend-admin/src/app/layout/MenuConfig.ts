@@ -3,7 +3,9 @@ import {
     Bot,
     Building2,
     LayoutDashboard,
+    LifeBuoy,
     type LucideIcon,
+    Newspaper,
     Package,
     Palette,
     ReceiptText,
@@ -31,6 +33,12 @@ export type ItemMenu = {
 export const MENU: ItemMenu[] = [
     { titulo: "Painel", icone: LayoutDashboard, rota: "/painel" },
     { titulo: "Clientes", icone: Building2, rota: "/empresas", permissao: PermissaoAdmin.CLIENTES_VISUALIZAR },
+    {
+        titulo: "Atendimentos",
+        icone: LifeBuoy,
+        rota: "/atendimentos",
+        permissao: PermissaoAdmin.ATENDIMENTOS_VISUALIZAR,
+    },
     { titulo: "Planos", icone: Package, rota: "/planos", permissao: PermissaoAdmin.PLANOS_VISUALIZAR },
     {
         titulo: "Cobrança",
@@ -41,6 +49,16 @@ export const MENU: ItemMenu[] = [
         ],
     },
     { titulo: "Cupons", icone: TicketPercent, rota: "/cupons", permissao: PermissaoAdmin.CUPONS_VISUALIZAR },
+    {
+        titulo: "Blog",
+        icone: Newspaper,
+        submenu: [
+            { titulo: "Posts", rota: "/blog/posts", permissao: PermissaoAdmin.BLOG_VISUALIZAR },
+            { titulo: "Temas", rota: "/blog/temas", permissao: PermissaoAdmin.BLOG_VISUALIZAR },
+            { titulo: "Sugestões", rota: "/blog/sugestoes", permissao: PermissaoAdmin.BLOG_VISUALIZAR },
+            { titulo: "Buscas no Google", rota: "/blog/buscas", permissao: PermissaoAdmin.BLOG_VISUALIZAR },
+        ],
+    },
     {
         titulo: "IA",
         icone: Bot,

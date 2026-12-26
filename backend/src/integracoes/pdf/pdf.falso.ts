@@ -7,7 +7,7 @@ export const provedorFalso: ProvedorPdf = {
     converter: async (html) => {
         paginasConvertidas.push(html);
 
-        return Buffer.from("%PDF-falso");
+        return Buffer.from(`%PDF-falso ${html}`);
     },
     encerrar: async () => undefined,
 };

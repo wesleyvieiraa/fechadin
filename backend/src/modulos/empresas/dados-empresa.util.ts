@@ -33,6 +33,8 @@ export const buscar = async (empresaId: string): Promise<DadosEmpresa> => {
             cor_principal: templates.cor_principal,
             logo_chave: templates.logo_chave,
             pagamento_padrao: empresaConfiguracoes.pagamento_padrao,
+            parcelas_padrao: empresaConfiguracoes.parcelas_padrao,
+            acrescimo_padrao_percentual: empresaConfiguracoes.acrescimo_padrao_percentual,
             validade_padrao_dias: empresaConfiguracoes.validade_padrao_dias,
             observacoes_padrao: empresaConfiguracoes.observacoes_padrao,
         })
@@ -63,6 +65,29 @@ export const salvarMarca = async (transacao: Transacao, empresaId: string, dados
         .onConflictDoUpdate({ target: templates.empresa_id, set: { cor_principal, atualizado_em: new Date() } });
 };
 
+/** Troca só a cor principal; o resto do modelo continua. */
+export const salvarCor = async (empresaId: string, corPrincipal: string) => {
+    await db
+        .insert(templates)
+        .values({ empresa_id: empresaId, cor_principal: corPrincipal })
+        .onConflictDoUpdate({
+            target: templates.empresa_id,
+            set: { cor_principal: corPrincipal, atualizado_em: new Date() },
+        });
+};
+
+type CamposAvulsos = Partial<
+    Pick<
+        typeof empresas.$inferInsert,
+        "documento" | "telefone" | "email" | "cep" | "logradouro" | "numero" | "bairro" | "cidade" | "uf"
+    >
+>;
+
+/** Grava só os campos informados, já validados. */
+export const salvarCampos = async (empresaId: string, campos: CamposAvulsos) => {
+    await db.update(empresas).set(campos).where(eq(empresas.id, empresaId));
+};
+
 export const salvarContato = async (empresaId: string, dados: DadosContatoEmpresa) => {
     await db
         .update(empresas)
@@ -79,7 +104,12 @@ export const salvarContato = async (empresaId: string, dados: DadosContatoEmpres
 };
 
 export const salvarCondicoes = async (empresaId: string, dados: DadosCondicoesEmpresa) => {
-    const condicoes = { ...dados, observacoes_padrao: dados.observacoes_padrao || null };
+    const condicoes = {
+        ...dados,
+        parcelas_padrao: dados.parcelas_padrao ?? null,
+        acrescimo_padrao_percentual: dados.acrescimo_padrao_percentual ?? null,
+        observacoes_padrao: dados.observacoes_padrao || null,
+    };
 
     await db
         .insert(empresaConfiguracoes)
@@ -88,6 +118,14 @@ export const salvarCondicoes = async (empresaId: string, dados: DadosCondicoesEm
             target: empresaConfiguracoes.empresa_id,
             set: { ...condicoes, atualizado_em: new Date() },
         });
+};
+
+/** Não faz nada enquanto a empresa não tem as condições padrão. */
+export const salvarObservacoes = async (empresaId: string, observacoes: string) => {
+    await db
+        .update(empresaConfiguracoes)
+        .set({ observacoes_padrao: observacoes })
+        .where(eq(empresaConfiguracoes.empresa_id, empresaId));
 };
 
 /** Troca a chave do logo e devolve a anterior; a linha fica travada até o fim da transação. */

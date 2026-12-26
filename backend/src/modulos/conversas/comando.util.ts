@@ -30,16 +30,28 @@ const CONFIRMACOES = [
 ];
 const CANCELAMENTOS = ["cancelar", "cancela", "descartar"];
 
+const RECUSAS = ["nao", "n", "nao quero", "nao precisa", "deixa assim", "deixa como esta", "deixa como estava"];
+
 export type Comando = "pronto" | "confirmar" | "cancelar";
 
-/** Comando escrito na mensagem inteira, sem diferenciar maiúscula, acento e pontuação; `null` em outro texto. */
-export const identificar = (texto: string): Comando | null => {
-    const limpo = texto
+const ORDINAIS = ["primeiro", "segundo", "terceiro", "quarto", "quinto"];
+const ESCOLHA = new RegExp(
+    `^(?:(?:(?:so|somente|apenas|gera|gere|gerar) ){0,2}o (?:numero |orcamento )?)?(?<qual>[1-9]|${ORDINAIS.join("|")})$`,
+);
+
+/** Texto sem acento, pontuação e maiúsculas, para comparar com uma lista. */
+export const limpar = (texto: string) => {
+    return texto
         .normalize("NFD")
         .replace(/[̀-ͯ]/g, "")
         .toLowerCase()
-        .replace(/[.!,*"]/g, "")
+        .replace(/[.!,*")]/g, "")
         .trim();
+};
+
+/** Comando escrito na mensagem inteira, sem diferenciar maiúscula, acento e pontuação; `null` em outro texto. */
+export const identificar = (texto: string): Comando | null => {
+    const limpo = limpar(texto);
 
     if (PRONTO.includes(limpo)) {
         return "pronto";
@@ -52,17 +64,31 @@ export const identificar = (texto: string): Comando | null => {
     return CANCELAMENTOS.includes(limpo) ? "cancelar" : null;
 };
 
-/** Número de uma opção quando ele é a mensagem inteira; `null` em outro texto. */
-export const identificarNumero = (texto: string): number | null => {
-    const digito = /^([1-9])[.!)]?$/.exec(texto.trim())?.[1];
+/** Número em "só o 2", "o segundo" ou "2", quando é a mensagem inteira. O "1" sozinho é confirmação e devolve `null`. */
+export const identificarEscolha = (texto: string): number | null => {
+    const limpo = limpar(texto);
+    const qual = ESCOLHA.exec(limpo)?.groups?.qual;
 
-    return digito ? Number(digito) : null;
+    if (!qual || limpo === "1") {
+        return null;
+    }
+
+    return Number(qual) || ORDINAIS.indexOf(qual) + 1;
+};
+
+/** Diz se a mensagem inteira é uma recusa ao que foi proposto. */
+export const ehRecusa = (texto: string): boolean => {
+    return RECUSAS.includes(limpar(texto)) || identificar(texto) === "cancelar";
 };
 
 /** Diz se a resposta pode sair sem esperar outras mensagens. */
 export const ehImediato = (texto: string, etapa: EtapaConversa): boolean => {
+    if (etapa === EtapaConversa.AGUARDANDO_MODELO && ehRecusa(texto)) {
+        return true;
+    }
+
     const comando = identificar(texto);
-    const responde = comando === "confirmar" || identificarNumero(texto) !== null;
+    const responde = comando === "confirmar" || identificarEscolha(texto) !== null;
 
     return responde ? etapa !== EtapaConversa.LIVRE : comando !== null;
 };

@@ -18,6 +18,7 @@ Componentes reutilizáveis da plataforma. O visual segue o `frontend/DESIGN.md`.
 | `Carimbo`             | Status em forma de carimbo; recebe `rotulo` e `variante` de `utils/Types.ts`                                                  |
 | `CampoTexto`          | Campo do React Hook Form (`controle` + `nome`), com exibir senha; `formatar` aplica máscara; `ocupado` mostra o giro no canto |
 | `CampoNumero`         | Número inteiro ou moeda (centavos); guarda `null` com o campo vazio                                                           |
+| `CampoPercentual`     | Percentual com até 2 casas; guarda `null` com o campo vazio                                                                   |
 | `CampoSelecao`        | Lista nativa; `opcoes` com `valor` e `rotulo`, `textoVazio` para a opção sem escolha                                          |
 | `CampoTextoLongo`     | Texto com várias linhas                                                                                                       |
 | `CampoCodigo`         | Código de 6 dígitos, um quadrado por dígito                                                                                   |

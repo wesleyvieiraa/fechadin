@@ -17,7 +17,7 @@ const CAMINHO = "/modelos/";
 export const metadata = montarMetadata({
     titulo: "Modelos de orçamento em PDF para baixar grátis - FechaDin",
     descricao:
-        "Modelos de orçamento prontos para eletricista, marceneiro, encanador, pintor e outros ramos, e um modelo em branco para imprimir. Baixe grátis em PDF.",
+        "Modelos de orçamento prontos para festas, assistência técnica, eletricista, pintor e outras profissões, e um em branco que serve para qualquer serviço. Baixe grátis em PDF.",
     caminho: CAMINHO,
 });
 
@@ -29,7 +29,7 @@ export default function ModelosPage() {
             <main>
                 <Topo
                     titulo="Modelos de orçamento para baixar"
-                    texto="Um modelo por ramo, com itens de exemplo e o total calculado, e um em branco para imprimir. Use como referência ou edite no gerador grátis."
+                    texto="Exemplos por profissão, com itens e total calculado, para usar como referência ou editar no gerador grátis. Não achou a sua? O modelo em branco serve para qualquer serviço."
                     trilha={[{ nome: "Modelos de orçamento" }]}
                 />
 

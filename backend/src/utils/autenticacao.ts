@@ -28,6 +28,8 @@ declare module "fastify" {
     interface FastifyContextConfig {
         /** Marca como leitura a rota `POST` que não altera nada, para a sessão de suporte só para ver. */
         leitura?: boolean;
+        /** Libera a rota para quem ainda não trocou a senha provisória. */
+        aceita_senha_provisoria?: boolean;
     }
 }
 
@@ -53,7 +55,7 @@ export const autenticarAdmin = async (request: FastifyRequest) => {
 
 /**
  * Preenche `request.usuario` a partir do cookie de sessão; lança 401 sem sessão válida e 403 na alteração
- * feita por sessão de suporte só para ver.
+ * feita por sessão de suporte só para ver ou, fora da rota marcada, por quem ainda usa a senha provisória.
  */
 export const autenticarUsuario = async (request: FastifyRequest) => {
     const usuario = await SessaoUsuarioUtil.buscarUsuario(request.cookies[SessaoUsuarioUtil.COOKIE_SESSAO]);
@@ -64,6 +66,12 @@ export const autenticarUsuario = async (request: FastifyRequest) => {
 
     if (usuario.suporte?.somente_leitura && !ehLeitura(request)) {
         throw new ErroApi(403, "Sessão de suporte só para ver: nada pode ser alterado.");
+    }
+
+    const trocaPendente = usuario.senha_provisoria && !usuario.suporte;
+
+    if (trocaPendente && !ehLeitura(request) && !request.routeOptions.config.aceita_senha_provisoria) {
+        throw new ErroApi(403, "Crie sua senha antes de continuar.");
     }
 
     request.usuario = usuario;

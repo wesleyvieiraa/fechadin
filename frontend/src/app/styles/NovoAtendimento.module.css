@@ -1,0 +1,25 @@
+.pagina {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.cartao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+    padding: var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+@media (min-width: 768px) {
+    .cartao {
+        padding: var(--espaco-6);
+    }
+}

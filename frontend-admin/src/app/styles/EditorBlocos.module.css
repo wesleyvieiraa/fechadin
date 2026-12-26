@@ -1,0 +1,141 @@
+.editor {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espaco-4);
+}
+
+.blocos {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-5);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.bloco {
+    position: relative;
+    border: 2px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    transition: border-color var(--duracao-media);
+}
+
+.bloco:hover {
+    border-color: var(--cor-borda-campo);
+}
+
+.bloco:focus-within {
+    border-color: var(--cor-primaria);
+}
+
+.bloco:has(.texto:focus) {
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-1) var(--espaco-2);
+    padding: var(--espaco-1) var(--espaco-2);
+    border-bottom: 1px solid var(--cor-borda-linha);
+    border-radius: 10px 10px 0 0;
+    background-color: var(--cor-superficie-suave);
+}
+
+.tipo {
+    min-height: 44px;
+    padding: 0 var(--espaco-2);
+    border: 0;
+    border-radius: var(--raio-item);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background-color: transparent;
+    cursor: pointer;
+    transition: background-color var(--duracao-media);
+}
+
+.tipo:hover {
+    background-color: var(--cor-selecionado);
+}
+
+.acoes {
+    display: inline-flex;
+    gap: 2px;
+}
+
+.texto {
+    display: block;
+    width: 100%;
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 0;
+    border-radius: 0 0 10px 10px;
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--cor-texto);
+    background: none;
+    resize: vertical;
+    field-sizing: content;
+}
+
+.texto:focus {
+    outline: none;
+}
+
+.texto::placeholder {
+    color: var(--cor-texto-auxiliar);
+}
+
+.bloco[data-tipo="subtitulo"] .texto {
+    font-family: var(--fonte-titulo);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.erro {
+    display: block;
+    padding: 0 var(--espaco-4) var(--espaco-3);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cor-erro);
+}
+
+.editor > .erro {
+    padding: 0;
+}
+
+/* Fica sobre a borda de baixo, no vão entre dois blocos. */
+.incluir {
+    position: absolute;
+    bottom: -23px;
+    left: 50%;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 26px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pilula);
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transform: translateX(-50%);
+    transition:
+        color var(--duracao-media),
+        background-color var(--duracao-media);
+}
+
+.incluir:hover {
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.bloco:last-child .incluir {
+    display: none;
+}

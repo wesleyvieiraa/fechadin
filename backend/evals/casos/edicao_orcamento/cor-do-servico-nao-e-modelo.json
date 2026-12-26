@@ -1,0 +1,61 @@
+{
+    "id": "cor-do-servico-nao-e-modelo",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "A cor da parede é do item, não do PDF.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Vinicius",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Pintura de parede",
+                    "quantidade": 3,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 12000
+                }
+            ],
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "desconto_centavos": 0,
+            "observacoes": ""
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "a parede vai ser azul, coloca isso na pintura",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["vinicius"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["pintura", "azul"],
+                        "quantidade": 3,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 12000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": 15,
+                "desconto_centavos": 0,
+                "observacoes": null,
+                "total_centavos": 36000
+            }
+        ]
+    }
+}

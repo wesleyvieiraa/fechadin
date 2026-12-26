@@ -281,6 +281,7 @@ export const buscar = async (empresaId: string, orcamentoId: string): Promise<Or
             status: orcamentos.status,
             conteudo: orcamentoVersoes.conteudo,
             pdf_chave: orcamentoVersoes.pdf_chave,
+            pdf_celular_chave: orcamentoVersoes.pdf_celular_chave,
             token: orcamentoVersoes.token,
             criado_em: orcamentos.criado_em,
         })
@@ -292,7 +293,7 @@ export const buscar = async (empresaId: string, orcamentoId: string): Promise<Or
         throw new ErroApi(404, "Orçamento não encontrado.");
     }
 
-    const { pdf_chave, token, criado_em, ...dados } = orcamento;
+    const { pdf_chave, pdf_celular_chave, token, criado_em, ...dados } = orcamento;
     const [temLink, eventos, versoes] = await Promise.all([
         FuncionalidadeUtil.pode(db, empresaId, ChaveFuncionalidade.LINK_APROVACAO),
         OrcamentoEventoUtil.listar(empresaId, orcamentoId),
@@ -303,6 +304,7 @@ export const buscar = async (empresaId: string, orcamentoId: string): Promise<Or
         ...dados,
         criado_em: criado_em.toISOString(),
         pdf_url: pdf_chave && (await ArmazenamentoUtil.assinarUrl(pdf_chave)),
+        pdf_celular_url: pdf_celular_chave && (await ArmazenamentoUtil.assinarUrl(pdf_celular_chave)),
         link_publico: temLink ? new URL(`/o/${token}`, env.APP_URL).href : null,
         eventos,
         versoes,

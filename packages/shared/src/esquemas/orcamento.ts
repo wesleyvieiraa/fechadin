@@ -5,6 +5,7 @@ import { esquemaClienteOrcamento } from "./cliente";
 import { esquemaCondicoesEmpresa } from "./dados-empresa";
 import { calcularValorItem } from "../orcamento";
 import { esquemaFiltrosListagem } from "./listagem";
+import { camposParcelamento, exigirParcelamentoCompleto } from "./parcelamento";
 
 const VALOR_MAXIMO_CENTAVOS = 10_000_000_000;
 
@@ -37,20 +38,23 @@ export const esquemaItemOrcamento = z
 
 export type DadosItemOrcamento = z.infer<typeof esquemaItemOrcamento>;
 
-export const esquemaOrcamento = z.object({
-    cliente: esquemaClienteOrcamento,
-    itens: z
-        .array(esquemaItemOrcamento)
-        .min(1, "Inclua pelo menos um item.")
-        .max(200, "Use até 200 itens por orçamento."),
-    desconto_centavos: z
-        .number("Informe o desconto.")
-        .int("Informe o desconto.")
-        .nonnegative("O desconto não pode ser negativo."),
-    pagamento: esquemaCondicoesEmpresa.shape.pagamento_padrao,
-    validade_dias: esquemaCondicoesEmpresa.shape.validade_padrao_dias,
-    observacoes: esquemaCondicoesEmpresa.shape.observacoes_padrao,
-});
+export const esquemaOrcamento = z
+    .object({
+        cliente: esquemaClienteOrcamento,
+        itens: z
+            .array(esquemaItemOrcamento)
+            .min(1, "Inclua pelo menos um item.")
+            .max(200, "Use até 200 itens por orçamento."),
+        desconto_centavos: z
+            .number("Informe o desconto.")
+            .int("Informe o desconto.")
+            .nonnegative("O desconto não pode ser negativo."),
+        pagamento: esquemaCondicoesEmpresa.shape.pagamento_padrao,
+        ...camposParcelamento,
+        validade_dias: esquemaCondicoesEmpresa.shape.validade_padrao_dias,
+        observacoes: esquemaCondicoesEmpresa.shape.observacoes_padrao,
+    })
+    .superRefine(exigirParcelamentoCompleto("parcelas", "acrescimo_percentual"));
 
 export type DadosOrcamento = z.infer<typeof esquemaOrcamento>;
 

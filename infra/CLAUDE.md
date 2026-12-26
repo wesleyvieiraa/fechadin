@@ -317,3 +317,9 @@ Antes do lançamento e a cada trimestre. A máquina nova pode ser um EC2 tempor�
 
 1. **CloudWatch:** o EC2 não publica disco nem memória sozinho. Instale o CloudWatch Agent com `disk_used_percent` (ponto de montagem `/`) e `mem_used_percent`, crie um alarme para cada (> 80 e > 90, 2 pontos de 5 min) ligado a um tópico SNS com e-mail, e acrescente `CloudWatchAgentServerPolicy` à IAM Role da instância. Métricas customizadas e alarmes podem sair do nível gratuito: confira o preço antes.
 2. **Script no cron do host** (sem custo): a cada 5 min, lê `df --output=pcent /` e `free` e, passando do limite, manda mensagem pelo bot do Telegram (`TELEGRAM_BOT_TOKEN`, para o chat de quem está de plantão). Guarde a hora do último aviso num arquivo, para não repetir a cada execução.
+
+## Blog: publicação e Search Console
+
+- **Ordem do primeiro deploy:** backend (com as migrations) antes da landing, que lê os posts da API durante o build.
+- **Publicação:** token fine-grained do GitHub, restrito ao repositório, com escrita em Actions, em `GITHUB_PUBLICACAO_TOKEN`; `GITHUB_REPOSITORIO` no formato `dono/repositorio`.
+- **Search Console:** ativar a Search Console API em um projeto do Google Cloud, criar uma conta de serviço com chave JSON e dar a ela acesso de leitura à propriedade no Search Console. `client_email` vai em `SEARCH_CONSOLE_EMAIL`, `private_key` em `SEARCH_CONSOLE_CHAVE_PRIVADA` (com os `\n`) e a propriedade, como `sc-domain:fechadin.com.br`, em `SEARCH_CONSOLE_PROPRIEDADE`.

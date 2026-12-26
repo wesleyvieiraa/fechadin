@@ -5,6 +5,7 @@ import {
     formatarCentavos,
     formatarDia,
     formatarQuantidade,
+    montarTextoPagamento,
 } from "@fechadin/shared";
 import { ChevronRight, Pencil } from "lucide-react";
 import { Link } from "react-router";
@@ -110,7 +111,7 @@ export default function FolhaOrcamento({ conteudo, clienteId, urlEdicao }: Props
             <dl className={styles.condicoes}>
                 <div>
                     <dt>Forma de pagamento</dt>
-                    <dd>{conteudo.pagamento}</dd>
+                    <dd>{montarTextoPagamento(conteudo)}</dd>
                 </div>
                 {conteudo.observacoes ? (
                     <div>

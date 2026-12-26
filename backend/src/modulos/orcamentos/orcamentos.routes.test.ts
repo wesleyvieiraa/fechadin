@@ -221,17 +221,42 @@ describe("PDF", () => {
 
         await processarFilaPdf();
 
-        const chave = `tenants/${empresa_id}/orcamentos/${id}/v1.pdf`;
+        const pasta = `tenants/${empresa_id}/orcamentos/${id}`;
 
-        expect([...arquivosEnviados.keys()]).toEqual([chave]);
-        expect((await chamar("GET", `/orcamentos/${id}`, tokenGratis)).json().pdf_url).toBe(
-            `https://arquivos.test/${chave}`,
-        );
+        expect([...arquivosEnviados.keys()]).toEqual([`${pasta}/v1.pdf`, `${pasta}/v1-celular.pdf`]);
+        expect((await chamar("GET", `/orcamentos/${id}`, tokenGratis)).json()).toMatchObject({
+            pdf_url: `https://arquivos.test/${pasta}/v1.pdf`,
+            pdf_celular_url: `https://arquivos.test/${pasta}/v1-celular.pdf`,
+        });
 
         await criar(tokenEssencial);
         await processarFilaPdf();
 
-        expect(paginasConvertidas.map((html) => html.includes('class="orc-marca-dagua"'))).toEqual([true, false]);
+        expect(paginasConvertidas.map((html) => html.includes('class="orc-marca-dagua"'))).toEqual([
+            true,
+            true,
+            false,
+            false,
+        ]);
+    });
+
+    it("gera a folha A4 e a de celular com o mesmo conteúdo", async () => {
+        await criar(tokenGratis);
+        await processarFilaPdf();
+
+        const [a4, celular] = paginasConvertidas as [string, string];
+
+        expect(a4).toContain("size: 210mm 297mm");
+        expect(a4).not.toContain("size: 108mm 192mm");
+        expect(celular).toContain("size: 108mm 192mm");
+
+        const extrairTexto = (html: string) =>
+            html
+                .split("</style>")
+                .at(-1)!
+                .replace(/<[^>]+>/g, " ");
+
+        expect(extrairTexto(celular)).toBe(extrairTexto(a4));
     });
 
     it("mostra os valores calculados e não interpreta HTML vindo do pedido", async () => {
@@ -277,6 +302,6 @@ describe("PDF", () => {
         await processarFilaPdf();
         await OrcamentoPdfUtil.renderizar(empresa_id, versao!.id);
 
-        expect(paginasConvertidas).toHaveLength(1);
+        expect(paginasConvertidas).toHaveLength(2);
     });
 });

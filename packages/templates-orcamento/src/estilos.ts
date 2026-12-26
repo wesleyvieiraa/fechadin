@@ -1,12 +1,55 @@
+import { FormatoPdf } from "@fechadin/shared";
+
+import { calcularAlturaUtil, MEDIDAS_FOLHA } from "./folhas";
+
+/** Muda só o que não cabe na folha de celular; vem depois dos layouts para valer sobre eles. */
+const ESTILOS_CELULAR = `
+.orc-celular { font-size: 12.5pt; }
+.orc-celular .orc-corpo { gap: 6mm; padding: 6mm 7mm 8mm; }
+.orc-celular .orc-topo { flex-direction: column; align-items: stretch; gap: 4mm; padding: 7mm; }
+.orc-celular .orc-marca { flex-direction: column; align-items: flex-start; gap: 3mm; }
+.orc-celular .orc-logo { max-width: 50mm; max-height: 20mm; }
+.orc-celular .orc-empresa { font-size: 19pt; }
+.orc-celular .orc-contato { font-size: 11pt; }
+.orc-celular .orc-ladodireito { text-align: left; }
+.orc-celular .orc-identificacao { display: flex; align-items: baseline; justify-content: space-between; gap: 4mm; text-align: left; }
+.orc-celular .orc-identificacao h1 { font-size: 13pt; }
+.orc-celular .orc-rotulo { font-size: 11pt; }
+.orc-celular .orc-destaque { font-size: 15pt; }
+.orc-celular .orc-dados { flex-direction: column; gap: 3mm; }
+.orc-celular .orc-datas { text-align: left; }
+.orc-celular .orc-item { flex-direction: column; align-items: stretch; gap: 2mm; }
+.orc-celular .orc-item-descricao { font-size: 13pt; }
+.orc-celular .orc-item-conta { margin-top: 0.5mm; font-size: 11.5pt; }
+.orc-celular .orc-item .orc-valor { font-size: 15pt; }
+.orc-celular .orc-totais { align-self: stretch; width: auto; }
+.orc-celular .orc-totais .orc-total { font-size: 19pt; }
+.orc-celular .orc-total dt { font-size: 14pt; }
+.orc-celular .orc-assinaturas { flex-direction: column; gap: 18mm; margin-top: 16mm; }
+.orc-celular .orc-assinaturas p { flex: none; font-size: 11pt; }
+.orc-celular .orc-marca-dagua span { font-size: 46pt; }
+
+.orc-celular.orc-moderno .orc-item { padding: 4mm; }
+.orc-celular.orc-moderno .orc-total { padding: 3.5mm 4mm; }
+.orc-celular.orc-classico .orc-topo, .orc-celular.orc-catalogo .orc-topo { margin: 0 7mm; padding: 7mm 0 5mm; }
+.orc-celular.orc-classico .orc-item, .orc-celular.orc-minimalista .orc-item { padding-bottom: 3mm; border-bottom: 0.3mm solid #bdbcb6; }
+.orc-celular.orc-minimalista .orc-topo { padding: 10mm 9mm 4mm; }
+.orc-celular.orc-minimalista .orc-corpo { gap: 7mm; padding: 4mm 9mm 8mm; }
+.orc-celular.orc-catalogo .orc-foto { width: 100%; height: auto; max-height: 110mm; }
+`;
+
 /**
  * Folha de estilo do orçamento, igual na tela e no PDF. Quem renderiza precisa carregar a fonte `familia`.
  * Usa as variáveis de cor definidas em `TemplateOrcamento`; sem `--orc-secundaria`, valem os tons neutros.
  * No PDF, `@page` cria a margem das páginas seguintes; a primeira começa colada no topo por causa da faixa.
  */
-export const montarEstilos = (familia: string): string => `
-@page { size: A4; margin: 14mm 0 16mm; @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 400 9pt '${familia}', sans-serif; color: #66686f; padding-right: 14mm; } }
+export const montarEstilos = (familia: string, formato: FormatoPdf): string => {
+    const folha = MEDIDAS_FOLHA[formato];
+
+    return `
+@page { size: ${folha.largura}mm ${folha.altura}mm; margin: ${folha.margem_topo}mm 0 ${folha.margem_base}mm; @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 400 9pt '${familia}', sans-serif; color: #66686f; padding-right: ${folha.margem_lateral}mm; } }
 @page :first { margin-top: 0; }
-.orc { position: relative; box-sizing: border-box; width: 210mm; background: #ffffff; color: #1a1b1f; font: 400 11.5pt/1.4 '${familia}', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow-wrap: anywhere; }
+.orc { position: relative; box-sizing: border-box; width: ${folha.largura}mm; background: #ffffff; color: #1a1b1f; font: 400 11.5pt/1.4 '${familia}', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; overflow-wrap: anywhere; }
 .orc *, .orc *::before, .orc *::after { box-sizing: border-box; }
 .orc p, .orc h1, .orc h2, .orc table, .orc ul, .orc dl, .orc dd { margin: 0; padding: 0; }
 .orc ul { list-style: none; }
@@ -49,7 +92,7 @@ export const montarEstilos = (familia: string): string => `
 .orc-marca-dagua { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; overflow: hidden; pointer-events: none; }
 .orc-marca-dagua span { font-size: 86pt; font-weight: 700; color: #1a1b1f; opacity: 0.07; transform: rotate(-32deg); white-space: nowrap; }
 .orc-assinatura { font-size: 10pt; color: #66686f; text-align: center; break-inside: avoid; }
-@media print { .orc-marca-dagua { position: fixed; height: 267mm; } }
+@media print { .orc-marca-dagua { position: fixed; height: ${calcularAlturaUtil(folha)}mm; } }
 
 .orc-moderno .orc-topo { padding: 11mm 14mm; color: var(--orc-sobre-cor); background: var(--orc-cor); }
 .orc-moderno .orc-logo { padding: 2mm; border-radius: 2.5mm; background: #ffffff; }
@@ -81,4 +124,5 @@ export const montarEstilos = (familia: string): string => `
 .orc-catalogo .orc-total { margin-top: 1mm; padding: 2.5mm 4mm; border-radius: 2.5mm; color: var(--orc-sobre-secundaria, inherit); background: var(--orc-secundaria, transparent); }
 .orc-catalogo .orc-item-descricao { font-size: 13pt; }
 .orc-catalogo .orc-item-conta { margin-top: 1.5mm; font-size: 11pt; }
-`;
+${formato === FormatoPdf.CELULAR ? ESTILOS_CELULAR : ""}`;
+};

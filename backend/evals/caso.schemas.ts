@@ -1,4 +1,4 @@
-import { TarefaIa, TipoMidia } from "@fechadin/shared";
+import { esquemaTemplate, TarefaIa, TipoMidia } from "@fechadin/shared";
 import { z } from "zod";
 
 /**
@@ -43,6 +43,8 @@ const esquemaOrcamentoEsperado = z.object({
     }),
     itens: z.array(esquemaItemEsperado),
     pagamento: esquemaTermos,
+    parcelas: z.number().int().nullable().default(null),
+    acrescimo_percentual: z.number().nullable().default(null),
     validade_dias: z.number().int().nullable(),
     observacoes: esquemaTermos,
     desconto_centavos: z.number().int().nonnegative(),
@@ -67,6 +69,8 @@ const esquemaOrcamentoAtual = z.object({
     desconto_centavos: z.number().int().nonnegative(),
     desconto_percentual: z.number().positive().max(100).nullable(),
     pagamento: z.string().nullable(),
+    parcelas: z.number().int().nullable().default(null),
+    acrescimo_percentual: z.number().nullable().default(null),
     validade_dias: z.number().int().nullable(),
     observacoes: z.string(),
 });
@@ -78,7 +82,17 @@ const base = {
     objetivo: z.string().min(1),
     historico: z.array(esquemaAnterior).default([]),
     mensagens: z.array(esquemaMensagem).min(1),
+    /** Mudança já proposta, à espera da resposta. */
+    proposta_modelo: esquemaTemplate.partial().nullable().default(null),
 };
+
+/** O que a IA deve entender sobre a aparência do PDF. Nas cores, `valor` ausente aceita qualquer código válido. */
+const modelo = z
+    .object({
+        proposta: z.enum(["nada", "confirma", "recusa"]).default("nada"),
+        mudancas: z.array(z.object({ campo: z.string().min(1), valor: z.string().optional() })).default([]),
+    })
+    .default({ proposta: "nada", mudancas: [] });
 
 /** Se a IA deve perguntar algo; reprova tanto a pergunta que falta quanto a que sobra. */
 const pergunta = z.boolean().default(false);
@@ -87,7 +101,12 @@ export const esquemaCasoExtracao = z
     .object({
         ...base,
         tarefa: z.literal(TarefaIa.EXTRACAO_ORCAMENTO),
-        esperado: z.object({ tem_pedido: z.boolean(), orcamentos: z.array(esquemaOrcamentoEsperado), pergunta }),
+        esperado: z.object({
+            tem_pedido: z.boolean(),
+            orcamentos: z.array(esquemaOrcamentoEsperado),
+            pergunta,
+            modelo,
+        }),
     })
     .refine(({ esperado }) => esperado.tem_pedido === esperado.orcamentos.length > 0, {
         message: "esperado.orcamentos é obrigatório quando tem_pedido é true, e vazio quando é false.",
@@ -106,6 +125,7 @@ export const esquemaCasoEdicao = z
             /** Números que a confirmação escolhe; vazio vale por todos. */
             confirmados: z.array(z.number().int().positive()).default([]),
             pergunta,
+            modelo,
         }),
     })
     .refine(({ esperado }) => (esperado.intencao === "alterar") === esperado.orcamentos.length > 0, {

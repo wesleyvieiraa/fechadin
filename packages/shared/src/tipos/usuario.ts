@@ -26,6 +26,8 @@ export type UsuarioLogado = {
     bloqueio_manual: boolean;
     /** `true` até a pessoa terminar o assistente inicial ou deixar para depois. */
     assistente_pendente: boolean;
+    /** A senha foi gerada pelo sistema; nada pode ser alterado até a pessoa criar a dela. */
+    senha_provisoria: boolean;
     /** Documentos com versão nova que o usuário ainda não aceitou; a plataforma só libera depois do aceite. */
     documentos_pendentes: DocumentoLegal[];
     /** Preenchido só na sessão aberta pelo admin; `null` no login do próprio usuário. */

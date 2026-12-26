@@ -23,7 +23,7 @@ const PASSOS = [
     {
         titulo: "Mande o pedido no WhatsApp",
         texto: "Fale com o número do FechaDin do seu próprio celular. Escreva, grave um áudio, mande foto, PDF ou link. Pode mandar em várias mensagens.",
-        exemplo: '"Orçamento pro seu Jorge: trocar 12 tomadas a 35 e instalar 2 luminárias a 60."',
+        exemplo: '"Orçamento pro seu Jorge: formatar 2 computadores a 120 e instalar a impressora, 80."',
     },
     {
         titulo: "Confira o resumo",
@@ -33,7 +33,7 @@ const PASSOS = [
     {
         titulo: "Receba o PDF e o link",
         texto: "Confirmou, chega o PDF com a sua marca e o link de aprovação. Encaminhe para o cliente pelo WhatsApp, do jeito que você já faz.",
-        exemplo: 'Quer mudar algo depois? Responda "muda a tomada para 40" e sai uma versão nova.',
+        exemplo: 'Quer mudar algo depois? Responda "muda a impressora para 90" e sai uma versão nova.',
     },
     {
         titulo: "Seu cliente aprova",
@@ -118,7 +118,7 @@ export default function ComoFuncionaPage() {
                         <h2>Quer ver como fica antes?</h2>
                         <p>
                             Monte um orçamento no <Link href="/gerador-de-orcamento/">gerador grátis</Link>, sem
-                            cadastro, ou baixe um dos <Link href="/modelos/">modelos de orçamento por ramo</Link>.
+                            cadastro, ou baixe um dos <Link href="/modelos/">modelos de orçamento por profissão</Link>.
                         </p>
                     </div>
                 </section>

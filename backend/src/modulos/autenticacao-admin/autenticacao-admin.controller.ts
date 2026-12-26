@@ -1,13 +1,12 @@
 import { esquemaCodigoAdmin, esquemaLoginAdmin } from "@fechadin/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
-import { db } from "../../db/conexao";
 import { limitarTentativas, limparTentativas, obterIp } from "../../utils/requisicao";
 import { gerarHashSha256 } from "../../utils/seguranca";
 import { validarRequest } from "../../utils/validacao";
-import * as AuditoriaUtil from "../auditorias/auditoria.util";
 import * as AdministradorUtil from "./administrador.util";
 import * as LoginPendenteUtil from "./login-pendente.util";
+import * as NavegadorConfiavelUtil from "./navegador-confiavel.util";
 import * as SessaoAdminUtil from "./sessao-admin.util";
 
 const JANELA_TENTATIVAS_SEGUNDOS = 15 * 60;
@@ -15,7 +14,10 @@ const MAXIMO_TENTATIVAS_IP = 30;
 const MAXIMO_TENTATIVAS_EMAIL = 10;
 const MAXIMO_TENTATIVAS_CODIGO = 10;
 
-/** Primeira etapa: confere e-mail e senha e libera a conferência do código, sem abrir a sessão. */
+/**
+ * Primeira etapa: confere e-mail e senha. No navegador confiável abre a sessão e responde 200 com o administrador;
+ * nos outros libera a conferência do código e responde 204.
+ */
 export const login = async (request: FastifyRequest, reply: FastifyReply) => {
     const dados = validarRequest(esquemaLoginAdmin, request.body);
     const ip = obterIp(request);
@@ -25,9 +27,26 @@ export const login = async (request: FastifyRequest, reply: FastifyReply) => {
     await limitarTentativas(chaveEmail, MAXIMO_TENTATIVAS_EMAIL, JANELA_TENTATIVAS_SEGUNDOS);
 
     const administradorId = await AdministradorUtil.conferirCredenciais(dados);
-    const token = await LoginPendenteUtil.criar(administradorId);
+    const administrador = await NavegadorConfiavelUtil.buscarAdministrador(
+        administradorId,
+        request.cookies[NavegadorConfiavelUtil.COOKIE_NAVEGADOR_CONFIAVEL],
+    );
 
     await limparTentativas(chaveEmail);
+
+    if (administrador) {
+        const tokenSessao = await SessaoAdminUtil.abrir(
+            administrador.id,
+            ip,
+            request.cookies[SessaoAdminUtil.COOKIE_SESSAO],
+        );
+
+        return reply
+            .setCookie(SessaoAdminUtil.COOKIE_SESSAO, tokenSessao, SessaoAdminUtil.OPCOES_COOKIE)
+            .send(administrador);
+    }
+
+    const token = await LoginPendenteUtil.criar(administradorId);
 
     return reply
         .setCookie(LoginPendenteUtil.COOKIE_LOGIN_PENDENTE, token, LoginPendenteUtil.OPCOES_COOKIE)
@@ -35,9 +54,9 @@ export const login = async (request: FastifyRequest, reply: FastifyReply) => {
         .send();
 };
 
-/** Segunda etapa: confere o código de quem já passou pela senha e abre a sessão. */
+/** Segunda etapa: confere o código de quem já passou pela senha, abre a sessão e, se pedido, confia no navegador. */
 export const confirmarCodigo = async (request: FastifyRequest, reply: FastifyReply) => {
-    const { codigo_2fa } = validarRequest(esquemaCodigoAdmin, request.body);
+    const { codigo_2fa, confiar_navegador } = validarRequest(esquemaCodigoAdmin, request.body);
     const ip = obterIp(request);
     const tokenPendente = request.cookies[LoginPendenteUtil.COOKIE_LOGIN_PENDENTE];
     const administradorId = await LoginPendenteUtil.buscarAdministradorId(tokenPendente);
@@ -48,18 +67,20 @@ export const confirmarCodigo = async (request: FastifyRequest, reply: FastifyRep
 
     const administrador = await AdministradorUtil.conferirCodigo2fa(administradorId, codigo_2fa);
 
-    await AuditoriaUtil.registrar(db, {
-        administrador_id: administrador.id,
-        acao: "entrar",
-        entidade: "administradores",
-        entidade_id: administrador.id,
-        ip,
-    });
     await limparTentativas(chaveCodigo);
     await LoginPendenteUtil.encerrar(tokenPendente);
-    await SessaoAdminUtil.encerrar(request.cookies[SessaoAdminUtil.COOKIE_SESSAO]);
 
-    const token = await SessaoAdminUtil.criar(administrador.id);
+    const token = await SessaoAdminUtil.abrir(administrador.id, ip, request.cookies[SessaoAdminUtil.COOKIE_SESSAO]);
+
+    if (confiar_navegador) {
+        await NavegadorConfiavelUtil.encerrar(request.cookies[NavegadorConfiavelUtil.COOKIE_NAVEGADOR_CONFIAVEL]);
+
+        reply.setCookie(
+            NavegadorConfiavelUtil.COOKIE_NAVEGADOR_CONFIAVEL,
+            await NavegadorConfiavelUtil.criar(administrador.id),
+            NavegadorConfiavelUtil.OPCOES_COOKIE,
+        );
+    }
 
     return reply
         .clearCookie(LoginPendenteUtil.COOKIE_LOGIN_PENDENTE, LoginPendenteUtil.OPCOES_COOKIE)

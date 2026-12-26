@@ -1,5 +1,5 @@
 import type { DadosPlano, FiltrosPlanos } from "@fechadin/shared";
-import { asc } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -16,6 +16,7 @@ const PLANO: DadosPlano = {
     orcamentos_por_dia: null,
     orcamentos_por_mes: 60,
     funcionalidades: ["link_aprovacao", "sem_marca_dagua"],
+    mais_vendido: false,
 };
 
 const FILTROS: FiltrosPlanos = {
@@ -124,7 +125,7 @@ describe("criação", () => {
         });
 
         expect(resposta.statusCode).toBe(422);
-        expect(resposta.json().errors).toHaveLength(4);
+        expect(resposta.json().errors).toHaveLength(5);
     });
 
     it("aceita cota por dia e exige pelo menos um limite", async () => {
@@ -211,6 +212,40 @@ describe("edição", () => {
 
         expect((await enviar("GET", caminho)).statusCode).toBe(404);
         expect((await enviar("PATCH", caminho, PLANO)).statusCode).toBe(404);
+    });
+});
+
+describe("mais vendido", () => {
+    const listarMarcados = async () => {
+        const marcados = await db.select({ nome: planos.nome }).from(planos).where(eq(planos.mais_vendido, true));
+
+        return marcados.map(({ nome }) => nome);
+    };
+
+    it("passa a marcação para o último plano marcado, na criação e na edição", async () => {
+        const essencial = await criarPlano({ mais_vendido: true });
+
+        expect(essencial.mais_vendido).toBe(true);
+
+        await criarPlano({ nome: "Profissional", mais_vendido: true });
+        expect(await listarMarcados()).toEqual(["Profissional"]);
+
+        const editado = await enviar("PATCH", `/${essencial.id}`, { ...PLANO, mais_vendido: true });
+
+        expect(editado.json().mais_vendido).toBe(true);
+        expect(await listarMarcados()).toEqual(["Essencial"]);
+    });
+
+    it("não cria versão ao marcar e desmarcar, e chega às opções do cadastro", async () => {
+        const plano = await criarPlano();
+        const marcado = await enviar("PATCH", `/${plano.id}`, { ...PLANO, mais_vendido: true });
+        const opcoes = await app.inject({ url: "/web/cadastro/opcoes" });
+
+        expect(marcado.json().versoes).toHaveLength(1);
+        expect(opcoes.json().planos[0]).toMatchObject({ nome: "Essencial", mais_vendido: true });
+
+        await enviar("PATCH", `/${plano.id}`, PLANO);
+        expect(await listarMarcados()).toEqual([]);
     });
 });
 

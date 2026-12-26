@@ -5,6 +5,8 @@ import { io, type Socket } from "socket.io-client";
 
 import * as NotificacaoCrud from "../crud/notificacao.crud";
 import { alertaErroApi } from "../utils/alerts";
+import { chavesAtendimento } from "./atendimento.queries";
+import { chavesBlog } from "./blog.queries";
 import { CHAVE_PAINEL } from "./painel.queries";
 import { Constants } from "../utils/Constants";
 
@@ -74,6 +76,8 @@ export const useTempoRealAdmin = () => {
         // Avisos enviados enquanto não havia conexão se perdem.
         socket.on("connect", () => {
             void queryClient.invalidateQueries({ queryKey: chavesNotificacao.caixa });
+            void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });
+            void queryClient.invalidateQueries({ queryKey: chavesBlog.todos });
             void queryClient.invalidateQueries({ queryKey: CHAVE_PAINEL });
         });
         socket.on("notificacao.criada", async ({ notificacao_id }) => {
@@ -83,6 +87,10 @@ export const useTempoRealAdmin = () => {
                 ouvinte(notificacao_id);
             }
         });
+        socket.on("atendimento.atualizado", () => {
+            void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });
+        });
+        socket.on("blog.atualizado", () => void queryClient.invalidateQueries({ queryKey: chavesBlog.todos }));
         socket.on("painel.atualizado", () => void queryClient.invalidateQueries({ queryKey: CHAVE_PAINEL }));
 
         return () => {

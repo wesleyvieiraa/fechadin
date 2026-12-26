@@ -3,6 +3,7 @@ import { z } from "zod";
 import { limparDocumento, validarDocumento } from "../documentos";
 import { UFS } from "../estados";
 import { extrairDigitos } from "../telefone";
+import { camposParcelamento, exigirParcelamentoCompleto } from "./parcelamento";
 import { camposRamo, exigirRamoOutro } from "./ramo";
 
 const textoOpcional = (maximo: number) => z.string().trim().max(maximo, `Use até ${maximo} caracteres.`);
@@ -47,18 +48,22 @@ export const esquemaContatoEmpresa = z.object({
 
 export type DadosContatoEmpresa = z.infer<typeof esquemaContatoEmpresa>;
 
-export const esquemaCondicoesEmpresa = z.object({
-    pagamento_padrao: z
-        .string()
-        .trim()
-        .min(1, "Informe como você costuma receber.")
-        .max(200, "Use até 200 caracteres."),
-    validade_padrao_dias: z
-        .number("Informe a validade em dias.")
-        .int("Informe a validade em dias.")
-        .min(1, "Use pelo menos 1 dia.")
-        .max(365, "Use até 365 dias."),
-    observacoes_padrao: textoOpcional(1000),
-});
+export const esquemaCondicoesEmpresa = z
+    .object({
+        pagamento_padrao: z
+            .string()
+            .trim()
+            .min(1, "Informe como você costuma receber.")
+            .max(200, "Use até 200 caracteres."),
+        parcelas_padrao: camposParcelamento.parcelas,
+        acrescimo_padrao_percentual: camposParcelamento.acrescimo_percentual,
+        validade_padrao_dias: z
+            .number("Informe a validade em dias.")
+            .int("Informe a validade em dias.")
+            .min(1, "Use pelo menos 1 dia.")
+            .max(365, "Use até 365 dias."),
+        observacoes_padrao: textoOpcional(1000),
+    })
+    .superRefine(exigirParcelamentoCompleto("parcelas_padrao", "acrescimo_padrao_percentual"));
 
 export type DadosCondicoesEmpresa = z.infer<typeof esquemaCondicoesEmpresa>;

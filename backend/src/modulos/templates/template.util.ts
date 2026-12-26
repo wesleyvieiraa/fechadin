@@ -3,9 +3,9 @@ import {
     CAMPOS_VISIVEIS_PADRAO,
     ChaveFuncionalidade,
     COR_PADRAO_MARCA,
-    type DadosCorTemplate,
     type DadosTemplate,
     FonteTemplate,
+    FormatoPdf,
     LayoutTemplate,
     type TemplateEmpresa,
 } from "@fechadin/shared";
@@ -41,6 +41,7 @@ export const buscarVigente = async (empresaId: string) => {
         cor_secundaria,
         fonte,
         campos_visiveis,
+        formato_envio: template?.formato_envio ?? FormatoPdf.CELULAR,
         logo_chave: template?.logo_chave ?? null,
         personalizavel,
         com_marca_dagua: !semMarcaDagua,
@@ -54,7 +55,7 @@ export const buscar = async (empresaId: string): Promise<TemplateEmpresa> => {
 };
 
 /** Grava só os campos recebidos; vale para os PDFs gerados daqui em diante. */
-export const salvar = async (empresaId: string, dados: DadosTemplate | DadosCorTemplate) => {
+export const salvar = async (empresaId: string, dados: Partial<DadosTemplate>) => {
     await db
         .insert(templates)
         .values({ empresa_id: empresaId, ...dados })

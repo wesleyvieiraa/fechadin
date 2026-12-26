@@ -10,13 +10,15 @@ import Modal from "../../../components/Modal";
 import { useExcluirConta } from "../../../queries/privacidade.queries";
 import styles from "../../../styles/PrivacidadeAjustes.module.css";
 import { extrairMensagemErro } from "../../../utils/alerts";
+import * as RascunhoUtil from "../../../utils/rascunho";
+import AcaoBaixarDados from "./AcaoBaixarDados";
 
 type PropsModalExcluirConta = {
+    usuarioId: string;
     aoFechar: () => void;
-    aoExcluir: () => void;
 };
 
-export default function ModalExcluirConta({ aoFechar, aoExcluir }: PropsModalExcluirConta) {
+export default function ModalExcluirConta({ usuarioId, aoFechar }: PropsModalExcluirConta) {
     const idFormulario = useId();
     const excluirConta = useExcluirConta();
 
@@ -25,7 +27,13 @@ export default function ModalExcluirConta({ aoFechar, aoExcluir }: PropsModalExc
         defaultValues: { senha: "" },
     });
 
-    const enviar = formulario.handleSubmit((dados) => excluirConta.mutate(dados, { onSuccess: aoExcluir }));
+    /** Recarrega a página para não sobrar nada da conta na memória do navegador. */
+    const sair = () => {
+        RascunhoUtil.limparUsuario(usuarioId);
+        window.location.replace("/entrar?conta_excluida=1");
+    };
+
+    const enviar = formulario.handleSubmit((dados) => excluirConta.mutate(dados, { onSuccess: sair }));
 
     // Depois do sucesso, o botão segue ocupado até a página recarregar.
     const ocupado = excluirConta.isPending || excluirConta.isSuccess;
@@ -53,6 +61,7 @@ export default function ModalExcluirConta({ aoFechar, aoExcluir }: PropsModalExc
         >
             <form id={idFormulario} className={styles.formulario} onSubmit={(evento) => void enviar(evento)} noValidate>
                 <p>Tudo é apagado agora e não dá para desfazer. Se quiser guardar uma cópia, baixe seus dados antes.</p>
+                <AcaoBaixarDados />
                 <CampoTexto
                     controle={formulario.control}
                     nome="senha"

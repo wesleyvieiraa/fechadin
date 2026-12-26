@@ -38,7 +38,7 @@ src/
 └── app/
     ├── components/     # Design system e componentes compartilhados   → components/CLAUDE.md
     ├── crud/           # Funções de chamada à API, uma por endpoint     → crud/CLAUDE.md
-    ├── hooks/          # Hooks de UI que não são de dados (useDebounce, useRascunho)
+    ├── hooks/          # Hooks de UI que não são de dados (useContagem, useDebounce, useRascunho)
     ├── pages/          # Telas: auth/, publico/, home/<modulo>/          → pages/CLAUDE.md
     ├── queries/        # TanStack Query: chaves, hooks, invalidação      → queries/CLAUDE.md
     ├── router/         # Rotas.tsx (guarda de sessão, lazy loading)
@@ -90,7 +90,7 @@ Nunca `useEffect` + `useState` para buscar dado da API: use o hook de `queries/`
 
 - `useUsuarioLogado()` (`GET /web/sessao`) é a fonte da sessão: `null` sem login. `router/Rotas.tsx` é o guarda e depois do login volta à página pedida.
 - Um 401 em qualquer chamada limpa a sessão local (interceptor em `crud/api.ts`); entrada e saída usam `definirSessao` de `queries/sessao.ts`.
-- `/entrar` tem duas formas: e-mail e senha, ou código no WhatsApp. `/redefinir-senha` manda o código por e-mail ou WhatsApp e usa o mesmo `FormularioCodigo`, com o campo da senha nova.
+- `/entrar` tem duas formas: e-mail e senha, ou código no WhatsApp. `/redefinir-senha` manda o código por e-mail ou WhatsApp com o mesmo `FormularioCodigo`; o código conferido devolve um token de uso único, e o `FormularioSenhaNova` troca a senha com ele. A contagem do reenvio (`useContagem`) só mostra o `aguardar_segundos` do servidor, que também vem no 429.
 
 ## Design
 

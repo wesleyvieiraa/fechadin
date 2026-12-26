@@ -15,6 +15,8 @@ export type Plano = {
     id: string;
     nome: string;
     arquivado_em: string | null;
+    /** Mostra o selo "Mais vendido"; no máximo um plano por vez. */
+    mais_vendido: boolean;
     /** Versão mais recente, a que vale para novas assinaturas. */
     versao_atual: PlanoVersao;
 };
@@ -25,7 +27,7 @@ export type PlanoDetalhado = Plano & {
 };
 
 /** Plano oferecido no cadastro da landing. */
-export type PlanoPublico = Pick<Plano, "id" | "nome"> &
+export type PlanoPublico = Pick<Plano, "id" | "nome" | "mais_vendido"> &
     Pick<PlanoVersao, "preco_centavos" | "orcamentos_por_dia" | "orcamentos_por_mes" | "funcionalidades">;
 
 export type OpcoesCadastro = {

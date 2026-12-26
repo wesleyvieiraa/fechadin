@@ -10,6 +10,7 @@ import FaixaSuporte from "./FaixaSuporte";
 import MenuPrincipal from "./MenuPrincipal";
 import PainelPage from "./painel/PainelPage";
 
+const AjudaPage = lazy(() => import("./ajuda/AjudaPage"));
 const AjustesPage = lazy(() => import("./ajustes/AjustesPage"));
 const ClientesPage = lazy(() => import("./clientes/ClientesPage"));
 const OrcamentosPage = lazy(() => import("./orcamentos/OrcamentosPage"));
@@ -20,8 +21,9 @@ export default function HomePage({ usuario }: { usuario: UsuarioLogado }) {
     const telaEdicao = useMatch("/orcamentos/:orcamentoId/editar");
     const telaCliente = useMatch("/clientes/:clienteId");
     const telaAjuste = useMatch("/ajustes/:secao");
+    const telaAjuda = useMatch("/ajuda/:atendimentoId");
     const telaAssinatura = telaAjuste?.params.secao === "assinatura";
-    const telaInterna = [telaOrcamento, telaEdicao, telaCliente, telaAjuste].some((tela) => tela !== null);
+    const telaInterna = [telaOrcamento, telaEdicao, telaCliente, telaAjuste, telaAjuda].some((tela) => tela !== null);
 
     useTempoReal();
 
@@ -39,6 +41,7 @@ export default function HomePage({ usuario }: { usuario: UsuarioLogado }) {
                             <Route path="/orcamentos/*" element={<OrcamentosPage usuarioId={usuario.id} />} />
                             <Route path="/clientes/*" element={<ClientesPage />} />
                             <Route path="/ajustes/*" element={<AjustesPage usuario={usuario} />} />
+                            <Route path="/ajuda/*" element={<AjudaPage usuario={usuario} />} />
                             <Route path="*" element={<Navigate to="/" replace />} />
                         </Routes>
                     </Suspense>

@@ -16,6 +16,7 @@ import Aviso from "../../../components/Aviso";
 import Botao from "../../../components/Botao";
 import BarraAcoes from "../../../components/BarraAcoes";
 import CampoNumero from "../../../components/CampoNumero";
+import CampoPercentual from "../../../components/CampoPercentual";
 import CampoTexto from "../../../components/CampoTexto";
 import CampoTextoLongo from "../../../components/CampoTextoLongo";
 import Folha from "../../../components/Folha";
@@ -25,6 +26,7 @@ import { extrairMensagemErro } from "../../../utils/alerts";
 import * as RascunhoUtil from "../../../utils/rascunho";
 import ItensOrcamento from "./ItensOrcamento";
 import ResumoTotais from "./ResumoTotais";
+import ValorParcela from "./ValorParcela";
 
 type PropsFormularioOrcamento = {
     titulo: string;
@@ -139,7 +141,22 @@ export default function FormularioOrcamento({
                             autoComplete="off"
                         />
                         <CampoNumero controle={formulario.control} nome="validade_dias" rotulo="Validade, em dias" />
+                        <CampoNumero
+                            controle={formulario.control}
+                            nome="parcelas"
+                            rotulo="Parcelas no cartão (opcional)"
+                            textoApoio="Divide o total do orçamento."
+                            placeholder="Ex.: 12"
+                        />
+                        <CampoPercentual
+                            controle={formulario.control}
+                            nome="acrescimo_percentual"
+                            rotulo="Acréscimo no parcelado, em %"
+                            textoApoio="Quanto o total aumenta. Use 0 para sem juros."
+                            placeholder="Ex.: 10"
+                        />
                     </div>
+                    <ValorParcela controle={formulario.control} />
                     <CampoTextoLongo
                         controle={formulario.control}
                         nome="observacoes"

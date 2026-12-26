@@ -172,40 +172,45 @@
     white-space: nowrap;
 }
 
-.ramos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--espaco-3);
+.pedidos {
+    display: grid;
+    gap: var(--espaco-8) var(--espaco-6);
     margin: 0;
     padding: 0;
     list-style: none;
 }
 
-.ramos a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 48px;
-    padding: 0 var(--espaco-5);
-    border: 1px solid var(--cor-borda);
-    border-radius: var(--raio-pilula);
-    font-weight: 600;
-    color: var(--cor-texto);
-    text-decoration: none;
-    background-color: var(--cor-superficie);
-    transition:
-        border-color var(--duracao-rapida),
-        background-color var(--duracao-rapida);
+.pedidos li {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
 }
 
-.ramos a:hover {
-    border-color: var(--cor-primaria);
-    color: var(--cor-texto);
+.pedidos q {
+    flex: 1;
+    padding: var(--espaco-4) var(--espaco-5);
+    border-radius: 16px 16px 4px;
+    font-size: 18px;
+    background-color: var(--verde-100);
+    quotes: none;
 }
 
-.ramos .ramoGerador {
-    border-style: dashed;
-    border-color: var(--cor-primaria);
-    background-color: transparent;
+.pedidos p {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--espaco-4);
+    padding-top: var(--espaco-3);
+    border-top: 2px dashed var(--cor-picote);
+    color: var(--cor-texto-secundario);
+}
+
+.pedidos strong {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-dinheiro);
 }
 
 .maisDetalhes {
@@ -219,6 +224,10 @@
 
     .passos {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .pedidos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
     .beneficios {

@@ -9,8 +9,15 @@ export class ErroApi extends Error {
     readonly mensagens: string[];
     /** Preenchida quando o bloqueio é do plano, para o front oferecer a mudança. */
     readonly funcionalidade?: ChaveFuncionalidade;
+    /** Preenchida quando o bloqueio é por tempo, para o front mostrar a contagem. */
+    readonly aguardarSegundos?: number;
 
-    constructor(status: number, mensagens: string | string[], funcionalidade?: ChaveFuncionalidade) {
+    constructor(
+        status: number,
+        mensagens: string | string[],
+        funcionalidade?: ChaveFuncionalidade,
+        aguardarSegundos?: number,
+    ) {
         const listaMensagens = Array.isArray(mensagens) ? mensagens : [mensagens];
 
         super(listaMensagens[0]);
@@ -18,6 +25,7 @@ export class ErroApi extends Error {
         this.status = status;
         this.mensagens = listaMensagens;
         this.funcionalidade = funcionalidade;
+        this.aguardarSegundos = aguardarSegundos;
     }
 }
 
@@ -35,7 +43,11 @@ export const tratarErro = (erro: FastifyError | ErroApi, request: FastifyRequest
             MonitoramentoUtil.capturarErro(erro.cause ?? erro, { rota: request.routeOptions.url });
         }
 
-        return reply.status(erro.status).send({ errors: erro.mensagens, funcionalidade: erro.funcionalidade });
+        return reply.status(erro.status).send({
+            errors: erro.mensagens,
+            funcionalidade: erro.funcionalidade,
+            aguardar_segundos: erro.aguardarSegundos,
+        });
     }
 
     if (erro.statusCode && erro.statusCode < 500) {

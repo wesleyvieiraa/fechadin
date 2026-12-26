@@ -74,6 +74,16 @@ export const PERMISSOES_ADMIN: Record<PermissaoAdmin, DescricaoPermissao> = {
         tipo: FUNCIONALIDADE,
         requer: PermissaoAdmin.CLIENTES_VISUALIZAR,
     },
+    "atendimentos.visualizar": {
+        rotulo: "Ver os pedidos de suporte, problemas e sugestões",
+        tipo: PAGINA,
+        requer: null,
+    },
+    "atendimentos.responder": {
+        rotulo: "Responder atendimentos e mudar a situação",
+        tipo: FUNCIONALIDADE,
+        requer: PermissaoAdmin.ATENDIMENTOS_VISUALIZAR,
+    },
     "planos.visualizar": { rotulo: "Ver os planos e as versões", tipo: PAGINA, requer: null },
     "planos.criar": { rotulo: "Criar plano", tipo: FUNCIONALIDADE, requer: PermissaoAdmin.PLANOS_VISUALIZAR },
     "planos.editar": { rotulo: "Editar plano", tipo: FUNCIONALIDADE, requer: PermissaoAdmin.PLANOS_VISUALIZAR },
@@ -93,6 +103,17 @@ export const PERMISSOES_ADMIN: Record<PermissaoAdmin, DescricaoPermissao> = {
         rotulo: "Excluir cupom que ninguém usou",
         tipo: FUNCIONALIDADE,
         requer: PermissaoAdmin.CUPONS_VISUALIZAR,
+    },
+    "blog.visualizar": { rotulo: "Ver os posts, os temas e as buscas do blog", tipo: PAGINA, requer: null },
+    "blog.editar": {
+        rotulo: "Escrever posts, organizar temas e gerar rascunhos com a IA",
+        tipo: FUNCIONALIDADE,
+        requer: PermissaoAdmin.BLOG_VISUALIZAR,
+    },
+    "blog.publicar": {
+        rotulo: "Publicar, arquivar e aceitar sugestões do blog",
+        tipo: FUNCIONALIDADE,
+        requer: PermissaoAdmin.BLOG_EDITAR,
     },
     "ia.visualizar": { rotulo: "Ver modelos, preços, tarefas, prompts e câmbio da IA", tipo: PAGINA, requer: null },
     "ia.editar": {
@@ -157,8 +178,10 @@ export const PERMISSOES_ADMIN: Record<PermissaoAdmin, DescricaoPermissao> = {
 const NOMES_MODULO: Record<string, string> = {
     clientes: "Clientes",
     assinatura: "Assinatura do cliente",
+    atendimentos: "Atendimentos",
     planos: "Planos",
     cupons: "Cupons",
+    blog: "Blog",
     ia: "IA",
     alertas: "Alertas",
     sistema: "Sistema",

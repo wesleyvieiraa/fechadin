@@ -1,4 +1,11 @@
-import { SituacaoOrcamento, StatusAssinatura, StatusFatura, StatusOrcamento } from "@fechadin/shared";
+import {
+    NOMES_STATUS_ATENDIMENTO,
+    SituacaoOrcamento,
+    StatusAssinatura,
+    StatusAtendimento,
+    StatusFatura,
+    StatusOrcamento,
+} from "@fechadin/shared";
 
 export type VarianteCarimbo =
     | "neutro"
@@ -48,6 +55,12 @@ export const STATUS_ASSINATURA: Record<StatusAssinatura, ConfigStatus> = {
     [StatusAssinatura.EM_ATRASO]: { rotulo: "Em atraso", variante: "alerta" },
     [StatusAssinatura.BLOQUEADA]: { rotulo: "Parada", variante: "erro" },
     [StatusAssinatura.CANCELADA]: { rotulo: "Encerrada", variante: "neutro" },
+};
+
+export const STATUS_ATENDIMENTO: Record<StatusAtendimento, ConfigStatus> = {
+    [StatusAtendimento.RECEBIDO]: { rotulo: NOMES_STATUS_ATENDIMENTO.recebido, variante: "contorno" },
+    [StatusAtendimento.EM_ANALISE]: { rotulo: NOMES_STATUS_ATENDIMENTO.em_analise, variante: "alerta" },
+    [StatusAtendimento.RESOLVIDO]: { rotulo: NOMES_STATUS_ATENDIMENTO.resolvido, variante: "sucesso" },
 };
 
 export const STATUS_FATURA: Record<StatusFatura, ConfigStatus> = {

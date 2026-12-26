@@ -22,6 +22,7 @@ import { extrairMensagemErro } from "../../../utils/alerts";
 import { extrairIniciais } from "../../../utils/Utils";
 import * as AjustesUtils from "./AjustesUtils";
 import CamposVisiveis from "./CamposVisiveis";
+import MiniaturaFormato from "./MiniaturaFormato";
 import MiniaturaLayout from "./MiniaturaLayout";
 import OpcoesModelo from "./OpcoesModelo";
 import PreviaModelo from "./PreviaModelo";
@@ -92,10 +93,19 @@ export default function EditorModelo({ empresa, template }: PropsEditorModelo) {
                     />
                     <CampoCor controle={control} nome="cor_principal" corSugerida={corSugerida} />
 
+                    <OpcoesModelo
+                        controle={control}
+                        nome="formato_envio"
+                        rotulo="PDF que vai no WhatsApp"
+                        opcoes={AjustesUtils.FORMATOS}
+                        textoApoio="Todo orçamento sai nos dois, para baixar na plataforma e no link do cliente."
+                        desenhar={(formato) => <MiniaturaFormato formato={formato} cor={escolhas.cor_principal} />}
+                    />
+
                     {personalizavel ? null : (
                         <Aviso>
-                            No seu plano dá para mudar o logo e a cor principal. Cor de apoio, fonte, modelo e campos
-                            vêm nos planos com template próprio.
+                            No seu plano dá para mudar o logo, a cor principal e o PDF do WhatsApp. Cor de apoio, fonte,
+                            modelo e campos vêm nos planos com template próprio.
                         </Aviso>
                     )}
 
@@ -138,6 +148,7 @@ export default function EditorModelo({ empresa, template }: PropsEditorModelo) {
                     conteudo={exemplo}
                     aparencia={{ ...escolhas, logo_url }}
                     comMarcaDagua={com_marca_dagua}
+                    formatoEnvio={escolhas.formato_envio}
                 />
             </div>
 

@@ -5,11 +5,16 @@ export type EventosTempoReal = {
     "orcamento.aprovado": (dados: { orcamento_id: string }) => void;
     "orcamento.alteracao_solicitada": (dados: { orcamento_id: string }) => void;
     "assinatura.atualizada": (dados: { empresa_id: string }) => void;
+    /** Resposta do suporte ou mudança de situação. */
+    "atendimento.atualizado": (dados: { atendimento_id: string }) => void;
 };
 
 /** Eventos que o servidor manda para o admin, na sala `admin`. */
 export type EventosTempoRealAdmin = {
     "notificacao.criada": (dados: { notificacao_id: string }) => void;
+    "atendimento.atualizado": (dados: { atendimento_id: string }) => void;
+    /** Post, sugestão, tema ou publicação do site mudou. */
+    "blog.atualizado": () => void;
     /** Algo que muda os números do painel: cadastro, assinatura, orçamento gerado. */
     "painel.atualizado": () => void;
 };

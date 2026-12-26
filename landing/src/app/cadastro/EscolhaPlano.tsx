@@ -21,7 +21,10 @@ export default function EscolhaPlano({ opcoes, registro, mensagemErro }: PropsEs
                     <input type="radio" value={plano.id} {...registro} />
                     <span className={styles.textoPlano}>
                         <span className={styles.linhaPlano}>
-                            <b>{plano.nome}</b>
+                            <span className={styles.nomePlano}>
+                                <b>{plano.nome}</b>
+                                {plano.mais_vendido ? <span className={styles.selo}>Mais vendido</span> : null}
+                            </span>
                             {plano.preco_centavos > 0 ? (
                                 <span>{formatarCentavos(plano.preco_centavos)}/mês</span>
                             ) : null}

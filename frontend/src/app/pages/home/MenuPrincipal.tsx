@@ -1,8 +1,9 @@
-import { FileText, House, LogOut, Plus, SlidersVertical, Users } from "lucide-react";
+import { CircleQuestionMark, FileText, House, LogOut, Plus, SlidersVertical, Users } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
 import BotaoTema from "../../components/BotaoTema";
 import Logotipo from "../../components/Logotipo";
+import { useResumoAtendimentos } from "../../queries/atendimento.queries";
 import { useLogout } from "../../queries/autenticacao.queries";
 import styles from "../../styles/MenuPrincipal.module.css";
 
@@ -16,6 +17,8 @@ type PropsMenuPrincipal = {
 /** No celular, cabeçalho em cima e navegação fixa embaixo; no computador, coluna lateral. */
 export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
     const logout = useLogout();
+    const { data: resumoAtendimentos } = useResumoAtendimentos();
+    const temResposta = (resumoAtendimentos?.nao_lidos ?? 0) > 0;
 
     return (
         <div className={`${styles.menu} ${telaInterna ? styles.interno : ""}`}>
@@ -24,6 +27,17 @@ export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
                     <Logotipo />
                 </Link>
                 <div className={styles.acoes}>
+                    <NavLink
+                        to="/ajuda"
+                        title="Ajuda"
+                        className={({ isActive }) => `${styles.ajuda} ${isActive ? styles.ativo : ""}`}
+                    >
+                        <CircleQuestionMark size={22} aria-hidden="true" />
+                        <span className={styles.rotuloAjuda}>Ajuda</span>
+                        {temResposta ? (
+                            <span className={styles.aviso} role="img" aria-label="Nova resposta do suporte" />
+                        ) : null}
+                    </NavLink>
                     <BotaoTema />
                     <button
                         type="button"

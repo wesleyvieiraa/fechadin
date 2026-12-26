@@ -39,9 +39,16 @@ export const planos = pgTable(
         id: colunaId(),
         nome: text().notNull(),
         arquivado_em: timestamp({ withTimezone: true }),
+        mais_vendido: boolean().notNull().default(false),
         ...colunasTempo,
     },
-    (tabela) => [uniqueIndex("planos_nome_unique").on(sql`lower(${tabela.nome})`)],
+    (tabela) => [
+        uniqueIndex("planos_nome_unique").on(sql`lower(${tabela.nome})`),
+        /** No máximo uma linha com `mais_vendido` verdadeiro. */
+        uniqueIndex("planos_mais_vendido_unique")
+            .on(tabela.mais_vendido)
+            .where(sql`${tabela.mais_vendido}`),
+    ],
 );
 
 /** Linhas imutáveis: mudar preço, cota ou funcionalidade insere uma versão nova. */

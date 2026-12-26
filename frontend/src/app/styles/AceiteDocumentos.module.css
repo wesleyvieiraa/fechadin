@@ -4,6 +4,16 @@
     gap: var(--espaco-4);
 }
 
+.recusa {
+    display: flex;
+    justify-content: center;
+    margin-top: var(--espaco-2);
+}
+
+.recusa:empty {
+    display: none;
+}
+
 .documentos {
     display: flex;
     flex-direction: column;

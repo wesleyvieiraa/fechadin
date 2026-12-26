@@ -70,7 +70,11 @@ export default function OrcamentoPublicoPage() {
                     </Aviso>
                 ) : null}
                 <ConteudoOrcamento conteudo={conteudo} />
-                <CartaoContato conteudo={conteudo} pdfUrl={orcamento.pdf_url} />
+                <CartaoContato
+                    conteudo={conteudo}
+                    pdfUrl={orcamento.pdf_url}
+                    pdfCelularUrl={orcamento.pdf_celular_url}
+                />
                 <RespostaCliente token={token} orcamento={orcamento} previa={previa} />
                 {orcamento.com_marca_dagua ? <p className={styles.assinatura}>Orçamento enviado com FechaDin</p> : null}
             </main>

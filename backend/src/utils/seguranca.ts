@@ -1,4 +1,12 @@
-import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import {
+    createCipheriv,
+    createDecipheriv,
+    createHash,
+    createHmac,
+    randomBytes,
+    randomInt,
+    timingSafeEqual,
+} from "node:crypto";
 
 import { hash, verify } from "@node-rs/argon2";
 
@@ -10,6 +18,16 @@ const CHAVE_CIFRA = Buffer.from(env.ENCRYPTION_KEY, "hex");
 
 /** Token aleatório de 32 bytes em base64url. */
 export const gerarToken = (): string => randomBytes(32).toString("base64url");
+
+/** Sem caracteres que se confundem na leitura, como 0 e O ou 1 e l. */
+const ALFABETO_SENHA = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const TAMANHO_SENHA_PROVISORIA = 12;
+
+export const gerarSenhaProvisoria = (): string => {
+    return Array.from({ length: TAMANHO_SENHA_PROVISORIA }, () => {
+        return ALFABETO_SENHA[randomInt(ALFABETO_SENHA.length)];
+    }).join("");
+};
 
 export const gerarHashSha256 = (texto: string): string => createHash("sha256").update(texto).digest("hex");
 

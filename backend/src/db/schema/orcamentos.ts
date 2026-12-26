@@ -65,7 +65,7 @@ export const orcamentos = pgTable(
     ],
 );
 
-/** Só inserção: conteúdo e hash nunca mudam; `pdf_chave` é preenchida uma vez, quando o arquivo fica pronto. */
+/** Só inserção: conteúdo e hash nunca mudam; as chaves dos PDFs são preenchidas uma vez, juntas. */
 export const orcamentoVersoes = pgTable(
     "orcamento_versoes",
     {
@@ -77,7 +77,10 @@ export const orcamentoVersoes = pgTable(
         conteudo: jsonb().$type<ConteudoOrcamento>().notNull(),
         /** SHA-256 de `conteudo` serializado com as chaves em ordem alfabética. */
         hash: text().notNull(),
+        /** Folha A4. */
         pdf_chave: text(),
+        /** Folha para celular; vazia nas versões geradas antes de ela existir. */
+        pdf_celular_chave: text(),
         /** 32 bytes aleatórios em base64url; é o endereço público desta versão. */
         token: text().notNull(),
         ...colunasTempo,

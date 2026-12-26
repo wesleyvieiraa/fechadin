@@ -21,22 +21,27 @@ let app: FastifyInstance;
 let administradorId: string;
 let segredo2fa: string;
 
-const enviarLogin = (dados: Record<string, unknown> = {}, origem = env.ADMIN_URL) => {
+const enviarLogin = (
+    dados: Record<string, unknown> = {},
+    origem = env.ADMIN_URL,
+    cookies: Record<string, string> = {},
+) => {
     return app.inject({
         method: "POST",
         url: "/admin/login",
         headers: { origin: origem },
+        cookies,
         payload: { email: EMAIL, senha: SENHA, ...dados },
     });
 };
 
-const enviarCodigo = (codigo: string, cookies: Record<string, string>) => {
+const enviarCodigo = (codigo: string, cookies: Record<string, string>, confiarNavegador = false) => {
     return app.inject({
         method: "POST",
         url: "/admin/login/codigo",
         headers: { origin: env.ADMIN_URL },
         cookies,
-        payload: { codigo_2fa: codigo },
+        payload: { codigo_2fa: codigo, confiar_navegador: confiarNavegador },
     });
 };
 
@@ -231,6 +236,99 @@ describe("POST /admin/login/codigo", () => {
         expect(resposta.statusCode).toBe(200);
         expect((await buscarSessao(tokenAntigo)).statusCode).toBe(401);
         expect((await buscarSessao(lerTokenSessao(resposta))).statusCode).toBe(200);
+    });
+});
+
+describe("navegador confiável", () => {
+    /** Entra com o código marcando o navegador e devolve o cookie dele. */
+    const confiarNavegador = async () => {
+        const codigo = Codigo2faUtil.gerarCodigo(segredo2fa);
+        const resposta = await enviarCodigo(codigo, await conferirSenha(), true);
+        const cookie = resposta.cookies.find(({ name }) => name === "fechadin_admin_navegador")!;
+
+        return { cookie, cookies: { fechadin_admin_navegador: cookie.value } };
+    };
+
+    const entrarNoNavegador = (cookies: Record<string, string>, dados: Record<string, unknown> = {}) => {
+        return enviarLogin(dados, env.ADMIN_URL, cookies);
+    };
+
+    it("só grava o cookie quando pedido", async () => {
+        const resposta = await entrarComCodigo();
+
+        expect(resposta.statusCode).toBe(200);
+        expect(resposta.cookies.some(({ name }) => name === "fechadin_admin_navegador")).toBe(false);
+    });
+
+    it("entra só com a senha, abre a sessão e registra a auditoria", async () => {
+        const { cookie, cookies } = await confiarNavegador();
+        const resposta = await entrarNoNavegador(cookies);
+
+        expect(cookie).toMatchObject({
+            httpOnly: true,
+            sameSite: "Strict",
+            path: "/admin/login",
+            maxAge: 30 * 24 * 60 * 60,
+        });
+        expect(resposta.statusCode).toBe(200);
+        expect(resposta.json().id).toBe(administradorId);
+        expect((await buscarSessao(lerTokenSessao(resposta))).statusCode).toBe(200);
+        expect(await db.select().from(auditorias)).toHaveLength(2);
+    });
+
+    it("continua exigindo a senha certa", async () => {
+        const { cookies } = await confiarNavegador();
+
+        expect((await entrarNoNavegador(cookies, { senha: "errada" })).statusCode).toBe(401);
+    });
+
+    it("pede o código com o cookie inventado ou vencido", async () => {
+        const { cookies } = await confiarNavegador();
+
+        expect((await entrarNoNavegador({ fechadin_admin_navegador: "inventado" })).statusCode).toBe(204);
+
+        await redis.del(...(await redis.keys("navegador_admin:*")));
+
+        expect((await entrarNoNavegador(cookies)).statusCode).toBe(204);
+    });
+
+    it("não vale para outro administrador", async () => {
+        const { cookies } = await confiarNavegador();
+
+        await AdministradorUtil.criar(db, {
+            nome: "Bia",
+            email: "bia@fechadin.test",
+            senha: SENHA,
+            perfil_id: await obterPerfil("Administrador"),
+        });
+
+        const resposta = await entrarNoNavegador(cookies, { email: "bia@fechadin.test" });
+
+        expect(resposta.statusCode).toBe(204);
+        expect(resposta.cookies.some(({ name }) => name === "fechadin_admin")).toBe(false);
+    });
+
+    it("deixa de valer quando a senha ou o 2FA são trocados", async () => {
+        const { cookies } = await confiarNavegador();
+
+        await db.update(administradores).set({ sessoes_validas_desde: new Date(Date.now() + 1000) });
+
+        expect((await entrarNoNavegador(cookies)).statusCode).toBe(204);
+    });
+
+    it("continua confiável depois do logout", async () => {
+        const { cookies } = await confiarNavegador();
+        const token = lerTokenSessao(await entrarNoNavegador(cookies));
+
+        await app.inject({
+            method: "POST",
+            url: "/admin/logout",
+            headers: { origin: env.ADMIN_URL },
+            cookies: { ...cookies, fechadin_admin: token },
+        });
+
+        expect((await buscarSessao(token)).statusCode).toBe(401);
+        expect((await entrarNoNavegador(cookies)).statusCode).toBe(200);
     });
 });
 

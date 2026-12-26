@@ -1,10 +1,14 @@
 import type {
+    CodigoSenhaConferido,
+    DadosConferirCodigo,
     DadosConviteSuporte,
     DadosLogin,
     DadosLoginWhatsapp,
     DadosPedidoCodigo,
     DadosPedidoCodigoSenha,
     DadosRedefinirSenha,
+    EsperaCodigo,
+    DadosTrocarSenhaProvisoria,
     UsuarioLogado,
 } from "@fechadin/shared";
 
@@ -17,7 +21,9 @@ export const login = async (dados: DadosLogin) => {
 };
 
 export const pedirCodigoLogin = async (dados: DadosPedidoCodigo) => {
-    await api.post("/login/codigo", dados);
+    const resposta = await api.post<EsperaCodigo>("/login/codigo", dados);
+
+    return resposta.data;
 };
 
 export const loginWhatsapp = async (dados: DadosLoginWhatsapp) => {
@@ -27,11 +33,25 @@ export const loginWhatsapp = async (dados: DadosLoginWhatsapp) => {
 };
 
 export const pedirCodigoSenha = async (dados: DadosPedidoCodigoSenha) => {
-    await api.post("/redefinir-senha/codigo", dados);
+    const resposta = await api.post<EsperaCodigo>("/redefinir-senha/codigo", dados);
+
+    return resposta.data;
+};
+
+export const conferirCodigoSenha = async (dados: DadosConferirCodigo) => {
+    const resposta = await api.post<CodigoSenhaConferido>("/redefinir-senha/conferir", dados);
+
+    return resposta.data;
 };
 
 export const redefinirSenha = async (dados: DadosRedefinirSenha) => {
     const resposta = await api.post<UsuarioLogado>("/redefinir-senha", dados);
+
+    return resposta.data;
+};
+
+export const trocarSenhaProvisoria = async (dados: DadosTrocarSenhaProvisoria) => {
+    const resposta = await api.post<UsuarioLogado>("/sessao/senha", dados);
 
     return resposta.data;
 };

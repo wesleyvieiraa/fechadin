@@ -13,6 +13,7 @@ const CONDICOES = {
     desconto_reais: null,
     desconto_percentual: null,
 };
+const SEM_PARCELAS = { parcelas: null, acrescimo_percentual: null };
 const SEM_CLIENTE = { nome: null, telefone: null, email: null, documento: null };
 const PADROES = { pagamento_padrao: "Pix", validade_padrao_dias: 10, observacoes_padrao: "Garantia de 90 dias" };
 
@@ -26,7 +27,10 @@ const montarItem = (dados: object = {}) => ({
 });
 
 const criar = (dados: object = {}, padroes: RascunhoUtil.PadroesEmpresa = PADROES) => {
-    return RascunhoUtil.criar({ cliente: SEM_CLIENTE, itens: [montarItem()], ...CONDICOES, ...dados }, padroes);
+    return RascunhoUtil.criar(
+        { cliente: SEM_CLIENTE, itens: [montarItem()], ...CONDICOES, ...SEM_PARCELAS, ...dados },
+        padroes,
+    );
 };
 
 describe("RascunhoUtil.criar", () => {
@@ -76,7 +80,7 @@ describe("RascunhoUtil.criar", () => {
 describe("RascunhoUtil.calcularTotais", () => {
     it("recalcula o desconto em porcentagem quando os itens mudam", () => {
         const { rascunho } = criar({ desconto_percentual: 10 });
-        const editado = RascunhoUtil.editar(rascunho, [{ ...montarItem(), tipo: "adicionar_item" }]).rascunho;
+        const editado = RascunhoUtil.editar(rascunho, [{ ...montarItem(), tipo: "adicionar_item", item: 0 }]).rascunho;
 
         expect(RascunhoUtil.calcularTotais(rascunho).total_centavos).toBe(9000);
         expect(RascunhoUtil.calcularTotais(editado).total_centavos).toBe(18000);
@@ -144,6 +148,15 @@ describe("desconto de um item", () => {
 });
 
 describe("RascunhoUtil.editar", () => {
+    it("avisa em vez de incluir um item sem descrição", () => {
+        const { rascunho } = criar();
+        const item = { ...montarItem(), descricao: null };
+        const editado = RascunhoUtil.editar(rascunho, [{ ...item, tipo: "adicionar_item", item: 0 }]);
+
+        expect(editado.rascunho.itens).toEqual(rascunho.itens);
+        expect(editado.avisos).toHaveLength(1);
+    });
+
     it("usa sempre a numeração original dos itens", () => {
         const itens = ["A", "B", "C"].map((descricao) => montarItem({ descricao }));
         const alteracao = {
@@ -175,6 +188,43 @@ describe("RascunhoUtil.editar", () => {
         ]).rascunho;
 
         expect(limpo).toMatchObject({ desconto_percentual: null, desconto_centavos: 0, observacoes: "" });
+    });
+});
+
+describe("parcelas", () => {
+    const COM_PARCELAS = { ...PADROES, parcelas_padrao: 12, acrescimo_padrao_percentual: 10 };
+    const criarParcelas = (dados: object, padroes = COM_PARCELAS) => {
+        const { parcelas, acrescimo_percentual } = criar(dados, padroes).rascunho;
+
+        return [parcelas, acrescimo_percentual];
+    };
+
+    it("usa as da empresa só quando a mensagem não fala de pagamento", () => {
+        expect(criarParcelas({})).toEqual([12, 10]);
+        expect(criarParcelas({ pagamento: "Só no Pix" })).toEqual([null, null]);
+        expect(criarParcelas({ pagamento: "6x sem juros", parcelas: 6, acrescimo_percentual: 0 })).toEqual([6, 0]);
+    });
+
+    it("sem a taxa na mensagem, usa a da empresa ou deixa sem parcelas", () => {
+        const dados = { pagamento: "6x com taxa", parcelas: 6 };
+
+        expect(criarParcelas(dados)).toEqual([6, 10]);
+        expect(criarParcelas(dados, { ...COM_PARCELAS, acrescimo_padrao_percentual: 0 })).toEqual([null, null]);
+    });
+
+    it("a forma de pagamento nova apaga as parcelas, a não ser que venham junto", () => {
+        const { rascunho } = criar({}, COM_PARCELAS);
+        const pagamento = { ...CONDICOES, tipo: "alterar_condicoes", pagamento: "10x ou Pix" } as const;
+        const parcelas = { tipo: "alterar_parcelas", parcelas: 10, acrescimo_percentual: 5 } as const;
+
+        expect(RascunhoUtil.editar(rascunho, [pagamento]).rascunho).toMatchObject(SEM_PARCELAS);
+        expect(RascunhoUtil.editar(rascunho, [parcelas, pagamento]).rascunho).toMatchObject({
+            parcelas: 10,
+            acrescimo_percentual: 5,
+        });
+        expect(
+            RascunhoUtil.editar(rascunho, [{ ...parcelas, parcelas: 0, acrescimo_percentual: 0 }]).rascunho,
+        ).toMatchObject(SEM_PARCELAS);
     });
 });
 
@@ -232,6 +282,14 @@ describe("RascunhoConversaUtil.editar", () => {
 });
 
 describe("ComandoUtil", () => {
+    it("separa a escolha de um orçamento da confirmação de todos", () => {
+        expect(
+            ["só o 1", "So o 2!", "2", "o segundo", "gera só o 2", "gera 2", "1", "só o 2 com desconto"].map(
+                ComandoUtil.identificarEscolha,
+            ),
+        ).toEqual([1, 2, 2, 2, 2, null, null, null]);
+    });
+
     it("reconhece o comando só quando ele é a mensagem inteira", () => {
         expect(["Pronto!", "1", "Tá certo.", "CANCELAR", "pronto, muda o item 1"].map(ComandoUtil.identificar)).toEqual(
             ["pronto", "confirmar", "confirmar", "cancelar", null],

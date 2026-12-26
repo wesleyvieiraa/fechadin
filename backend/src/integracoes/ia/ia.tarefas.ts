@@ -1,4 +1,4 @@
-import { TarefaIa } from "@fechadin/shared";
+import { NaturezaPost, TarefaIa, TipoBlocoPost, TipoSugestaoPost } from "@fechadin/shared";
 import { z } from "zod";
 
 import type { RaciocinioIa } from "./ia";
@@ -32,11 +32,41 @@ const esquemaCondicoes = z.object({
 /** O que a pessoa lê além do resumo, que é montado no código. */
 const esquemaFala = z.object({ recado: texto, pergunta: texto });
 
+/**
+ * Mudanças na aparência do PDF. Sem campos anuláveis, para caber no limite de uniões da Anthropic; o valor é
+ * conferido no código, que conhece o plano e os limites de cada campo. Os nomes não podem repetir os de um texto
+ * anulável do mesmo schema: `EsquemaAnthropicUtil` troca `""` por `null` pelo nome do campo.
+ */
+const esquemaModelo = z.object({
+    proposta: z.enum(["nada", "confirma", "recusa"]),
+    mudancas: z.array(
+        z.object({
+            campo: z.enum([
+                "logo",
+                "cor_principal",
+                "cor_secundaria",
+                "layout",
+                "fonte",
+                "mostrar",
+                "esconder",
+                "formato_envio",
+            ]),
+            valor: z.string(),
+            nome_cor: z.string(),
+        }),
+    ),
+});
+
+export type RespostaModelo = z.infer<typeof esquemaModelo>;
+
 const esquemaOrcamento = z.object({
     titulo: texto,
     cliente: esquemaCliente,
     itens: z.array(esquemaItem),
     ...esquemaCondicoes.shape,
+    parcelas: numero,
+    /** Sobre o total; 0 quando a pessoa disse que é sem juros e `null` quando não disse a taxa. */
+    acrescimo_percentual: numero,
 });
 
 /** Orçamento em que a operação mexe, pela numeração enviada à IA; as cópias continuam a contagem. */
@@ -47,11 +77,27 @@ const alvo = { orcamento: z.number() };
  * modelo escreve os campos nesta ordem: com ele depois, a operação é escolhida antes de ser pensada.
  */
 const esquemaOperacao = z.union([
-    z.object({ tipo: z.literal("adicionar_item"), ...alvo, ...esquemaItem.shape }),
-    z.object({ tipo: z.literal("alterar_item"), ...alvo, item: z.number(), ...esquemaItem.shape, descricao: texto }),
+    /**
+     * As duas num formato só: separadas, a Anthropic recusa a edição inteira com 400 ("compiled grammar is too
+     * large"). Em "adicionar_item", `item` é 0.
+     */
+    z.object({
+        tipo: z.enum(["adicionar_item", "alterar_item"]),
+        ...alvo,
+        item: z.number(),
+        ...esquemaItem.shape,
+        descricao: texto,
+    }),
     z.object({ tipo: z.literal("remover_item"), ...alvo, item: z.number() }),
     z.object({ tipo: z.literal("alterar_cliente"), ...alvo, ...esquemaCliente.shape }),
     z.object({ tipo: z.literal("alterar_condicoes"), ...alvo, ...esquemaCondicoes.shape }),
+    /** Separada das condições, e sem campos anuláveis, para a edição caber no limite de uniões da Anthropic. */
+    z.object({
+        tipo: z.literal("alterar_parcelas"),
+        ...alvo,
+        parcelas: z.number(),
+        acrescimo_percentual: z.number(),
+    }),
     z.object({
         tipo: z.literal("copiar_orcamento"),
         origem: z.number(),
@@ -65,6 +111,16 @@ const esquemaOperacao = z.union([
 
 export type OperacaoIa = z.infer<typeof esquemaOperacao>;
 
+/** Todos os campos em todo bloco: uma união por tipo gastaria o limite de uniões da Anthropic. */
+const esquemaConteudoPost = z.object({
+    titulo: z.string(),
+    descricao: z.string(),
+    resumo: z.string(),
+    blocos: z.array(z.object({ tipo: z.enum(TipoBlocoPost), texto: z.string(), itens: z.array(z.string()) })),
+});
+
+export type ConteudoPostIa = z.infer<typeof esquemaConteudoPost>;
+
 /** Formato da saída e raciocínio de cada tarefa; modelos, limites e instruções ficam no banco. */
 export const TAREFAS_IA = {
     [TarefaIa.CORRECAO_TEXTO]: {
@@ -76,6 +132,7 @@ export const TAREFAS_IA = {
         esquema: z.object({
             tem_pedido: z.boolean(),
             orcamentos: z.array(esquemaOrcamento),
+            modelo: esquemaModelo,
             ...esquemaFala.shape,
         }),
     },
@@ -86,6 +143,7 @@ export const TAREFAS_IA = {
             operacoes: z.array(esquemaOperacao),
             /** Só em "confirmar": os orçamentos a gerar; vazio vale por todos. */
             confirmados: z.array(z.number()),
+            modelo: esquemaModelo,
             ...esquemaFala.shape,
         }),
     },
@@ -99,6 +157,27 @@ export const TAREFAS_IA = {
                     item: numero,
                 }),
             ),
+        }),
+    },
+    [TarefaIa.REDACAO_POST]: {
+        raciocinio: "low",
+        esquema: z.object({
+            ...esquemaConteudoPost.shape,
+            endereco: z.string(),
+            natureza: z.enum(NaturezaPost),
+            afirmacoes: z.array(z.string()),
+        }),
+    },
+    [TarefaIa.REVISAO_POST]: {
+        raciocinio: "low",
+        esquema: z.object({
+            tipo: z.enum(TipoSugestaoPost),
+            motivo: z.string(),
+            trecho: z.string(),
+            /** Caminho do site; vazio fora de "juntar" e "arquivar". */
+            destino: z.string(),
+            conteudo: esquemaConteudoPost,
+            afirmacoes: z.array(z.string()),
         }),
     },
 } satisfies Partial<Record<TarefaIa, { raciocinio: RaciocinioIa; esquema: z.ZodType }>>;

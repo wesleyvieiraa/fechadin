@@ -4,6 +4,8 @@ export const TarefaIa = {
     CLASSIFICACAO_IMAGEM: "classificacao_imagem",
     EXTRACAO_ORCAMENTO: "extracao_orcamento",
     EDICAO_ORCAMENTO: "edicao_orcamento",
+    REDACAO_POST: "redacao_post",
+    REVISAO_POST: "revisao_post",
 } as const;
 
 export type TarefaIa = (typeof TarefaIa)[keyof typeof TarefaIa];
@@ -14,4 +16,6 @@ export const NOMES_TAREFA_IA: Record<TarefaIa, string> = {
     classificacao_imagem: "Classificação de imagens",
     extracao_orcamento: "Extração do orçamento",
     edicao_orcamento: "Edição do orçamento",
+    redacao_post: "Redação de post do blog",
+    revisao_post: "Revisão de post do blog",
 };

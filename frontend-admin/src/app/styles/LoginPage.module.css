@@ -78,6 +78,47 @@
     color: var(--cor-texto-secundario);
 }
 
+.confiar {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaco-3);
+    padding: 14px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    cursor: pointer;
+    transition:
+        background-color var(--duracao-media),
+        border-color var(--duracao-media);
+}
+
+.confiar:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.confiar:has(input:checked) {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.confiar input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--cor-primaria);
+}
+
+.confiar span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.confiar small {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
 .entrar {
     min-height: 52px;
 }

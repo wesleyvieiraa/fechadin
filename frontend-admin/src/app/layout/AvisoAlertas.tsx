@@ -27,8 +27,16 @@ const FORMATO_DATA = new Intl.DateTimeFormat("pt-BR", {
 });
 
 /** Página que trata o assunto da notificação. */
-const montarDestino = (notificacao: NotificacaoAdmin) => {
-    return notificacao.dados.empresa_id ? `/empresas/${notificacao.dados.empresa_id}` : "/ia/custos";
+const montarDestino = ({ dados }: NotificacaoAdmin) => {
+    if (dados.atendimento_id) {
+        return `/atendimentos/${dados.atendimento_id}`;
+    }
+
+    if (dados.caminho_blog) {
+        return dados.caminho_blog;
+    }
+
+    return dados.empresa_id ? `/empresas/${dados.empresa_id}` : "/ia/custos";
 };
 
 /** Sino do cabeçalho: caixa de alertas compartilhada, aviso na tela e no navegador quando chega um novo. */
@@ -132,7 +140,8 @@ export default function AvisoAlertas() {
 
                     {notificacoes.length === 0 ? (
                         <p className={styles.vazio}>
-                            Nenhum alerta por enquanto. O gasto de IA é conferido a cada hora.
+                            Nenhum alerta por enquanto. Mensagem de cliente, gasto de IA fora do normal e novidades do
+                            blog aparecem aqui.
                         </p>
                     ) : (
                         <ul className={styles.lista}>

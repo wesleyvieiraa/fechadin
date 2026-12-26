@@ -7,9 +7,11 @@ import {
     type ConteudoOrcamento,
     formatarCentavos,
     formatarDia,
+    FormatoPdf,
     formatarNumeroOrcamento,
     formatarQuantidade,
     type ItemOrcamento,
+    montarTextoPagamento,
 } from "@fechadin/shared";
 
 import type { PropsLayout } from "./tipos";
@@ -126,7 +128,14 @@ export function ItensEmBlocos({ itens, imagens = {} }: PropsItens) {
     );
 }
 
-export function ItensEmTabela({ itens }: PropsItens) {
+type PropsItensEmTabela = { itens: ItemOrcamento[]; formato: FormatoPdf };
+
+/** Na folha de celular as quatro colunas não cabem, e cada item vira um bloco. */
+export function ItensEmTabela({ itens, formato }: PropsItensEmTabela) {
+    if (formato === FormatoPdf.CELULAR) {
+        return <ItensEmBlocos itens={itens} />;
+    }
+
     return (
         <table className="orc-tabela">
             <thead>
@@ -187,7 +196,7 @@ export function Totais({ conteudo }: Pick<PropsLayout, "conteudo">) {
 /** Nada é desenhado quando as duas seções estão escondidas ou vazias. */
 export function Condicoes({ conteudo, camposVisiveis }: Pick<PropsLayout, "conteudo" | "camposVisiveis">) {
     const secoes = [
-        { campo: CampoOrcamento.PAGAMENTO, titulo: "Forma de pagamento", texto: conteudo.pagamento },
+        { campo: CampoOrcamento.PAGAMENTO, titulo: "Forma de pagamento", texto: montarTextoPagamento(conteudo) },
         { campo: CampoOrcamento.OBSERVACOES, titulo: "Observações", texto: conteudo.observacoes },
     ].filter(({ campo, texto }) => texto && camposVisiveis.includes(campo));
 

@@ -16,7 +16,7 @@ export const semearPerfis = async () => {
         {
             nome: "Suporte",
             descricao:
-                "Consulta os clientes, os cupons e os modelos e preços da IA, entra como cliente só para ver, estende o teste, dá orçamentos extras e reenvia cobranças.",
+                "Consulta os clientes, os cupons e os modelos e preços da IA, entra como cliente só para ver, estende o teste, dá orçamentos extras, reenvia cobranças e responde os atendimentos.",
             permissoes: [
                 PermissaoAdmin.CLIENTES_VISUALIZAR,
                 PermissaoAdmin.CLIENTES_ENTRAR,
@@ -25,6 +25,8 @@ export const semearPerfis = async () => {
                 PermissaoAdmin.ASSINATURA_TESTE,
                 PermissaoAdmin.ASSINATURA_COTA,
                 PermissaoAdmin.ASSINATURA_REENVIAR_COBRANCA,
+                PermissaoAdmin.ATENDIMENTOS_VISUALIZAR,
+                PermissaoAdmin.ATENDIMENTOS_RESPONDER,
                 PermissaoAdmin.CUPONS_VISUALIZAR,
                 PermissaoAdmin.IA_VISUALIZAR,
             ],

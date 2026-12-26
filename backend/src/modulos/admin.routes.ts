@@ -5,9 +5,11 @@ import { env } from "../config/env";
 import { autenticarAdmin } from "../utils/autenticacao";
 import { exigirOrigem } from "../utils/requisicao";
 import { rotasAcessos } from "./acessos/acessos.routes";
+import { rotasAtendimentosAdmin } from "./atendimentos/atendimentos.routes";
 import { rotasAuditorias } from "./auditorias/auditorias.routes";
 import { rotasLoginAdmin, rotasSessaoAdmin } from "./autenticacao-admin/autenticacao-admin.routes";
 import { rotasConfiguracoes } from "./configuracoes/configuracoes.routes";
+import { rotasBlog } from "./blog/blog.routes";
 import { rotasCupons } from "./cupons/cupons.routes";
 import { rotasEmpresas } from "./empresas/empresas.routes";
 import { rotasCobranca } from "./cobranca/cobranca.routes";
@@ -25,6 +27,7 @@ const rotasProtegidas = async (app: FastifyInstance) => {
     await app.register(rotasSessaoAdmin);
     await app.register(rotasAcessos);
     await app.register(rotasPlanos);
+    await app.register(rotasBlog);
     await app.register(rotasCupons);
     await app.register(rotasEmpresas);
     await app.register(rotasConfiguracoes);
@@ -35,6 +38,7 @@ const rotasProtegidas = async (app: FastifyInstance) => {
     await app.register(rotasSistema);
     await app.register(rotasAuditorias);
     await app.register(rotasTitulares);
+    await app.register(rotasAtendimentosAdmin);
 };
 
 /** Superfície `/admin`: CORS e checagem de origem só para o painel administrativo. */

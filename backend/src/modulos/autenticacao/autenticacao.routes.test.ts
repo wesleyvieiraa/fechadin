@@ -4,6 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { criarApp } from "../../app";
 import { env } from "../../config/env";
+import { redis } from "../../config/redis";
 import { filaSaida } from "../../filas/filas";
 import { db } from "../../db/conexao";
 import { usuarios } from "../../db/schema";
@@ -35,9 +36,20 @@ const buscarSessao = (token: string) => app.inject({ url: "/web/sessao", cookies
 const entrar = async () => (await enviar("/web/login", CREDENCIAIS)).cookies[0]!.value;
 
 const receberCodigo = async (url: string) => {
-    expect((await enviar(url, { canal: "whatsapp", whatsapp: WHATSAPP })).statusCode).toBe(204);
+    expect((await enviar(url, { canal: "whatsapp", whatsapp: WHATSAPP })).statusCode).toBe(200);
 
     return (await processarFilaSaida()).mensagens[0]!.parametros[0]!;
+};
+
+const DESTINO_WHATSAPP = { canal: "whatsapp", whatsapp: WHATSAPP };
+const SENHA_NOVA = { senha: "outra-senha", confirmacao_senha: "outra-senha" };
+
+const conferirCodigo = async (destino: object, codigo: string): Promise<string> => {
+    const resposta = await enviar("/web/redefinir-senha/conferir", { ...destino, codigo });
+
+    expect(resposta.statusCode).toBe(200);
+
+    return resposta.json().token;
 };
 
 beforeAll(async () => {
@@ -101,9 +113,12 @@ describe("login pelo WhatsApp", () => {
     });
 
     it("não revela que o número não tem conta nem envia mensagem", async () => {
-        const resposta = await enviar("/web/login/codigo", { whatsapp: "(42) 98888-7777" });
+        const semConta = { whatsapp: "(42) 98888-7777" };
+        const resposta = await enviar("/web/login/codigo", semConta);
 
-        expect(resposta.statusCode).toBe(204);
+        expect(resposta.statusCode).toBe(200);
+        expect(resposta.json()).toEqual({ aguardar_segundos: 120 });
+        expect((await enviar("/web/login/codigo", semConta)).statusCode).toBe(429);
         expect(await processarFilaSaida()).toEqual({ mensagens: [], emails: [] });
     });
 
@@ -119,14 +134,59 @@ describe("login pelo WhatsApp", () => {
 
     it("não aceita o código de entrada para trocar a senha", async () => {
         const codigo = await receberCodigo("/web/login/codigo");
-        const resposta = await enviar("/web/redefinir-senha", {
-            canal: "whatsapp",
-            whatsapp: WHATSAPP,
-            codigo,
-            senha: "outra-senha",
-        });
+        const resposta = await enviar("/web/redefinir-senha/conferir", { ...DESTINO_WHATSAPP, codigo });
 
         expect(resposta.statusCode).toBe(422);
+    });
+});
+
+describe("espera para reenviar o código", () => {
+    const pedir = (ip: string, whatsapp = WHATSAPP) => {
+        return app.inject({
+            method: "POST",
+            url: "/web/login/codigo",
+            headers: { origin: env.APP_URL, "user-agent": `navegador-${ip}` },
+            remoteAddress: ip,
+            payload: { whatsapp },
+        });
+    };
+
+    const buscarChaveEspera = async () => (await redis.keys("codigo_verificacao:login:*:reenvio"))[0]!;
+
+    it("recusa outro pedido por 2 minutos, mesmo de outro navegador, IP ou com o número escrito diferente", async () => {
+        expect((await pedir("10.0.0.1")).json()).toEqual({ aguardar_segundos: 120 });
+        await redis.pexpire(await buscarChaveEspera(), 45_000);
+
+        const resposta = await pedir("10.0.0.2", "42 999991234");
+
+        expect(resposta.statusCode).toBe(429);
+        expect(resposta.json().aguardar_segundos).toBeGreaterThan(40);
+        expect(resposta.json().aguardar_segundos).toBeLessThanOrEqual(45);
+        expect((await processarFilaSaida()).mensagens).toHaveLength(1);
+    });
+
+    it("não recomeça a contagem nem invalida o código quando o pedido é recusado", async () => {
+        const codigo = await receberCodigo("/web/login/codigo");
+
+        await redis.pexpire(await buscarChaveEspera(), 45_000);
+        await pedir("10.0.0.1");
+
+        expect(await redis.pttl(await buscarChaveEspera())).toBeLessThanOrEqual(45_000);
+        expect((await enviar("/web/login/whatsapp", { whatsapp: WHATSAPP, codigo })).statusCode).toBe(200);
+    });
+
+    it("envia só um código quando os pedidos chegam juntos", async () => {
+        const respostas = await Promise.all(["10.0.0.1", "10.0.0.2", "10.0.0.3"].map((ip) => pedir(ip)));
+
+        expect(respostas.map(({ statusCode }) => statusCode).sort()).toEqual([200, 429, 429]);
+        expect((await processarFilaSaida()).mensagens).toHaveLength(1);
+    });
+
+    it("libera depois do prazo", async () => {
+        await pedir("10.0.0.1");
+        await redis.del(await buscarChaveEspera());
+
+        expect((await pedir("10.0.0.1")).statusCode).toBe(200);
     });
 });
 
@@ -134,12 +194,8 @@ describe("redefinir senha", () => {
     it("troca a senha e derruba as sessões abertas", async () => {
         const tokenAntigo = await entrar();
         const codigo = await receberCodigo("/web/redefinir-senha/codigo");
-        const resposta = await enviar("/web/redefinir-senha", {
-            canal: "whatsapp",
-            whatsapp: WHATSAPP,
-            codigo,
-            senha: "outra-senha",
-        });
+        const token = await conferirCodigo(DESTINO_WHATSAPP, codigo);
+        const resposta = await enviar("/web/redefinir-senha", { token, ...SENHA_NOVA });
 
         expect(resposta.statusCode).toBe(200);
         expect((await buscarSessao(tokenAntigo)).statusCode).toBe(401);
@@ -147,13 +203,37 @@ describe("redefinir senha", () => {
         expect((await enviar("/web/login", CREDENCIAIS)).statusCode).toBe(401);
         expect((await enviar("/web/login", { ...CREDENCIAIS, senha: "outra-senha" })).statusCode).toBe(200);
     });
+
+    it("exige a confirmação igual, sem gastar o token, que só vale uma vez", async () => {
+        const token = await conferirCodigo(DESTINO_WHATSAPP, await receberCodigo("/web/redefinir-senha/codigo"));
+        const diferente = await enviar("/web/redefinir-senha", { token, ...SENHA_NOVA, confirmacao_senha: "errada" });
+        const semConfirmacao = await enviar("/web/redefinir-senha", { token, senha: SENHA_NOVA.senha });
+
+        expect([diferente.statusCode, semConfirmacao.statusCode]).toEqual([422, 422]);
+        expect(diferente.json().errors).toEqual(["As senhas não são iguais."]);
+        expect((await enviar("/web/redefinir-senha", { token, ...SENHA_NOVA })).statusCode).toBe(200);
+        expect((await enviar("/web/redefinir-senha", { token, ...SENHA_NOVA })).statusCode).toBe(422);
+    });
+
+    it("recusa o código errado na conferência e o token inventado na troca", async () => {
+        const codigo = await receberCodigo("/web/redefinir-senha/codigo");
+        const codigoErrado = codigo === "111111" ? "222222" : "111111";
+        const conferencia = await enviar("/web/redefinir-senha/conferir", {
+            ...DESTINO_WHATSAPP,
+            codigo: codigoErrado,
+        });
+        const troca = await enviar("/web/redefinir-senha", { token: "inventado", ...SENHA_NOVA });
+
+        expect([conferencia.statusCode, troca.statusCode]).toEqual([422, 422]);
+        expect((await enviar("/web/login", CREDENCIAIS)).statusCode).toBe(200);
+    });
 });
 
 describe("redefinir senha por e-mail", () => {
     const DESTINO = { canal: "email", email: "JOAO@empresa.test" };
 
     it("troca a senha com o código recebido e marca o e-mail como verificado", async () => {
-        expect((await enviar("/web/redefinir-senha/codigo", DESTINO)).statusCode).toBe(204);
+        expect((await enviar("/web/redefinir-senha/codigo", DESTINO)).statusCode).toBe(200);
 
         const { mensagens, emails } = await processarFilaSaida();
         const codigo = emails[0]!.texto.match(/\d{6}/)![0];
@@ -161,7 +241,8 @@ describe("redefinir senha por e-mail", () => {
         expect(mensagens).toEqual([]);
         expect(emails[0]!.para).toBe(CREDENCIAIS.email);
 
-        const resposta = await enviar("/web/redefinir-senha", { ...DESTINO, codigo, senha: "outra-senha" });
+        const token = await conferirCodigo(DESTINO, codigo);
+        const resposta = await enviar("/web/redefinir-senha", { token, ...SENHA_NOVA });
         const [usuario] = await db.select().from(usuarios).where(eq(usuarios.id, usuarioId));
 
         expect(resposta.statusCode).toBe(200);
@@ -172,13 +253,13 @@ describe("redefinir senha por e-mail", () => {
     it("não revela que o e-mail não tem conta nem envia mensagem", async () => {
         const resposta = await enviar("/web/redefinir-senha/codigo", { canal: "email", email: "outro@empresa.test" });
 
-        expect(resposta.statusCode).toBe(204);
+        expect(resposta.statusCode).toBe(200);
         expect(await processarFilaSaida()).toEqual({ mensagens: [], emails: [] });
     });
 
     it("não aceita o código do WhatsApp no lugar do código do e-mail", async () => {
         const codigo = await receberCodigo("/web/redefinir-senha/codigo");
-        const resposta = await enviar("/web/redefinir-senha", { ...DESTINO, codigo, senha: "outra-senha" });
+        const resposta = await enviar("/web/redefinir-senha/conferir", { ...DESTINO, codigo });
 
         expect(resposta.statusCode).toBe(422);
     });

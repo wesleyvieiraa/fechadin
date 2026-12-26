@@ -118,6 +118,7 @@ describe("auditoria do admin", () => {
             clientes: 1,
             planos: 1,
             cupons: 0,
+            blog: 0,
             ia: 1,
             configuracoes: 0,
             acessos: 1,

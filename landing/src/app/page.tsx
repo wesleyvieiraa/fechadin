@@ -7,10 +7,10 @@ import ListaDuvidas from "./_componentes/ListaDuvidas";
 import Rodape from "./_componentes/Rodape";
 import Abertura from "./_inicio/Abertura";
 import ComoFunciona from "./_inicio/ComoFunciona";
+import ExemplosPedido from "./_inicio/ExemplosPedido";
 import Fechamento from "./_inicio/Fechamento";
 import Formatos from "./_inicio/Formatos";
 import Planos from "./_inicio/Planos";
-import Ramos from "./_inicio/Ramos";
 import { DUVIDAS } from "./_inicio/textos-duvidas";
 
 export const metadata = montarMetadata({
@@ -39,7 +39,7 @@ export default function InicioPage() {
                 <Formatos />
                 <ComoFunciona />
                 <Fechamento />
-                <Ramos />
+                <ExemplosPedido />
                 <Planos />
                 <ListaDuvidas duvidas={DUVIDAS} />
                 <ChamadaFinal texto="Crie a conta e mande o primeiro pedido hoje." />

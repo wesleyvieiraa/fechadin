@@ -1,4 +1,10 @@
-import { ChaveFuncionalidade, DirecaoMensagem, formatarNumeroOrcamento, TipoMensagem } from "@fechadin/shared";
+import {
+    ChaveFuncionalidade,
+    DirecaoMensagem,
+    formatarNumeroOrcamento,
+    FormatoPdf,
+    TipoMensagem,
+} from "@fechadin/shared";
 import { and, asc, eq, gt, isNotNull, isNull } from "drizzle-orm";
 
 import { env } from "../../config/env";
@@ -7,6 +13,7 @@ import { conversas, empresas, mensagens, orcamentos, orcamentoVersoes } from "..
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
 import { canalMensagem } from "../../integracoes/whatsapp/whatsapp.fabrica";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
+import * as TemplateUtil from "../templates/template.util";
 import * as ConversaTextoUtil from "./conversa-texto.util";
 
 /** Depois disto, a resposta que não saiu é abandonada. */
@@ -76,6 +83,7 @@ const enviarDocumento = async (waId: string, orcamentoVersaoId: string): Promise
             empresa_id: orcamentos.empresa_id,
             conteudo: orcamentoVersoes.conteudo,
             pdf_chave: orcamentoVersoes.pdf_chave,
+            pdf_celular_chave: orcamentoVersoes.pdf_celular_chave,
             token: orcamentoVersoes.token,
         })
         .from(orcamentoVersoes)
@@ -87,13 +95,17 @@ const enviarDocumento = async (waId: string, orcamentoVersaoId: string): Promise
     }
 
     const { numero, cliente, total_centavos } = versao.conteudo;
-    const temLink = await FuncionalidadeUtil.pode(db, versao.empresa_id, ChaveFuncionalidade.LINK_APROVACAO);
+    const [temLink, { formato_envio }] = await Promise.all([
+        FuncionalidadeUtil.pode(db, versao.empresa_id, ChaveFuncionalidade.LINK_APROVACAO),
+        TemplateUtil.buscarVigente(versao.empresa_id),
+    ]);
+    const chaveCelular = formato_envio === FormatoPdf.CELULAR ? versao.pdf_celular_chave : null;
 
     return canalMensagem.enviarDocumento({
         wa_id: waId,
         nome_arquivo: `Orçamento ${formatarNumeroOrcamento(numero).replace("Nº ", "")}.pdf`,
         mime: "application/pdf",
-        conteudo: await ArmazenamentoUtil.ler(versao.pdf_chave!),
+        conteudo: await ArmazenamentoUtil.ler(chaveCelular ?? versao.pdf_chave!),
         legenda: ConversaTextoUtil.montarLegenda({
             numero,
             cliente_nome: cliente.nome,

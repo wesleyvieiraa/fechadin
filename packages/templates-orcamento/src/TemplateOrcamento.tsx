@@ -17,13 +17,19 @@ const LAYOUTS: Record<LayoutTemplate, (props: PropsLayout) => ReactElement> = {
     catalogo: LayoutCatalogo,
 };
 
-type PropsTemplateOrcamento = Pick<PropsLayout, "conteudo" | "imagens"> & {
+type PropsTemplateOrcamento = Pick<PropsLayout, "conteudo" | "imagens" | "formato"> & {
     aparencia: AparenciaOrcamento;
     comMarcaDagua: boolean;
 };
 
 /** Orçamento completo, com a própria folha de estilo; o mesmo componente na tela e no PDF. */
-export default function TemplateOrcamento({ conteudo, imagens, aparencia, comMarcaDagua }: PropsTemplateOrcamento) {
+export default function TemplateOrcamento({
+    conteudo,
+    imagens,
+    formato,
+    aparencia,
+    comMarcaDagua,
+}: PropsTemplateOrcamento) {
     const { layout, cor_principal, cor_secundaria, fonte, campos_visiveis, logo_url } = aparencia;
     const Layout = LAYOUTS[layout];
     const cores = {
@@ -36,9 +42,15 @@ export default function TemplateOrcamento({ conteudo, imagens, aparencia, comMar
     };
 
     return (
-        <article className={`orc orc-${layout}`} style={cores as CSSProperties} lang="pt-BR">
-            <style dangerouslySetInnerHTML={{ __html: montarEstilos(FAMILIAS_FONTE[fonte]) }} />
-            <Layout conteudo={conteudo} logoUrl={logo_url} camposVisiveis={campos_visiveis} imagens={imagens} />
+        <article className={`orc orc-${layout} orc-${formato}`} style={cores as CSSProperties} lang="pt-BR">
+            <style dangerouslySetInnerHTML={{ __html: montarEstilos(FAMILIAS_FONTE[fonte], formato) }} />
+            <Layout
+                conteudo={conteudo}
+                logoUrl={logo_url}
+                camposVisiveis={campos_visiveis}
+                imagens={imagens}
+                formato={formato}
+            />
             {comMarcaDagua ? (
                 <>
                     <p className="orc-assinatura">Feito com {NOME_PRODUTO} - fechadin.com.br</p>

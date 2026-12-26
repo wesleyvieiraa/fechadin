@@ -139,7 +139,11 @@ export default async function RamoPage({ params }: PropsPaginaRamo) {
 
                 <section className={styles.secao}>
                     <div className={styles.cabecalhoSecao}>
-                        <h2>Outros ramos</h2>
+                        <h2>Faz outro tipo de serviço?</h2>
+                        <p>
+                            O FechaDin funciona para qualquer serviço que precise de orçamento. Estes são só alguns
+                            exemplos.
+                        </p>
                     </div>
                     <ul className={estilosRamo.outros}>
                         {outrosRamos.map((outro) => (

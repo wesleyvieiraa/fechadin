@@ -8,6 +8,8 @@ const DISTANCIA_MAXIMA_REPETIDA = 5;
 export type ImagemTratada = {
     /** JPEG reduzido, sem EXIF nem localização. */
     conteudo: Buffer;
+    /** A mesma imagem em PNG quando o fundo é transparente; `null` nas outras. */
+    transparente: Buffer | null;
     /** Impressão visual de 64 bits em hexadecimal: imagens parecidas têm impressões próximas. */
     hash: string;
     /** Algum lado tem menos de 200 px. */
@@ -28,6 +30,20 @@ const calcularHash = async (conteudo: Buffer): Promise<string> => {
     return BigInt(`0b${bits}`).toString(16).padStart(16, "0");
 };
 
+const guardarTransparencia = async (original: Buffer): Promise<Buffer | null> => {
+    const { hasAlpha } = await sharp(original).metadata();
+
+    if (!hasAlpha || (await sharp(original).stats()).isOpaque) {
+        return null;
+    }
+
+    return sharp(original)
+        .rotate()
+        .resize(LADO_MAXIMO_PX, LADO_MAXIMO_PX, { fit: "inside", withoutEnlargement: true })
+        .png()
+        .toBuffer();
+};
+
 /** Lança erro quando o conteúdo não é uma imagem que dê para ler. */
 export const tratar = async (original: Buffer): Promise<ImagemTratada> => {
     const { width, height } = await sharp(original).metadata();
@@ -40,6 +56,7 @@ export const tratar = async (original: Buffer): Promise<ImagemTratada> => {
 
     return {
         conteudo,
+        transparente: await guardarTransparencia(original),
         hash: await calcularHash(conteudo),
         pequena: Math.min(width, height) < LADO_MINIMO_PX,
     };

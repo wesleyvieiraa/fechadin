@@ -30,18 +30,19 @@ Já existem `empresa:{empresa_id}` e `admin`; as outras entram com a primeira te
 
 ## Eventos
 
-Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.visualizado`, `orcamento.aprovado` e `orcamento.alteracao_solicitada` (rotas `/publico`) e `assinatura.atualizada` (rotas de assinatura, webhook e verificação de atraso); os outros entram com os seus módulos.
+Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.visualizado`, `orcamento.aprovado` e `orcamento.alteracao_solicitada` (rotas `/publico`) e `assinatura.atualizada` (rotas de assinatura, webhook e verificação de atraso) e `atendimento.atualizado` (rotas de atendimento); os outros entram com os seus módulos.
 
-| Evento                           | Quando                                       | Payload                    |
-| -------------------------------- | -------------------------------------------- | -------------------------- |
-| `orcamento.processando`          | Cada etapa do processamento (mídia, IA, PDF) | `{ orcamento_id, etapa }`  |
-| `orcamento.gerado`               | PDF da versão pronto                         | `{ orcamento_id, versao }` |
-| `orcamento.visualizado`          | Primeira visualização do link público        | `{ orcamento_id }`         |
-| `orcamento.aprovado`             | Cliente final aprovou                        | `{ orcamento_id }`         |
-| `orcamento.alteracao_solicitada` | Cliente final pediu alteração                | `{ orcamento_id }`         |
-| `pagamento.recebido`             | Webhook confirmou pagamento                  | `{ orcamento_id }`         |
-| `assinatura.atualizada`          | Mudança de status/plano                      | `{ empresa_id }`           |
-| `notificacao.criada` (admin)     | Alerta novo no sino do admin                 | `{ notificacao_id }`       |
-| `painel.atualizado` (admin)      | Cadastro, assinatura ou orçamento gerado     | Nenhum                     |
+| Evento                           | Quando                                                                                       | Payload                    |
+| -------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------- |
+| `orcamento.processando`          | Cada etapa do processamento (mídia, IA, PDF)                                                 | `{ orcamento_id, etapa }`  |
+| `orcamento.gerado`               | PDF da versão pronto                                                                         | `{ orcamento_id, versao }` |
+| `orcamento.visualizado`          | Primeira visualização do link público                                                        | `{ orcamento_id }`         |
+| `orcamento.aprovado`             | Cliente final aprovou                                                                        | `{ orcamento_id }`         |
+| `orcamento.alteracao_solicitada` | Cliente final pediu alteração                                                                | `{ orcamento_id }`         |
+| `pagamento.recebido`             | Webhook confirmou pagamento                                                                  | `{ orcamento_id }`         |
+| `assinatura.atualizada`          | Mudança de status/plano                                                                      | `{ empresa_id }`           |
+| `atendimento.atualizado`         | Na empresa: resposta do suporte ou mudança de situação. No admin: também mensagem da empresa | `{ atendimento_id }`       |
+| `notificacao.criada` (admin)     | Alerta novo no sino do admin                                                                 | `{ notificacao_id }`       |
+| `painel.atualizado` (admin)      | Cadastro, assinatura ou orçamento gerado                                                     | Nenhum                     |
 
 Nomes `<entidade>.<particípio>` em pt-BR. Evento novo entra nesta tabela e no tipo compartilhado de eventos do `@fechadin/shared` (front e back tipados pelo mesmo mapa).

@@ -25,7 +25,7 @@
 
 .acoes {
     display: flex;
-    flex-shrink: 0;
+    flex-wrap: wrap;
     gap: var(--espaco-2);
 }
 
@@ -34,11 +34,17 @@
 }
 
 .acoes > * {
-    flex: 1;
+    flex: 1 1 40%;
+    white-space: nowrap;
     min-height: 48px;
     padding: 0 var(--espaco-3);
     border-color: var(--cor-borda);
     font-size: 15px;
+}
+
+/* Com três botões, o primeiro ocupa a linha e os dois PDFs ficam lado a lado. */
+.acoes > :first-child:nth-last-child(3) {
+    flex-basis: 100%;
 }
 
 .acoes > *:hover {
@@ -51,14 +57,11 @@
 
 @media (min-width: 768px) {
     .cartao {
-        flex-direction: row;
-        align-items: center;
-        justify-content: space-between;
-        gap: var(--espaco-4);
         padding: var(--espaco-5) var(--espaco-6);
     }
 
-    .acoes > * {
+    .acoes > *,
+    .acoes > :first-child:nth-last-child(3) {
         flex: none;
         padding: 0 var(--espaco-4);
     }

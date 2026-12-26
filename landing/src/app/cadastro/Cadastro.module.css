@@ -158,6 +158,27 @@
     gap: var(--espaco-2);
 }
 
+.nomePlano {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
+.selo {
+    padding: 0 8px;
+    border-radius: var(--raio-carimbo);
+    font-family: var(--fonte-carimbo);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 20px;
+    letter-spacing: 0.04em;
+    color: var(--cor-sobre-destaque);
+    text-transform: uppercase;
+    white-space: nowrap;
+    background-color: var(--cor-destaque);
+}
+
 .teste {
     font-size: 14px;
     font-weight: 600;
@@ -206,6 +227,16 @@
     text-decoration: underline;
     background: none;
     cursor: pointer;
+}
+
+.botaoTexto:disabled {
+    color: var(--cor-texto-secundario);
+    text-decoration: none;
+    cursor: not-allowed;
+}
+
+.reenviar {
+    font-variant-numeric: tabular-nums;
 }
 
 .acoesCodigo {

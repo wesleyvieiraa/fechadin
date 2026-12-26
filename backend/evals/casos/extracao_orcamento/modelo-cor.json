@@ -1,0 +1,23 @@
+{
+    "id": "modelo-cor",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Mudança de cor do PDF não é pedido de orçamento.",
+    "mensagens": [
+        {
+            "texto": "muda a cor pra vermelho",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": false,
+        "orcamentos": [],
+        "modelo": {
+            "mudancas": [
+                {
+                    "campo": "cor_principal"
+                }
+            ]
+        }
+    }
+}

@@ -40,8 +40,14 @@ export const useLoginWhatsapp = () => {
 
 export const usePedirCodigoSenha = () => useMutation({ mutationFn: AutenticacaoCrud.pedirCodigoSenha });
 
+export const useConferirCodigoSenha = () => useMutation({ mutationFn: AutenticacaoCrud.conferirCodigoSenha });
+
 export const useRedefinirSenha = () => {
     return useMutation({ mutationFn: AutenticacaoCrud.redefinirSenha, onSuccess: definirSessao });
+};
+
+export const useTrocarSenhaProvisoria = () => {
+    return useMutation({ mutationFn: AutenticacaoCrud.trocarSenhaProvisoria, onSuccess: definirSessao });
 };
 
 export const useEntrarComoSuporte = () => {

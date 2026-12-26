@@ -10,6 +10,39 @@
     gap: var(--espaco-4);
 }
 
+.alternar {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    cursor: pointer;
+    transition: background-color var(--duracao-media);
+}
+
+.alternar:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.alternar input {
+    width: 20px;
+    height: 20px;
+    margin-top: 2px;
+    accent-color: var(--cor-primaria);
+}
+
+.alternar span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.alternar small {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
 .acoes {
     display: flex;
     flex-wrap: wrap;

@@ -37,6 +37,12 @@ export default function Modal({ titulo, rodape, aoFechar, children }: PropsModal
                 evento.preventDefault();
                 aoFechar?.();
             }}
+            onClose={(evento) => {
+                // O navegador ignora o `preventDefault` do `onCancel` quando o Escape se repete.
+                if (!aoFechar && !evento.currentTarget.open) {
+                    evento.currentTarget.showModal();
+                }
+            }}
             onMouseDown={(evento) => {
                 if (evento.target === evento.currentTarget) {
                     aoFechar?.();

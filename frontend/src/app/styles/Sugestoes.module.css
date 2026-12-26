@@ -5,6 +5,9 @@
 }
 
 .sugestoes button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     min-height: 44px;
     padding: 0 14px;
     border: 1px solid var(--cor-borda);
@@ -16,10 +19,17 @@
     cursor: pointer;
     transition:
         background-color var(--duracao-media) ease,
-        border-color var(--duracao-media) ease;
+        border-color var(--duracao-media) ease,
+        color var(--duracao-media) ease;
 }
 
 .sugestoes button:hover {
     border-color: var(--cor-borda-campo);
     background-color: var(--cor-selecionado);
+}
+
+.sugestoes button[aria-pressed="true"] {
+    border-color: var(--cor-primaria);
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
 }

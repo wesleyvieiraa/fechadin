@@ -1,0 +1,65 @@
+{
+    "id": "muda-parcelas",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Muda o número de parcelas e mantém o acréscimo.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Vinicius",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Pintura de parede",
+                    "quantidade": 3,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 12000
+                }
+            ],
+            "desconto_percentual": null,
+            "pagamento": "12x no cartão com 10% de taxa ou à vista",
+            "parcelas": 12,
+            "acrescimo_percentual": 10,
+            "validade_dias": 15,
+            "desconto_centavos": 0,
+            "observacoes": ""
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "muda pra 10x",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["vinicius"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["pintura"],
+                        "quantidade": 3,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 12000
+                    }
+                ],
+                "pagamento": ["10x"],
+                "parcelas": 10,
+                "acrescimo_percentual": 10,
+                "validade_dias": 15,
+                "desconto_centavos": 0,
+                "observacoes": null,
+                "total_centavos": 36000
+            }
+        ]
+    }
+}

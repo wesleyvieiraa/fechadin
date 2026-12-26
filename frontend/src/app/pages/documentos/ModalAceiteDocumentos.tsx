@@ -1,9 +1,9 @@
 import {
     CAMINHOS_DOCUMENTO_LEGAL,
     type DadosAceiteDocumentos,
-    type DocumentoLegal,
     esquemaAceiteDocumentos,
     NOMES_DOCUMENTO_LEGAL,
+    type UsuarioLogado,
 } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { ExternalLink } from "lucide-react";
@@ -15,16 +15,14 @@ import Botao from "../../components/Botao";
 import Modal from "../../components/Modal";
 import { useLogout } from "../../queries/autenticacao.queries";
 import { useAceitarDocumentos } from "../../queries/privacidade.queries";
+import AcessoExcluirConta from "../home/ajustes/AcessoExcluirConta";
 import styles from "../../styles/AceiteDocumentos.module.css";
 import { extrairMensagemErro } from "../../utils/alerts";
 import { Constants } from "../../utils/Constants";
 
-type PropsModalAceiteDocumentos = {
-    documentos: DocumentoLegal[];
-};
-
-/** Fica aberto sobre a plataforma até a pessoa aceitar a versão nova ou sair da conta. */
-export default function ModalAceiteDocumentos({ documentos }: PropsModalAceiteDocumentos) {
+/** Fica aberto sobre a plataforma até a pessoa aceitar a versão nova, sair ou excluir a conta. */
+export default function ModalAceiteDocumentos({ usuario }: { usuario: UsuarioLogado }) {
+    const documentos = usuario.documentos_pendentes;
     const idFormulario = useId();
     const aceitarDocumentos = useAceitarDocumentos();
     const logout = useLogout();
@@ -87,6 +85,10 @@ export default function ModalAceiteDocumentos({ documentos }: PropsModalAceiteDo
                     <Aviso variante="erro">{extrairMensagemErro(aceitarDocumentos.error)}</Aviso>
                 ) : null}
             </form>
+
+            <div className={styles.recusa}>
+                <AcessoExcluirConta usuario={usuario} />
+            </div>
         </Modal>
     );
 }

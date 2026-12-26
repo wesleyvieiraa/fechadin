@@ -1,7 +1,15 @@
 import { readdir, readFile } from "node:fs/promises";
 import path from "node:path";
 
-import { DirecaoMensagem, StatusMidia } from "@fechadin/shared";
+import {
+    CAMPOS_VISIVEIS_PADRAO,
+    COR_PADRAO_MARCA,
+    DirecaoMensagem,
+    FonteTemplate,
+    FormatoPdf,
+    LayoutTemplate,
+    StatusMidia,
+} from "@fechadin/shared";
 import { asc, eq } from "drizzle-orm";
 
 import { db } from "../src/db/conexao";
@@ -21,6 +29,17 @@ const PASTA_CASOS = path.join(import.meta.dirname, "casos");
 
 /** Os evals não pertencem a nenhuma empresa; nada é gravado com este id. */
 const CONTEXTO_EVAL = { empresa_id: "eval" };
+
+/** Aparência de quem nunca mudou o modelo. */
+const MODELO_PADRAO: EntradaIaUtil.ModeloDescrito = {
+    layout: LayoutTemplate.MODERNO,
+    cor_principal: COR_PADRAO_MARCA,
+    cor_secundaria: null,
+    fonte: FonteTemplate.MODERNA,
+    campos_visiveis: CAMPOS_VISIVEIS_PADRAO,
+    formato_envio: FormatoPdf.CELULAR,
+    tem_logo: false,
+};
 
 export type Cambio = Awaited<ReturnType<typeof CambioUtil.buscarAtual>>;
 
@@ -105,17 +124,20 @@ export const montarTexto = (caso: Caso): string => {
         midias: [],
     }));
 
+    const modelo = EntradaIaUtil.montarModelo(
+        MODELO_PADRAO,
+        caso.proposta_modelo && { dados: caso.proposta_modelo, nomes_cores: {} },
+    );
+
     if (caso.tarefa === "extracao_orcamento") {
-        return `${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}`;
+        return `${modelo}${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}`;
     }
 
     const { em_montagem, gerados } = ComparacaoUtil.montarAtuais(caso);
 
-    return EntradaIaUtil.montarEdicao(
-        RascunhoConversaUtil.descreverParaIa(em_montagem, gerados),
-        anteriores,
-        mensagens,
-    );
+    const orcamentos = RascunhoConversaUtil.descreverParaIa(em_montagem, gerados);
+
+    return `${modelo}${EntradaIaUtil.montarEdicao(orcamentos, anteriores, mensagens)}`;
 };
 
 const escolherPrompts = async (tarefa: TarefaAvaliada, ativa: number, pedidas: string[]) => {

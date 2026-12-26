@@ -147,6 +147,26 @@ describe("aceite dos documentos", () => {
         }
     });
 
+    it("exclui a conta sem aceitar a versão nova e com o assistente pendente", async () => {
+        const token = await entrar("joao@empresa.test");
+        const versaoAnterior = VERSOES_DOCUMENTO.termos;
+
+        VERSOES_DOCUMENTO.termos = "2027-01";
+
+        try {
+            const sessao = await chamar("GET", "/sessao", token);
+
+            expect(sessao.json()).toMatchObject({ documentos_pendentes: ["termos"], assistente_pendente: true });
+
+            const resposta = await chamar("POST", "/privacidade/excluir-conta", token, { senha: SENHA });
+
+            expect(resposta.statusCode).toBe(204);
+            expect(await contarEmpresas()).toEqual([empresaMaria]);
+        } finally {
+            VERSOES_DOCUMENTO.termos = versaoAnterior;
+        }
+    });
+
     it("o admin na sessão de suporte não aceita pelo usuário nem conta como acesso", async () => {
         const { cabecalhos } = await criarSessaoAdmin();
         const convite = await app.inject({

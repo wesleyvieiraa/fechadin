@@ -13,7 +13,7 @@ import {
 } from "./partes";
 import type { PropsLayout } from "./tipos";
 
-export default function LayoutMinimalista({ conteudo, logoUrl, camposVisiveis }: PropsLayout) {
+export default function LayoutMinimalista({ conteudo, logoUrl, camposVisiveis, formato }: PropsLayout) {
     return (
         <>
             <header className="orc-topo">
@@ -29,7 +29,7 @@ export default function LayoutMinimalista({ conteudo, logoUrl, camposVisiveis }:
             <div className="orc-corpo">
                 <div className="orc-detalhe" />
                 <DadosCliente conteudo={conteudo} camposVisiveis={camposVisiveis} />
-                <ItensEmTabela itens={conteudo.itens} />
+                <ItensEmTabela itens={conteudo.itens} formato={formato} />
                 <Totais conteudo={conteudo} />
                 <Condicoes conteudo={conteudo} camposVisiveis={camposVisiveis} />
                 {camposVisiveis.includes(CampoOrcamento.ASSINATURA) ? <Assinaturas conteudo={conteudo} /> : null}

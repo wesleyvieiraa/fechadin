@@ -4,7 +4,7 @@ import {
     type DadosEmpresa,
     type DadosMarcaEmpresa,
     esquemaMarcaEmpresa,
-    NOMES_RAMO_ATIVIDADE,
+    OPCOES_RAMO_ATIVIDADE,
     RamoAtividade,
     TAMANHO_MAXIMO_RAMO_OUTRO,
 } from "@fechadin/shared";
@@ -24,8 +24,6 @@ import { extrairIniciais } from "../../utils/Utils";
 import * as AssistenteUtils from "./AssistenteUtils";
 import MolduraPasso from "./MolduraPasso";
 import PreviaOrcamento from "./PreviaOrcamento";
-
-const OPCOES_RAMO = Object.entries(NOMES_RAMO_ATIVIDADE).map(([valor, rotulo]) => ({ valor, rotulo }));
 
 type PropsPassoMarca = {
     empresa: DadosEmpresa;
@@ -95,7 +93,7 @@ export default function PassoMarca({ empresa, usuarioId, aoAvancar, emAjustes = 
                 formatar={aplicarMascaraDocumento}
                 autoComplete="off"
             />
-            <CampoSelecao controle={formulario.control} nome="ramo" rotulo="Ramo" opcoes={OPCOES_RAMO} />
+            <CampoSelecao controle={formulario.control} nome="ramo" rotulo="Ramo" opcoes={OPCOES_RAMO_ATIVIDADE} />
             {ramo === RamoAtividade.OUTRO ? (
                 <CampoTexto
                     controle={formulario.control}

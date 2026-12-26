@@ -27,7 +27,13 @@ const CONTATO = {
     cidade: "Ponta Grossa",
     uf: "PR",
 };
-const CONDICOES = { pagamento_padrao: "50% de sinal", validade_padrao_dias: 15, observacoes_padrao: "" };
+const CONDICOES = {
+    pagamento_padrao: "50% de sinal",
+    parcelas_padrao: 12,
+    acrescimo_padrao_percentual: 12.5,
+    validade_padrao_dias: 15,
+    observacoes_padrao: "",
+};
 
 let app: FastifyInstance;
 let tokenJoao: string;
@@ -128,6 +134,8 @@ describe("dados da empresa", () => {
             cor_principal: "#1f4e8c",
             logo_url: null,
             pagamento_padrao: "50% de sinal",
+            parcelas_padrao: 12,
+            acrescimo_padrao_percentual: 12.5,
             validade_padrao_dias: 30,
             observacoes_padrao: null,
         });
@@ -167,6 +175,11 @@ describe("dados da empresa", () => {
         ["/empresa/contato", { ...CONTATO, uf: "XX" }, "Escolha o estado."],
         ["/empresa/contato", { ...CONTATO, cep: "8401" }, "Informe os 8 dígitos do CEP."],
         ["/empresa/condicoes", { ...CONDICOES, validade_padrao_dias: null }, "Informe a validade em dias."],
+        [
+            "/empresa/condicoes",
+            { ...CONDICOES, acrescimo_padrao_percentual: null },
+            "Informe o acréscimo. Use 0 para sem juros.",
+        ],
         ["/empresa/condicoes", { ...CONDICOES, pagamento_padrao: "" }, "Informe como você costuma receber."],
     ])("recusa dado inválido em %s", async (url, dados, mensagem) => {
         const resposta = await chamar("PATCH", url, tokenJoao, dados);

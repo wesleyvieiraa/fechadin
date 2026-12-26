@@ -9,8 +9,8 @@ import type { ModeloIa } from "./ia-configuracao.util";
 
 const TOKENS_POR_PRECO = 1_000_000;
 
-/** De quem é o gasto. */
-export type ContextoIa = { empresa_id: string; orcamento_id?: string | null };
+/** De quem é o gasto; sem empresa, é uso interno. */
+export type ContextoIa = { empresa_id: string | null; orcamento_id?: string | null };
 
 /** Uma chamada ao modelo, com o consumo e o resultado. */
 export type TentativaIa = ContextoIa & {

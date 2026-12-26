@@ -3,6 +3,9 @@ import { asc, eq, getTableColumns } from "drizzle-orm";
 import { db } from "../../db/conexao";
 import {
     assinaturas,
+    atendimentoAnexos,
+    atendimentoMensagens,
+    atendimentos,
     clientes,
     consentimentos,
     conversas,
@@ -114,6 +117,7 @@ const buscarUsuarios = async (empresaId: string) => {
             tipo: consentimentos.tipo,
             versao_documento: consentimentos.versao_documento,
             ip: consentimentos.ip,
+            message_id: consentimentos.message_id,
             criado_em: consentimentos.criado_em,
         })
         .from(consentimentos)
@@ -215,8 +219,47 @@ const buscarMensagens = async (empresaId: string) => {
     return registros.map((mensagem) => ({ ...mensagem, midias: listarMidias(mensagem.id) }));
 };
 
-const montarNomePdf = (numero: number, versao: number): string => {
-    return `orcamentos/orcamento-${String(numero).padStart(4, "0")}-v${versao}.pdf`;
+const buscarAtendimentos = async (empresaId: string) => {
+    const registros = await db
+        .select({
+            id: atendimentos.id,
+            tipo: atendimentos.tipo,
+            status: atendimentos.status,
+            assunto: atendimentos.assunto,
+            criado_em: atendimentos.criado_em,
+        })
+        .from(atendimentos)
+        .where(eq(atendimentos.empresa_id, empresaId))
+        .orderBy(asc(atendimentos.criado_em));
+    const conversa = await db
+        .select({
+            id: atendimentoMensagens.id,
+            atendimento_id: atendimentoMensagens.atendimento_id,
+            autor: atendimentoMensagens.autor,
+            texto: atendimentoMensagens.texto,
+            criado_em: atendimentoMensagens.criado_em,
+        })
+        .from(atendimentoMensagens)
+        .innerJoin(atendimentos, eq(atendimentos.id, atendimentoMensagens.atendimento_id))
+        .where(eq(atendimentos.empresa_id, empresaId))
+        .orderBy(asc(atendimentoMensagens.criado_em));
+    const anexos = await db
+        .select({ mensagem_id: atendimentoAnexos.mensagem_id, chave: atendimentoAnexos.chave })
+        .from(atendimentoAnexos)
+        .innerJoin(atendimentoMensagens, eq(atendimentoMensagens.id, atendimentoAnexos.mensagem_id))
+        .innerJoin(atendimentos, eq(atendimentos.id, atendimentoMensagens.atendimento_id))
+        .where(eq(atendimentos.empresa_id, empresaId));
+    const listarAnexos = agrupar(anexos, "mensagem_id");
+    const listarConversa = agrupar(
+        conversa.map((mensagem) => ({ ...mensagem, anexos: listarAnexos(mensagem.id) })),
+        "atendimento_id",
+    );
+
+    return registros.map((atendimento) => ({ ...atendimento, mensagens: listarConversa(atendimento.id) }));
+};
+
+const montarNomePdf = (numero: number, versao: number, sufixo = ""): string => {
+    return `orcamentos/orcamento-${String(numero).padStart(4, "0")}-v${versao}${sufixo}.pdf`;
 };
 
 /**
@@ -233,11 +276,15 @@ export const montarArquivos = async (empresaId: string): Promise<AsyncIterable<A
         clientes: await buscarClientes(empresaId),
         orcamentos: await buscarOrcamentos(empresaId),
         mensagens: await buscarMensagens(empresaId),
+        atendimentos: await buscarAtendimentos(empresaId),
     };
 
     const nomesPdf = new Map(
         dados.orcamentos.flatMap((orcamento) =>
-            orcamento.versoes.map(({ pdf_chave, numero }) => [pdf_chave, montarNomePdf(orcamento.numero, numero)]),
+            orcamento.versoes.flatMap(({ pdf_chave, pdf_celular_chave, numero }) => [
+                [pdf_chave, montarNomePdf(orcamento.numero, numero)] as const,
+                [pdf_celular_chave, montarNomePdf(orcamento.numero, numero, "-celular")] as const,
+            ]),
         ),
     );
     const prefixo = ArmazenamentoUtil.montarPrefixo(empresaId);

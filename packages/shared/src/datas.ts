@@ -20,5 +20,18 @@ export const obterInicioDoMesBrasilia = (data: Date, deslocamento = 0): Date => 
     return obterInicioDoDiaBrasilia(primeiroDia);
 };
 
+/** Soma meses a "2026-08-31"; sem o dia no mês de destino, cai no último dia dele. */
+export const somarMeses = (dia: string, meses: number): string => {
+    const [ano, mes, diaDoMes] = dia.split("-").map(Number) as [number, number, number];
+    const ultimoDia = new Date(Date.UTC(ano, mes + meses, 0)).getUTCDate();
+
+    return new Date(Date.UTC(ano, mes - 1 + meses, Math.min(diaDoMes, ultimoDia))).toISOString().slice(0, 10);
+};
+
+/** Segundos como "1:05", para contagem regressiva. */
+export const formatarContagem = (segundos: number): string => {
+    return `${Math.floor(segundos / 60)}:${String(segundos % 60).padStart(2, "0")}`;
+};
+
 /** Data ISO da API como "15/12/2026", no calendário de Brasília. */
 export const formatarDia = (dataIso: string): string => FORMATADOR_DIA.format(new Date(dataIso));

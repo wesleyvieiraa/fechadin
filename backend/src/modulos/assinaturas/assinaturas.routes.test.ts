@@ -517,6 +517,7 @@ describe("pacote extra", () => {
             const { depois } = await PlanoUtil.editar(transacao, planos.essencial, {
                 ...plano.versao_atual,
                 nome: plano.nome,
+                mais_vendido: plano.mais_vendido,
                 orcamentos_por_mes: 1,
             });
 

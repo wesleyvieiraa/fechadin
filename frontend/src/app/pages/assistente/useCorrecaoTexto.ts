@@ -72,9 +72,12 @@ export const useCorrecaoTexto = (
         setOriginal(null);
     };
 
-    /** Preenche com um texto pronto, que não precisa de revisão. */
-    const preencher = (texto: string) => {
-        ultimoRevisado.current = texto;
+    /** Troca o texto do campo; `pronto` dispensa a revisão, que senão fica para a próxima saída ou o envio. */
+    const preencher = (texto: string, pronto: boolean) => {
+        if (pronto) {
+            ultimoRevisado.current = texto;
+        }
+
         setOriginal(null);
         formulario.setValue(campo, texto, { shouldDirty: true, shouldValidate: true });
     };

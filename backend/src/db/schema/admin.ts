@@ -2,6 +2,7 @@ import {
     type AcaoAuditoria,
     TipoPedidoTitular,
     type EntidadeAuditoria,
+    type NotificacaoAdmin,
     type PermissaoAdmin,
     type SobreposicoesPermissao,
     TipoNotificacaoAdmin,
@@ -85,10 +86,7 @@ export const notificacoesAdmin = pgTable(
         chave: text().notNull(),
         titulo: text().notNull(),
         mensagem: text().notNull(),
-        dados: jsonb()
-            .$type<{ empresa_id?: string; mes?: string; dia?: string; fila?: string }>()
-            .notNull()
-            .default({}),
+        dados: jsonb().$type<NotificacaoAdmin["dados"]>().notNull().default({}),
         lida_em: timestamp({ withTimezone: true }),
         ...colunasTempo,
     },

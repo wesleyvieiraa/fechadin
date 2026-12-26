@@ -1,0 +1,14 @@
+.parcela {
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-texto-secundario);
+}
+
+.parcela:empty {
+    display: none;
+}
+
+.parcela strong {
+    font-weight: 700;
+    color: var(--cor-texto);
+}

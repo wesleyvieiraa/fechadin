@@ -25,6 +25,47 @@ export type ConteudoRamo = {
 
 export const RAMOS: ConteudoRamo[] = [
     {
+        ramo: RamoAtividade.OUTRO,
+        endereco: "orcamento-para-festas-e-eventos",
+        nome: "Festas e eventos",
+        titulo: "Orçamento para festas e eventos pelo WhatsApp - FechaDin",
+        descricao:
+            "Orçamento de decoração, buffet, som e equipe em PDF com a sua marca, por pessoa ou por pacote, feito pelo WhatsApp. Seu cliente aprova pelo link.",
+        chamada: "Orçamento de festa enviado enquanto a data ainda está livre",
+        abertura:
+            "Decoração, buffet por pessoa, som, equipe. Mande um áudio com o que o cliente pediu e responda com um orçamento organizado, item por item, com a sua marca.",
+        pedido: "Orçamento pra Júlia, festa de 15 anos: decoração 1.800, buffet pra 80 pessoas a 45 e DJ por 900.",
+        cliente_exemplo: "Júlia Ferreira",
+        itens: [
+            { descricao: "Decoração do salão", quantidade: 1, unidade: "un", valor_unitario_centavos: 180_000 },
+            { descricao: "Buffet por pessoa", quantidade: 80, unidade: "un", valor_unitario_centavos: 4_500 },
+            { descricao: "DJ com som e iluminação", quantidade: 1, unidade: "un", valor_unitario_centavos: 90_000 },
+        ],
+        pagamento: "30% para reservar a data e o restante até 7 dias antes da festa.",
+        observacoes: "Montagem e desmontagem inclusas. Número final de convidados até 10 dias antes do evento.",
+        checklist: [
+            "Data, horário, local e número de convidados",
+            "O que é cobrado por pessoa e o que é valor fechado",
+            "Montagem, desmontagem, transporte e horas de equipe",
+            "Sinal para reservar a data e regra de cancelamento",
+        ],
+        duvidas: [
+            {
+                pergunta: "Dá para cobrar por pessoa?",
+                resposta: 'Dá. Fale "buffet pra 80 pessoas a 45" e o total sai calculado.',
+            },
+            {
+                pergunta: "E se o número de convidados mudar?",
+                resposta:
+                    "Responda no WhatsApp com o número novo. Sai outra versão do orçamento, e o link do cliente mostra a mais recente.",
+            },
+            {
+                pergunta: "Posso mandar foto de referência da decoração?",
+                resposta: "Pode. Mande a foto junto com o pedido, e ela entra no orçamento.",
+            },
+        ],
+    },
+    {
         ramo: RamoAtividade.ELETRICA,
         endereco: "orcamento-para-eletricista",
         nome: "Eletricista",
@@ -79,6 +120,48 @@ export const RAMOS: ConteudoRamo[] = [
         ],
     },
     {
+        ramo: RamoAtividade.OUTRO,
+        endereco: "orcamento-para-assistencia-tecnica",
+        nome: "Assistência técnica",
+        titulo: "Orçamento para assistência técnica pelo WhatsApp - FechaDin",
+        descricao:
+            "Orçamento de conserto de celular, notebook e eletrodoméstico em PDF com a sua marca: peça, mão de obra e garantia, feito pelo WhatsApp.",
+        chamada: "Orçamento do conserto pronto com o aparelho ainda na bancada",
+        abertura:
+            "Você achou o defeito e já sabe a peça. Mande um áudio com o que precisa ser feito, envie o orçamento e comece o conserto quando o cliente aprovar pelo link.",
+        pedido: "Orçamento pro Paulo, notebook que não liga a tela: tela nova 620, limpeza interna 120 e mão de obra 150.",
+        cliente_exemplo: "Paulo Nogueira",
+        itens: [
+            { descricao: "Tela nova para notebook", quantidade: 1, unidade: "un", valor_unitario_centavos: 62_000 },
+            { descricao: "Limpeza interna", quantidade: 1, unidade: "un", valor_unitario_centavos: 12_000 },
+            { descricao: "Mão de obra da troca", quantidade: 1, unidade: "un", valor_unitario_centavos: 15_000 },
+        ],
+        pagamento: "Pix ou cartão na retirada do aparelho.",
+        observacoes: "Prazo de 3 dias úteis após a aprovação. Garantia de 90 dias na peça e na mão de obra.",
+        checklist: [
+            "Aparelho, marca, modelo e defeito encontrado",
+            "Peça e mão de obra em linhas diferentes",
+            "Se a peça é original, compatível ou recondicionada",
+            "Prazo do conserto e garantia",
+        ],
+        duvidas: [
+            {
+                pergunta: "Como provo que o cliente autorizou o conserto?",
+                resposta:
+                    "Ele aprova pelo link, e a aprovação fica registrada no orçamento. Você recebe o aviso e pode começar.",
+            },
+            {
+                pergunta: "Achei outro defeito depois de abrir. E agora?",
+                resposta:
+                    "Diga no WhatsApp o que incluir. Sai uma versão nova, e o link do cliente mostra a mais recente.",
+            },
+            {
+                pergunta: "Posso mandar foto do defeito?",
+                resposta: "Pode. A foto entra no orçamento e ajuda o cliente a entender o conserto.",
+            },
+        ],
+    },
+    {
         ramo: RamoAtividade.MARCENARIA,
         endereco: "orcamento-para-marceneiro",
         nome: "Marceneiro",
@@ -123,6 +206,46 @@ export const RAMOS: ConteudoRamo[] = [
                 pergunta: "As fotos dos móveis entram no orçamento?",
                 resposta:
                     "Entram. Mande as fotos junto com o pedido e elas aparecem no item certo, no PDF e no link do cliente.",
+            },
+        ],
+    },
+    {
+        ramo: RamoAtividade.OUTRO,
+        endereco: "orcamento-para-estetica-automotiva",
+        nome: "Estética automotiva",
+        titulo: "Orçamento para estética automotiva pelo WhatsApp - FechaDin",
+        descricao:
+            "Orçamento de polimento, higienização e vitrificação em PDF com a sua marca, com cada serviço e o total certo, feito pelo WhatsApp.",
+        chamada: "Orçamento do carro pronto antes de o cliente ir embora",
+        abertura:
+            "Você olhou a pintura, os bancos e os faróis. Mande um áudio com os serviços e os valores e entregue um orçamento com a cara da sua estética, não um preço solto na conversa.",
+        pedido: "Orçamento pra Marta, Corolla prata: polimento técnico 450, higienização interna 300 e restauração dos 2 faróis a 80 cada.",
+        cliente_exemplo: "Marta Ribeiro",
+        itens: [
+            { descricao: "Polimento técnico", quantidade: 1, unidade: "un", valor_unitario_centavos: 45_000 },
+            { descricao: "Higienização interna", quantidade: 1, unidade: "un", valor_unitario_centavos: 30_000 },
+            { descricao: "Restauração de farol", quantidade: 2, unidade: "un", valor_unitario_centavos: 8_000 },
+        ],
+        pagamento: "Pix ou cartão na entrega do carro.",
+        observacoes: "Carro pronto em 2 dias. Riscos profundos podem não sair por completo no polimento.",
+        checklist: [
+            "Modelo, cor e estado do carro na chegada",
+            "Cada serviço em uma linha: polimento, higienização, vitrificação",
+            "O que o serviço resolve e o que não resolve",
+            "Prazo de entrega e cuidados depois do serviço",
+        ],
+        duvidas: [
+            {
+                pergunta: "Posso mandar fotos do carro?",
+                resposta: "Pode. As fotos entram no orçamento e mostram o estado do carro na chegada.",
+            },
+            {
+                pergunta: "Dá para dar desconto no pacote?",
+                resposta: "Dá. Diga o desconto em reais ou em porcentagem, e o total sai calculado.",
+            },
+            {
+                pergunta: "Fico sabendo se o cliente aprovou?",
+                resposta: "Fica. Você recebe o aviso no WhatsApp quando ele abre o link e quando aprova.",
             },
         ],
     },

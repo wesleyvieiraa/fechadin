@@ -5,9 +5,11 @@ import { logger } from "../../config/logger";
 import { db } from "../../db/conexao";
 import { conversas } from "../../db/schema";
 import { filaEntrada, filaIa } from "../../filas/filas";
+import { enfileirarContinuarCadastro } from "../cadastro/cadastro-whatsapp.jobs";
 import * as ConfiguracaoUtil from "../configuracoes/configuracao.util";
 import * as MidiasJobs from "../midias/midias.jobs";
 import * as OrcamentosJobs from "../orcamentos/orcamentos.jobs";
+import * as ConfiguracaoConversaUtil from "./configuracao-conversa.util";
 import * as ConversaTextoUtil from "./conversa-texto.util";
 import * as ConversaUtil from "./conversa.util";
 import * as MensagemUtil from "./mensagem.util";
@@ -43,6 +45,12 @@ const enfileirarMontagem = async (dados: DadosMontarOrcamento, atrasoMs = 0) => 
 export const enfileirarRecebida = async (recebida: Recebida) => {
     if ("sem_acesso" in recebida) {
         return MensagensJobs.enfileirarSemAcesso({ wa_id: recebida.wa_id, motivo: recebida.sem_acesso });
+    }
+
+    if ("cadastro" in recebida) {
+        const { wa_id, message_id, texto } = recebida.cadastro;
+
+        return enfileirarContinuarCadastro(wa_id, message_id, texto);
     }
 
     const { mensagem_id, midia_ids, imediata } = recebida;
@@ -87,6 +95,10 @@ const responder = async (conversa: typeof conversas.$inferSelect) => {
     const ultima = pendentes.at(-1);
 
     if (!ultima) {
+        return;
+    }
+
+    if (await ConfiguracaoConversaUtil.responder(conversa, pendentes)) {
         return;
     }
 

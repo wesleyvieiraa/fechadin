@@ -29,11 +29,14 @@ export const enviarCodigo = async (request: FastifyRequest, reply: FastifyReply)
     const dados = validarRequest(esquemaDadosCadastro, request.body);
     const waId = montarWaId(dados.whatsapp);
 
-    await CodigoVerificacaoUtil.limitarEnvioCodigo(waId, obterIp(request));
+    await CodigoVerificacaoUtil.limitarPedidosIp(obterIp(request));
     await EmpresaUtil.garantirDisponivel(dados);
+
+    const espera = await CodigoVerificacaoUtil.reservarEnvio(CADASTRO, waId);
+
     await enfileirarCodigoWhatsapp(waId, await CodigoVerificacaoUtil.emitir(CADASTRO, waId));
 
-    return reply.status(204).send();
+    return reply.send(espera);
 };
 
 export const store = async (request: FastifyRequest, reply: FastifyReply) => {

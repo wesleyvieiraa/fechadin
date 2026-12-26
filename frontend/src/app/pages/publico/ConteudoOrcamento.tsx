@@ -1,11 +1,11 @@
-import { type ConteudoPublico, formatarCentavos, formatarQuantidade } from "@fechadin/shared";
+import { type ConteudoPublico, formatarCentavos, formatarQuantidade, montarTextoPagamento } from "@fechadin/shared";
 
 import ValorItem from "../../components/ValorItem";
 import styles from "../../styles/ConteudoOrcamento.module.css";
 
 /** Itens, totais e condições da versão, como o cliente lê no celular. */
 export default function ConteudoOrcamento({ conteudo }: { conteudo: ConteudoPublico }) {
-    const { itens, subtotal_centavos, desconto_centavos, total_centavos, pagamento, observacoes } = conteudo;
+    const { itens, subtotal_centavos, desconto_centavos, total_centavos, observacoes } = conteudo;
 
     return (
         <>
@@ -53,7 +53,7 @@ export default function ConteudoOrcamento({ conteudo }: { conteudo: ConteudoPubl
                 <dl className={styles.condicoes}>
                     <div>
                         <dt>Pagamento</dt>
-                        <dd>{pagamento}</dd>
+                        <dd>{montarTextoPagamento(conteudo)}</dd>
                     </div>
                     {observacoes ? (
                         <div>

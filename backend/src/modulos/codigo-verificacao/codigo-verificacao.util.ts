@@ -1,11 +1,14 @@
 import { randomInt } from "node:crypto";
 
+import type { EsperaCodigo } from "@fechadin/shared";
+
 import { redis } from "../../config/redis";
 import { ErroApi } from "../../utils/erros";
 import { limitarTentativas } from "../../utils/requisicao";
 import { gerarHmac } from "../../utils/seguranca";
 
 export const VALIDADE_CODIGO_SEGUNDOS = 10 * 60;
+export const INTERVALO_REENVIO_SEGUNDOS = 2 * 60;
 
 const MAXIMO_TENTATIVAS = 5;
 const JANELA_ENVIOS_SEGUNDOS = 15 * 60;
@@ -23,14 +26,44 @@ export type FinalidadeCodigo = (typeof FinalidadeCodigo)[keyof typeof Finalidade
 const montarChave = (finalidade: FinalidadeCodigo, destino: string) =>
     `codigo_verificacao:${finalidade}:${gerarHmac(destino)}`;
 
-/** Lança 429 quando o destino (número ou e-mail) ou o IP pediu códigos demais na janela, somando todas as finalidades. */
-export const limitarEnvioCodigo = async (destino: string, ip: string) => {
+/** Conta o pedido e lança 429 quando o IP pediu códigos demais na janela. */
+export const limitarPedidosIp = async (ip: string) => {
     await limitarTentativas(`envio_codigo:ip:${ip}`, MAXIMO_ENVIOS_IP, JANELA_ENVIOS_SEGUNDOS);
-    await limitarTentativas(
-        `envio_codigo:destino:${gerarHmac(destino)}`,
-        MAXIMO_ENVIOS_DESTINO,
-        JANELA_ENVIOS_SEGUNDOS,
-    );
+};
+
+/**
+ * Reserva o envio para o destino e devolve quanto falta para o próximo. Lança 429 com `aguardar_segundos` enquanto a
+ * reserva anterior da mesma finalidade não vence, ou 429 sem ele quando o destino passou do máximo da janela, que soma
+ * todas as finalidades. A reserva fica só no Redis, criada numa operação atômica: dois pedidos juntos não passam.
+ */
+export const reservarEnvio = async (finalidade: FinalidadeCodigo, destino: string): Promise<EsperaCodigo> => {
+    const chaveReserva = `${montarChave(finalidade, destino)}:reenvio`;
+    const reservado = await redis.set(chaveReserva, "1", "EX", INTERVALO_REENVIO_SEGUNDOS, "NX");
+
+    if (!reservado) {
+        const restanteMs = await redis.pttl(chaveReserva);
+
+        throw new ErroApi(
+            429,
+            "Já enviamos um código. Aguarde para pedir outro.",
+            undefined,
+            Math.max(1, Math.ceil(restanteMs / 1000)),
+        );
+    }
+
+    try {
+        await limitarTentativas(
+            `envio_codigo:destino:${gerarHmac(destino)}`,
+            MAXIMO_ENVIOS_DESTINO,
+            JANELA_ENVIOS_SEGUNDOS,
+        );
+    } catch (erro) {
+        await redis.del(chaveReserva);
+
+        throw erro;
+    }
+
+    return { aguardar_segundos: INTERVALO_REENVIO_SEGUNDOS };
 };
 
 /** Gera o código de 6 dígitos e guarda só o hash; o código anterior da mesma finalidade deixa de valer. */

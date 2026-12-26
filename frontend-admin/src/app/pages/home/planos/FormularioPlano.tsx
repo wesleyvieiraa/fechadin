@@ -74,6 +74,17 @@ export default function FormularioPlano({ plano }: { plano?: Plano }) {
                     opcoes={PlanosUtils.OPCOES_FUNCIONALIDADE}
                 />
 
+                <label className={styles.alternar}>
+                    <input type="checkbox" {...formulario.register("mais_vendido")} />
+                    <span>
+                        <b>Mais vendido</b>
+                        <small>
+                            Mostra o selo no site, no cadastro e na plataforma. Só um plano por vez: marcar este
+                            desmarca o outro.
+                        </small>
+                    </span>
+                </label>
+
                 <div className={styles.acoes}>
                     <Botao variante="secundario" onClick={() => navegar("/planos")}>
                         Cancelar

@@ -48,6 +48,14 @@ const esquemaEnv = z
         GOOGLE_ADS_LOGIN_CUSTOMER_ID: z.string().default(""),
         GOOGLE_ADS_CONVERSAO_CADASTRO_ID: z.string().default(""),
         GOOGLE_ADS_CONVERSAO_ASSINATURA_ID: z.string().default(""),
+        GITHUB_PUBLICACAO_TOKEN: z.string().default(""),
+        GITHUB_REPOSITORIO: z
+            .string()
+            .regex(/^(?:[\w.-]+\/[\w.-]+)?$/, "Use o formato dono/repositorio.")
+            .default(""),
+        SEARCH_CONSOLE_EMAIL: z.string().default(""),
+        SEARCH_CONSOLE_CHAVE_PRIVADA: z.string().default(""),
+        SEARCH_CONSOLE_PROPRIEDADE: z.string().default(""),
         SENTRY_DSN: z.union([z.literal(""), z.url()]).default(""),
         ADMIN_SEED_NOME: z.string().optional(),
         ADMIN_SEED_EMAIL: z.string().optional(),

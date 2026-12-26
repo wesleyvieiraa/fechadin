@@ -20,6 +20,7 @@ const MODELO = {
     cor_secundaria: "#E9D8C4",
     fonte: "classica",
     campos_visiveis: ["pagamento", "assinatura"],
+    formato_envio: "a4",
 };
 
 const PADRAO = {
@@ -28,6 +29,7 @@ const PADRAO = {
     cor_secundaria: null,
     fonte: "moderna",
     campos_visiveis: CAMPOS_VISIVEIS_PADRAO,
+    formato_envio: "celular",
     logo_url: null,
 };
 
@@ -60,7 +62,7 @@ const entrar = async (email: string) => {
     return (await chamar("POST", "/login", "", { email, senha: "senha-de-teste" })).cookies[0]!.value;
 };
 
-/** HTML que viraria o PDF de um orçamento novo da empresa. */
+/** HTML que viraria o PDF para celular de um orçamento novo da empresa. */
 const gerarPagina = async (token: string): Promise<string> => {
     const { empresa_id } = (await chamar("GET", "/sessao", token)).json();
     const { id } = (await chamar("POST", "/orcamentos", token, ORCAMENTO)).json();
@@ -133,7 +135,7 @@ describe("modelo do orçamento", () => {
         expect(await gerarPagina(tokenEssencial)).not.toContain("Forma de pagamento");
     });
 
-    it("sem a funcionalidade no plano, só muda a cor principal", async () => {
+    it("sem a funcionalidade no plano, só muda a cor principal e o formato de envio", async () => {
         const recusada = await chamar("PATCH", "/template", tokenGratis, MODELO);
 
         expect(recusada.statusCode).toBe(403);
@@ -143,9 +145,9 @@ describe("modelo do orçamento", () => {
         });
         expect(await buscar(tokenGratis)).toMatchObject(PADRAO);
 
-        const cor = await chamar("PATCH", "/template/cor", tokenGratis, MODELO);
+        const basico = await chamar("PATCH", "/template/basico", tokenGratis, MODELO);
 
-        expect(cor.json()).toMatchObject({ ...PADRAO, cor_principal: "#1f4e8c" });
+        expect(basico.json()).toMatchObject({ ...PADRAO, cor_principal: "#1f4e8c", formato_envio: "a4" });
     });
 
     it("ao perder a funcionalidade, o PDF volta ao padrão e a escolha fica guardada", async () => {
@@ -161,7 +163,11 @@ describe("modelo do orçamento", () => {
 
         await db.update(assinaturas).set({ plano_versao_id: assinaturaGratis!.plano_versao_id }).where(daEmpresa);
 
-        expect(await buscar(tokenEssencial)).toMatchObject({ ...PADRAO, cor_principal: "#1f4e8c" });
+        expect(await buscar(tokenEssencial)).toMatchObject({
+            ...PADRAO,
+            cor_principal: "#1f4e8c",
+            formato_envio: "a4",
+        });
         expect(await gerarPagina(tokenEssencial)).toContain("orc-moderno");
 
         await db.update(assinaturas).set({ plano_versao_id: original!.plano_versao_id }).where(daEmpresa);
@@ -172,6 +178,7 @@ describe("modelo do orçamento", () => {
     it.each([
         [{ layout: "outro" }, "Escolha o modelo do PDF."],
         [{ fonte: "comic" }, "Escolha a fonte."],
+        [{ formato_envio: "carta" }, "Escolha o PDF que vai no WhatsApp."],
         [{ cor_secundaria: "red;}" }, "Escolha a cor secundária."],
         [{ campos_visiveis: ["validade", "validade"] }, "Há um campo repetido."],
     ])("recusa %j", async (mudanca, mensagem) => {
@@ -184,6 +191,6 @@ describe("modelo do orçamento", () => {
     it("exige sessão", async () => {
         expect((await chamar("GET", "/template", "")).statusCode).toBe(401);
         expect((await chamar("PATCH", "/template", "", MODELO)).statusCode).toBe(401);
-        expect((await chamar("PATCH", "/template/cor", "", MODELO)).statusCode).toBe(401);
+        expect((await chamar("PATCH", "/template/basico", "", MODELO)).statusCode).toBe(401);
     });
 });

@@ -14,6 +14,11 @@ export const esquemaSenhaNova = z
     .min(8, "Use 8 caracteres ou mais na senha.")
     .max(200, "Use até 200 caracteres na senha.");
 
+/** Senha escolhida no primeiro acesso, no lugar da provisória. */
+export const esquemaTrocarSenhaProvisoria = z.object({ senha: esquemaSenhaNova });
+
+export type DadosTrocarSenhaProvisoria = z.infer<typeof esquemaTrocarSenhaProvisoria>;
+
 const esquemaCodigo = z.string().regex(/^\d{6}$/, "Informe os 6 dígitos do código.");
 
 export const esquemaLogin = z.object({
@@ -46,11 +51,23 @@ export const esquemaPedidoCodigoSenha = z.discriminatedUnion("canal", [esquemaDe
 
 export type DadosPedidoCodigoSenha = z.infer<typeof esquemaPedidoCodigoSenha>;
 
-const camposSenhaNova = { codigo: esquemaCodigo, senha: esquemaSenhaNova };
-
-export const esquemaRedefinirSenha = z.discriminatedUnion("canal", [
-    esquemaDestinoEmail.extend(camposSenhaNova),
-    esquemaDestinoWhatsapp.extend(camposSenhaNova),
+export const esquemaConferirCodigo = z.discriminatedUnion("canal", [
+    esquemaDestinoEmail.extend({ codigo: esquemaCodigo }),
+    esquemaDestinoWhatsapp.extend({ codigo: esquemaCodigo }),
 ]);
+
+export type DadosConferirCodigo = z.infer<typeof esquemaConferirCodigo>;
+
+/** O `token` vem da conferência do código. */
+export const esquemaRedefinirSenha = z
+    .object({
+        token: z.string().min(1, "Confirme o código antes de criar a senha.").max(200),
+        senha: esquemaSenhaNova,
+        confirmacao_senha: z.string().min(1, "Repita a senha nova."),
+    })
+    .refine(({ senha, confirmacao_senha }) => senha === confirmacao_senha, {
+        path: ["confirmacao_senha"],
+        message: "As senhas não são iguais.",
+    });
 
 export type DadosRedefinirSenha = z.infer<typeof esquemaRedefinirSenha>;

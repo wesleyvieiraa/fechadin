@@ -9,6 +9,7 @@ export const rotasLogin = async (app: FastifyInstance) => {
     app.post("/login/codigo", AutenticacaoController.enviarCodigoLogin);
     app.post("/login/whatsapp", AutenticacaoController.loginWhatsapp);
     app.post("/redefinir-senha/codigo", AutenticacaoController.enviarCodigoSenha);
+    app.post("/redefinir-senha/conferir", AutenticacaoController.conferirCodigoSenha);
     app.post("/redefinir-senha", AutenticacaoController.redefinirSenha);
     app.post("/logout", AutenticacaoController.logout);
     app.post("/suporte/entrar", SessaoSuporteController.abrirSessao);
@@ -16,4 +17,9 @@ export const rotasLogin = async (app: FastifyInstance) => {
 
 export const rotasSessao = async (app: FastifyInstance) => {
     app.get("/sessao", AutenticacaoController.getSessao);
+    app.post(
+        "/sessao/senha",
+        { config: { aceita_senha_provisoria: true } },
+        AutenticacaoController.trocarSenhaProvisoria,
+    );
 };

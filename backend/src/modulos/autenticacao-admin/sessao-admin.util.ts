@@ -3,7 +3,9 @@ import type { AdministradorLogado } from "@fechadin/shared";
 
 import { env } from "../../config/env";
 import { redis } from "../../config/redis";
+import { db } from "../../db/conexao";
 import { gerarHashSha256, gerarToken } from "../../utils/seguranca";
+import * as AuditoriaUtil from "../auditorias/auditoria.util";
 import * as AdministradorUtil from "./administrador.util";
 
 const DURACAO_SESSAO_SEGUNDOS = 12 * 60 * 60;
@@ -50,4 +52,18 @@ export const encerrar = async (token?: string) => {
     if (token) {
         await redis.del(montarChave(token));
     }
+};
+
+/** Registra a entrada na auditoria, encerra a sessão anterior do navegador e devolve o token da nova. */
+export const abrir = async (administradorId: string, ip: string, tokenAnterior?: string): Promise<string> => {
+    await AuditoriaUtil.registrar(db, {
+        administrador_id: administradorId,
+        acao: "entrar",
+        entidade: "administradores",
+        entidade_id: administradorId,
+        ip,
+    });
+    await encerrar(tokenAnterior);
+
+    return criar(administradorId);
 };

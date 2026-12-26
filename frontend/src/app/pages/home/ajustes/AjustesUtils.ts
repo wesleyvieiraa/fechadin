@@ -1,6 +1,7 @@
 import {
     aplicarMascaraDocumento,
     aplicarMascaraTelefone,
+    calcularParcelamento,
     CampoOrcamento,
     type ConteudoOrcamento,
     type DadosEmpresa,
@@ -8,6 +9,7 @@ import {
     extrairDiaBrasilia,
     FonteTemplate,
     formatarWaId,
+    FormatoPdf,
     LayoutTemplate,
     montarEndereco,
     PapelUsuario,
@@ -28,6 +30,11 @@ export const FONTES = [
     { valor: FonteTemplate.MODERNA, rotulo: "Moderna" },
     { valor: FonteTemplate.CLASSICA, rotulo: "Clássica" },
     { valor: FonteTemplate.FORTE, rotulo: "Forte" },
+];
+
+export const FORMATOS = [
+    { valor: FormatoPdf.CELULAR, rotulo: "Celular" },
+    { valor: FormatoPdf.A4, rotulo: "Folha A4" },
 ];
 
 export const CAMPOS = [
@@ -55,6 +62,7 @@ export const montarValores = (template: TemplateEmpresa): DadosTemplate => ({
     cor_secundaria: template.cor_secundaria,
     fonte: template.fonte,
     campos_visiveis: ordenarCampos(template.campos_visiveis),
+    formato_envio: template.formato_envio,
 });
 
 const criarItem = (descricao: string, quantidade: number, unidade: string, valorCentavos: number) => ({
@@ -78,6 +86,7 @@ export const montarExemplo = (empresa: DadosEmpresa, emissao: Date, layout: Layo
     const validadeDias = empresa.validade_padrao_dias ?? 15;
     const itens = layout === LayoutTemplate.CATALOGO ? ITENS_EXEMPLO.slice(0, 2) : ITENS_EXEMPLO;
     const subtotalCentavos = itens.reduce((soma, { total_centavos }) => soma + total_centavos, 0);
+    const totalCentavos = subtotalCentavos - DESCONTO_EXEMPLO_CENTAVOS;
 
     return {
         numero: 123,
@@ -100,8 +109,12 @@ export const montarExemplo = (empresa: DadosEmpresa, emissao: Date, layout: Layo
         itens,
         subtotal_centavos: subtotalCentavos,
         desconto_centavos: DESCONTO_EXEMPLO_CENTAVOS,
-        total_centavos: subtotalCentavos - DESCONTO_EXEMPLO_CENTAVOS,
+        total_centavos: totalCentavos,
         pagamento: empresa.pagamento_padrao ?? "50% de sinal e 50% na entrega",
+        parcelamento: calcularParcelamento(totalCentavos, {
+            parcelas: empresa.parcelas_padrao,
+            acrescimo_percentual: empresa.acrescimo_padrao_percentual,
+        }),
         observacoes: empresa.observacoes_padrao ?? "Material incluso. Garantia de 90 dias.",
     };
 };

@@ -19,6 +19,7 @@ export const valoresIniciais = (plano?: Plano): DefaultValues<DadosPlano> => ({
     orcamentos_por_dia: plano?.versao_atual.orcamentos_por_dia ?? null,
     orcamentos_por_mes: plano?.versao_atual.orcamentos_por_mes ?? null,
     funcionalidades: plano?.versao_atual.funcionalidades ?? [],
+    mais_vendido: plano?.mais_vendido ?? false,
 });
 
 export const descreverPreco = ({ preco_centavos }: PlanoVersao): string => {

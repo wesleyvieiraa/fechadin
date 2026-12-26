@@ -58,14 +58,31 @@ const montarOrcamento = (dados: object = {}) => ({
     cliente: { nome: "Ana Paula", telefone: null, email: null, documento: null },
     itens: [PINTURA, MASSA],
     ...CONDICOES_VAZIAS,
+    parcelas: null,
+    acrescimo_percentual: null,
     pagamento: "50% de sinal",
     validade_dias: 15,
     ...dados,
 });
 
+const SEM_MODELO = { proposta: "nada", mudancas: [] };
+
+/** Pedido só sobre a aparência do PDF. */
+const montarModelo = (mudancas: [string, string, string?][], proposta = "nada") => ({
+    tem_pedido: false,
+    orcamentos: [],
+    modelo: {
+        proposta,
+        mudancas: mudancas.map(([campo, valor, nomeCor = ""]) => ({ campo, valor, nome_cor: nomeCor })),
+    },
+    recado: null,
+    pergunta: null,
+});
+
 const montarExtracao = (dados: object = {}, falas: object = {}) => ({
     tem_pedido: true,
     orcamentos: [montarOrcamento(dados)],
+    modelo: SEM_MODELO,
     recado: null,
     pergunta: null,
     ...falas,
@@ -76,6 +93,7 @@ const montarEdicao = (intencao: string, operacoes: object[] = [], falas: object 
     intencao,
     operacoes: operacoes.map((operacao) => ({ orcamento: 1, ...operacao })),
     confirmados: [],
+    modelo: SEM_MODELO,
     recado: null,
     pergunta: null,
     ...falas,
@@ -158,6 +176,8 @@ beforeEach(async () => {
         email: "maria@empresa.test",
         whatsapp: "42988887777",
     });
+    // A configuração inicial tem os testes dela.
+    await db.update(empresas).set({ assistente_encerrado_em: new Date() });
 });
 
 afterAll(() => app.close());
@@ -190,6 +210,22 @@ describe("POST /webhooks/whatsapp", () => {
         expect(orcamento).toMatchObject({ status: StatusOrcamento.GERADO, total_centavos: 118950 });
         expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, rascunhos: [] });
         expect((await db.select().from(iaUsos)).every(({ orcamento_id }) => orcamento_id === orcamento!.id)).toBe(true);
+    });
+
+    it("manda o PDF para celular, ou o A4 quando a empresa escolhe", async () => {
+        const { empresa_id } = await buscarEmpresa();
+        const gerarDocumento = async (...respostas: unknown[]) => {
+            respostasIa.push(...respostas, montarExtracao());
+            await conversar("Pintura de 35 m² a 28,90 e 2 massas a 89 para a Ana Paula");
+
+            return (await conversar("1")).documentos[0]!.conteudo.toString();
+        };
+
+        expect(await gerarDocumento()).toContain("orc-celular");
+
+        await db.insert(templates).values({ empresa_id, formato_envio: "a4" });
+
+        expect(await gerarDocumento(montarEdicao("novo_orcamento"))).toContain("orc-a4");
     });
 
     it("junta as mensagens seguidas numa resposta só", async () => {
@@ -306,10 +342,20 @@ describe("POST /webhooks/whatsapp", () => {
             });
         });
 
-        it("gera só o número escolhido e lembra do que ficou", async () => {
+        it("gera e manda todos com um 1 só", async () => {
             await montarDois();
 
-            const { documentos, textos } = await conversar("2");
+            const { documentos, textos } = await conversar("1");
+
+            expect(documentos).toHaveLength(2);
+            expect(textos).toEqual([]);
+            expect(await db.$count(orcamentos)).toBe(2);
+        });
+
+        it("gera só o escolhido e lembra do que ficou", async () => {
+            await montarDois();
+
+            const { documentos, textos } = await conversar("só o 2");
 
             expect(documentos).toHaveLength(1);
             expect(await db.select().from(orcamentos)).toMatchObject([{ total_centavos: 101150 }]);
@@ -358,7 +404,7 @@ describe("POST /webhooks/whatsapp", () => {
             expect(documentos).toEqual([]);
             expect(textos[0]).toContain("cabe só mais 1 orçamento");
             expect(await db.$count(orcamentos)).toBe(limite - 1);
-            expect((await conversar("1")).documentos).toHaveLength(1);
+            expect((await conversar("só o 1")).documentos).toHaveLength(1);
         });
 
         it("junta o trabalho novo ao que ainda não foi gerado", async () => {
@@ -523,8 +569,8 @@ describe("POST /webhooks/whatsapp", () => {
         );
     });
 
-    it("convida o número desconhecido e avisa a assinatura parada uma vez por dia", async () => {
-        const desconhecido = "5511977776666";
+    it("manda o endereço do site ao número estrangeiro e avisa a assinatura parada uma vez por dia", async () => {
+        const desconhecido = "351912345678";
 
         expect((await conversar("oi", desconhecido)).textos[0]).toContain("Crie sua conta");
         expect((await conversar("oi?", desconhecido)).textos).toEqual([]);
@@ -593,6 +639,213 @@ describe("POST /webhooks/whatsapp", () => {
         expect((await enviar("{")).statusCode).toBe(400);
         expect((await enviar('{"event":"Connected"}')).statusCode).toBe(200);
         expect((await app.inject({ method: "GET", url: "/webhooks/whatsapp" })).statusCode).toBe(403);
+    });
+});
+
+describe("modelo do PDF pela conversa", () => {
+    const AZUL = montarModelo([["cor_principal", "#1f4e8c", "azul"]]);
+    const COR_AZUL = { modelo: AZUL.modelo };
+
+    const buscarTemplate = async () => {
+        const { empresa_id } = await buscarEmpresa();
+        const [template] = await db.select().from(templates).where(eq(templates.empresa_id, empresa_id));
+
+        return template;
+    };
+
+    const mandarLogo = async (texto: string) => {
+        const logo = await sharp({
+            create: { width: 300, height: 300, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } },
+        })
+            .composite([
+                {
+                    input: { create: { width: 120, height: 120, channels: 4, background: "#c62828" } },
+                    left: 90,
+                    top: 90,
+                },
+            ])
+            .png()
+            .toBuffer();
+
+        await receber({ texto, midia: { tipo: "documento", mime: "image/png", conteudo: logo.toString("base64") } });
+
+        return processarConversa();
+    };
+
+    it("propõe logo e cor, salva só depois do 1 e usa no próximo PDF", async () => {
+        respostasIa.push(
+            montarModelo([
+                ["logo", "1"],
+                ["cor_principal", "#C62828", "vermelho"],
+            ]),
+        );
+
+        const { textos } = await mandarLogo("coloca esse logo e muda a cor pra vermelho");
+
+        expect(textos).toHaveLength(1);
+        expect(textos[0]).toContain("- Logo: a imagem que você mandou\n- Cor principal: vermelho (#c62828)");
+        expect(textos[0]).toContain("Deseja aplicar nos próximos orçamentos?");
+        expect(await buscarTemplate()).toBeUndefined();
+        expect((await buscarConversa()).etapa).toBe(EtapaConversa.AGUARDANDO_MODELO);
+
+        expect((await conversar("1")).textos[0]).toContain("Pronto, salvei.");
+
+        const template = await buscarTemplate();
+        const { hasAlpha } = await sharp(arquivosEnviados.get(template!.logo_chave!)!).metadata();
+
+        expect(template).toMatchObject({ cor_principal: "#c62828" });
+        expect(hasAlpha).toBe(true);
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, pendencia_modelo: null });
+
+        await gerarOrcamento();
+
+        expect(paginasConvertidas.at(-1)).toContain("#c62828");
+    });
+
+    it("não muda nada com não e soma o ajuste à proposta", async () => {
+        respostasIa.push(AZUL, montarModelo([["layout", "classico"]]));
+        await conversar("muda a cor pra azul");
+
+        const { textos } = await conversar("e deixa no modelo clássico");
+
+        expect(entradasIa.at(-1)).toContain('"proposta":{"cor_principal":"#1f4e8c"}');
+        expect(textos[0]).toContain("azul (#1f4e8c)");
+        expect(textos[0]).toContain("Modelo: Clássico");
+
+        expect((await conversar("não")).textos[0]).toContain("deixei o modelo como estava");
+        expect(await buscarTemplate()).toBeUndefined();
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, pendencia_modelo: null });
+    });
+
+    it("aceita a confirmação em texto livre", async () => {
+        respostasIa.push(AZUL, montarModelo([], "confirma"));
+        await conversar("muda a cor pra azul");
+
+        expect((await conversar("ficou bom, pode aplicar")).textos[0]).toContain("Pronto, salvei.");
+        expect(await buscarTemplate()).toMatchObject({ cor_principal: "#1f4e8c" });
+    });
+
+    it("volta ao orçamento em montagem, e o 1 seguinte gera", async () => {
+        respostasIa.push(montarExtracao());
+        await conversar("Pintura de 35 m² a 28,90 e 2 massas a 89 para a Ana Paula");
+        respostasIa.push(montarEdicao("outro", [], COR_AZUL));
+
+        expect((await conversar("muda a cor do pdf pra azul")).textos[0]).toContain(
+            "Depois eu volto ao seu orçamento.",
+        );
+
+        const { textos, documentos } = await conversar("1");
+
+        expect(documentos).toEqual([]);
+        expect(textos[0]).toMatch(/^Pronto, salvei\.[^]*\*Orçamento para Ana Paula\*/);
+        expect((await conversar("1")).documentos).toHaveLength(1);
+    });
+
+    it("oferece refazer o último PDF, sem gastar cota", async () => {
+        await gerarOrcamento();
+        respostasIa.push(montarEdicao("outro", [], COR_AZUL));
+        await conversar("muda a cor pra azul");
+
+        expect((await conversar("1")).textos[0]).toContain("refaça o orçamento Nº 0001");
+
+        const { documentos } = await conversar("1");
+
+        expect(documentos).toHaveLength(1);
+        expect(paginasConvertidas.at(-1)).toContain("#1f4e8c");
+        expect(await db.select().from(orcamentos)).toMatchObject([{ versao_atual: 2, total_centavos: 118950 }]);
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, pendencia_modelo: null });
+    });
+
+    it("refaz também com a resposta em texto livre", async () => {
+        await gerarOrcamento();
+        respostasIa.push(montarEdicao("outro", [], COR_AZUL), montarEdicao("confirmar"));
+        await conversar("muda a cor pra azul");
+        await conversar("1");
+
+        expect((await conversar("pode refazer esse")).documentos).toHaveLength(1);
+        expect(await db.select().from(orcamentos)).toMatchObject([{ versao_atual: 2 }]);
+    });
+
+    it("não propõe o que já está no modelo", async () => {
+        respostasIa.push(montarModelo([["mostrar", "validade"]]));
+
+        expect((await conversar("mostra a validade")).textos[0]).toContain("Seu modelo já está assim");
+        expect((await buscarConversa()).pendencia_modelo).toBeNull();
+    });
+
+    it("descarta a proposta quando a imagem do logo já foi apagada", async () => {
+        respostasIa.push(montarModelo([["logo", "1"]]));
+        await mandarLogo("coloca esse logo");
+        arquivosEnviados.clear();
+
+        expect((await conversar("1")).textos[0]).toContain("Não tenho mais a imagem do logo");
+        expect(await buscarConversa()).toMatchObject({ etapa: EtapaConversa.LIVRE, pendencia_modelo: null });
+    });
+
+    it("não oferece refazer o orçamento aprovado", async () => {
+        await gerarOrcamento();
+        await db.update(orcamentos).set({ status: StatusOrcamento.APROVADO });
+        respostasIa.push(montarEdicao("outro", [], COR_AZUL));
+        await conversar("muda a cor pra azul");
+
+        expect((await conversar("1")).textos[0]).not.toContain("refaça");
+        expect((await conversar("1")).documentos).toEqual([]);
+    });
+
+    it("avisa que deixou o modelo quando a pessoa segue com um orçamento", async () => {
+        respostasIa.push(AZUL, montarExtracao());
+        await conversar("muda a cor pra azul");
+
+        const { textos } = await conversar("Pintura de 35 m² a 28,90 para a Ana Paula");
+
+        expect(textos.at(-1)).toMatch(/^Certo, deixei o modelo como estava\.[^]*Ana Paula/);
+        expect((await conversar("1")).documentos).toHaveLength(1);
+        expect(await buscarTemplate()).toBeUndefined();
+    });
+
+    it("pede a imagem quando o logo não veio", async () => {
+        respostasIa.push(montarModelo([["logo", ""]]), montarModelo([["logo", "1"]]));
+
+        expect((await conversar("quero colocar meu logo")).textos[0]).toContain("Me mande a imagem do logo");
+
+        expect((await mandarLogo("")).textos[0]).toContain("Logo: a imagem que você mandou");
+        expect(entradasIa.at(-1)).toContain("Prestador: quero colocar meu logo");
+    });
+
+    it("salva até 5 alterações por dia e conta só as confirmadas", async () => {
+        for (let i = 0; i < 5; i++) {
+            respostasIa.push(AZUL, AZUL);
+            await conversar("muda a cor pra azul");
+            await conversar("não");
+            await conversar("muda a cor pra azul");
+
+            expect((await conversar("1")).textos[0]).toContain("Pronto, salvei.");
+        }
+
+        respostasIa.push(montarModelo([["cor_principal", "#000000", "preto"]]));
+
+        expect((await conversar("agora preto")).textos[0]).toContain("Você já mudou o modelo 5 vezes hoje");
+        expect((await conversar("1")).textos[0]).not.toContain("salvei");
+        expect(await buscarTemplate()).toMatchObject({ cor_principal: "#1f4e8c" });
+    });
+
+    it("no plano grátis muda a cor, recusa o layout e não mexe em outra empresa", async () => {
+        const mudancas = montarModelo([
+            ["cor_principal", "#1f4e8c", "azul"],
+            ["layout", "classico"],
+        ]);
+
+        respostasIa.push(mudancas);
+
+        const { textos } = await conversar("cor azul e modelo clássico", WA_MARIA);
+
+        expect(textos[0]).toContain("No seu plano dá para mudar");
+        expect(textos[0]).not.toContain("Modelo: Clássico");
+
+        await conversar("1", WA_MARIA);
+
+        expect(await db.select().from(templates)).toMatchObject([{ cor_principal: "#1f4e8c", layout: "moderno" }]);
+        expect(await buscarTemplate()).toBeUndefined();
     });
 });
 

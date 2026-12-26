@@ -134,7 +134,7 @@ describe("administradores", () => {
             url: "/admin/login/codigo",
             headers: { origin: total.cabecalhos.origin },
             cookies: { fechadin_admin_2fa: login.cookies[0]!.value },
-            payload: { codigo_2fa: Codigo2faUtil.gerarCodigo(segredo_2fa.segredo) },
+            payload: { codigo_2fa: Codigo2faUtil.gerarCodigo(segredo_2fa.segredo), confiar_navegador: false },
         });
 
         expect(administrador).toMatchObject({ email: "bia@fechadin.test", perfil: { nome: "Suporte" } });

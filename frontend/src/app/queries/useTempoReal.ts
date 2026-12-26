@@ -5,6 +5,7 @@ import { io, type Socket } from "socket.io-client";
 
 import { Constants } from "../utils/Constants";
 import { invalidarAssinatura } from "./assinatura.queries";
+import { chavesAtendimento } from "./atendimento.queries";
 import { chavesOrcamento } from "./orcamento.queries";
 
 /** Mantém a conexão com o servidor enquanto a área logada está aberta; cada aviso faz a tela buscar o dado de novo. */
@@ -20,6 +21,7 @@ export const useTempoReal = () => {
         // Avisos enviados enquanto não havia conexão se perdem.
         socket.on("connect", () => {
             void queryClient.invalidateQueries({ queryKey: chavesOrcamento.todos });
+            void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });
             void invalidarAssinatura(queryClient);
         });
         socket.on("orcamento.gerado", ({ orcamento_id }) => {
@@ -31,6 +33,10 @@ export const useTempoReal = () => {
         socket.on("orcamento.visualizado", atualizarTudo);
         socket.on("orcamento.aprovado", atualizarTudo);
         socket.on("orcamento.alteracao_solicitada", atualizarTudo);
+
+        socket.on("atendimento.atualizado", () => {
+            void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });
+        });
 
         socket.on("assinatura.atualizada", () => void invalidarAssinatura(queryClient));
 

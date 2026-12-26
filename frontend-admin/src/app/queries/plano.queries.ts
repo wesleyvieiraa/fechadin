@@ -8,7 +8,8 @@ export const chavesPlano = {
     todos: ["planos"] as const,
     listas: () => [...chavesPlano.todos, "lista"] as const,
     lista: (filtros: FiltrosPlanos) => [...chavesPlano.listas(), filtros] as const,
-    detalhe: (planoId: string) => [...chavesPlano.todos, "detalhe", planoId] as const,
+    detalhes: () => [...chavesPlano.todos, "detalhe"] as const,
+    detalhe: (planoId: string) => [...chavesPlano.detalhes(), planoId] as const,
 };
 
 export const useListaPlanos = (filtros: FiltrosPlanos) => {
@@ -32,6 +33,11 @@ export const useSalvarPlano = (planoId?: string) => {
         onSuccess: (plano) => {
             // O formulário lê os valores iniciais uma vez só, então o detalhe em cache precisa já estar atualizado.
             queryClient.setQueryData(chavesPlano.detalhe(plano.id), plano);
+            // Salvar um plano pode desmarcar o "mais vendido" de outro, que não pode reabrir com o valor antigo.
+            queryClient.removeQueries({
+                queryKey: chavesPlano.detalhes(),
+                predicate: ({ queryKey }) => queryKey[2] !== plano.id,
+            });
 
             return queryClient.invalidateQueries({ queryKey: chavesPlano.listas() });
         },

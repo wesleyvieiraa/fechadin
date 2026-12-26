@@ -6,7 +6,14 @@ export type NotificacaoAdmin = {
     titulo: string;
     mensagem: string;
     /** Referências para abrir o assunto. */
-    dados: { empresa_id?: string; mes?: string; dia?: string; fila?: string };
+    dados: {
+        empresa_id?: string;
+        mes?: string;
+        dia?: string;
+        fila?: string;
+        atendimento_id?: string;
+        caminho_blog?: string;
+    };
     /** A caixa é compartilhada: lida por um administrador, lida para todos. */
     lida_em: string | null;
     criado_em: string;

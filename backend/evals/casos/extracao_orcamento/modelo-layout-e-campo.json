@@ -1,0 +1,28 @@
+{
+    "id": "modelo-layout-e-campo",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Duas mudanças no modelo de uma vez.",
+    "mensagens": [
+        {
+            "texto": "quero o modelo clássico e com lugar pra assinar",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": false,
+        "orcamentos": [],
+        "modelo": {
+            "mudancas": [
+                {
+                    "campo": "layout",
+                    "valor": "classico"
+                },
+                {
+                    "campo": "mostrar",
+                    "valor": "assinatura"
+                }
+            ]
+        }
+    }
+}

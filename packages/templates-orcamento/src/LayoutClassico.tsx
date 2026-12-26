@@ -4,7 +4,7 @@ import { CampoOrcamento, formatarNumeroOrcamento } from "@fechadin/shared";
 import { Assinaturas, Condicoes, ContatoEmpresa, DadosCliente, ItensEmTabela, Logo, Totais } from "./partes";
 import type { PropsLayout } from "./tipos";
 
-export default function LayoutClassico({ conteudo, logoUrl, camposVisiveis }: PropsLayout) {
+export default function LayoutClassico({ conteudo, logoUrl, camposVisiveis, formato }: PropsLayout) {
     return (
         <>
             <header className="orc-topo">
@@ -17,7 +17,7 @@ export default function LayoutClassico({ conteudo, logoUrl, camposVisiveis }: Pr
             <div className="orc-corpo">
                 <h1 className="orc-numero">Orçamento {formatarNumeroOrcamento(conteudo.numero)}</h1>
                 <DadosCliente conteudo={conteudo} camposVisiveis={camposVisiveis} />
-                <ItensEmTabela itens={conteudo.itens} />
+                <ItensEmTabela itens={conteudo.itens} formato={formato} />
                 <Totais conteudo={conteudo} />
                 <Condicoes conteudo={conteudo} camposVisiveis={camposVisiveis} />
                 {camposVisiveis.includes(CampoOrcamento.ASSINATURA) ? <Assinaturas conteudo={conteudo} /> : null}

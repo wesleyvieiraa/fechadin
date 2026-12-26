@@ -1,9 +1,9 @@
 import { extrairDigitos, type ItemRascunho, type RascunhoConversa, type RascunhoOrcamento } from "@fechadin/shared";
 
-import type { SaidaIa } from "../src/integracoes/ia/ia.tarefas";
+import type { RespostaModelo, SaidaIa } from "../src/integracoes/ia/ia.tarefas";
 import * as RascunhoConversaUtil from "../src/modulos/conversas/rascunho-conversa.util";
 import * as RascunhoUtil from "../src/modulos/conversas/rascunho.util";
-import type { CasoEdicao, CasoExtracao, OrcamentoEsperado } from "./caso.schemas";
+import type { Caso, CasoEdicao, CasoExtracao, OrcamentoEsperado } from "./caso.schemas";
 
 /** Um campo conferido; o caso passa quando todos passam. */
 export type Verificacao = { campo: string; ok: boolean; esperado: string; obtido: string };
@@ -89,6 +89,8 @@ export const compararOrcamento = (rascunho: RascunhoOrcamento, esperado: Orcamen
         ),
         compararDigitos("cliente.documento", esperado.cliente.documento, cliente.documento),
         verificarTermos("pagamento", esperado.pagamento, rascunho.pagamento),
+        verificarIgual("parcelas", esperado.parcelas, rascunho.parcelas ?? null),
+        verificarIgual("acrescimo_percentual", esperado.acrescimo_percentual, rascunho.acrescimo_percentual ?? null),
         verificarIgual("validade_dias", esperado.validade_dias, rascunho.validade_dias),
         verificarTermos("observacoes", esperado.observacoes, rascunho.observacoes),
         verificarIgual("desconto_centavos", esperado.desconto_centavos, totais.desconto_centavos),
@@ -115,19 +117,42 @@ const compararPergunta = (esperada: boolean, obtida: string | null) => {
     return verificar("pergunta", esperada === Boolean(obtida), esperada ? "(alguma)" : null, obtida);
 };
 
+/** Confere a resposta à proposta e as mudanças, sem depender da ordem; o tom exato da cor não conta. */
+const compararModelo = (esperado: Caso["esperado"]["modelo"], obtido: RespostaModelo): Verificacao[] => {
+    const listar = (mudancas: { campo: string; valor?: string }[]) => {
+        const textos = mudancas.map(({ campo, valor }) => {
+            const conhecido = esperado.mudancas.some(
+                (mudanca) => mudanca.campo === campo && mudanca.valor === undefined,
+            );
+            const aceito = conhecido && (valor === undefined || /^#[0-9a-f]{6}$/i.test(valor));
+
+            return aceito ? `${campo}=(cor)` : `${campo}=${valor ?? ""}`;
+        });
+
+        return textos.sort().join(", ");
+    };
+
+    return [
+        verificarIgual("modelo.proposta", esperado.proposta, obtido.proposta),
+        verificarIgual("modelo.mudancas", listar(esperado.mudancas), listar(obtido.mudancas)),
+    ];
+};
+
 /** Mesma decisão da montagem: sem pedido ou sem orçamento aproveitável, a conversa não vira rascunho. */
 export const compararExtracao = (saida: SaidaIa<"extracao_orcamento">, caso: CasoExtracao): Verificacao[] => {
     const { esperado } = caso;
     const { rascunhos } = RascunhoConversaUtil.criar(saida, null);
     const pedido = verificarIgual("tem_pedido", esperado.tem_pedido, rascunhos.length > 0);
+    const modelo = compararModelo(esperado.modelo, saida.modelo);
 
     return esperado.tem_pedido
         ? [
               pedido,
               compararPergunta(esperado.pergunta, saida.pergunta),
               ...compararOrcamentos(rascunhos, esperado.orcamentos),
+              ...modelo,
           ]
-        : [pedido];
+        : [pedido, ...modelo];
 };
 
 /** Orçamentos do caso no formato da conversa, sem fotos. */
@@ -148,6 +173,7 @@ export const montarAtuais = ({ orcamentos_atuais }: CasoEdicao) => {
 export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdicao): Verificacao[] => {
     const { esperado } = caso;
     const intencao = verificarIgual("intencao", esperado.intencao, saida.intencao);
+    const modelo = compararModelo(esperado.modelo, saida.modelo);
 
     if (esperado.intencao === "confirmar") {
         const total = caso.orcamentos_atuais.filter(({ ja_gerado }) => !ja_gerado).length;
@@ -157,11 +183,15 @@ export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdi
             return [...escolhidos].sort((primeiro, segundo) => primeiro - segundo).join(", ");
         };
 
-        return [intencao, verificarIgual("confirmados", listar(esperado.confirmados), listar(saida.confirmados))];
+        return [
+            intencao,
+            verificarIgual("confirmados", listar(esperado.confirmados), listar(saida.confirmados)),
+            ...modelo,
+        ];
     }
 
     if (esperado.intencao !== "alterar") {
-        return [intencao];
+        return [intencao, ...modelo];
     }
 
     const { em_montagem, gerados } = montarAtuais(caso);
@@ -172,6 +202,7 @@ export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdi
         intencao,
         compararPergunta(esperado.pergunta, saida.pergunta),
         ...compararOrcamentos(rascunhos, esperado.orcamentos),
+        ...modelo,
     ];
 };
 

@@ -1,4 +1,12 @@
-import { DirecaoMensagem, StatusAssinatura, StatusMidia, TipoMensagem, TipoMidia } from "@fechadin/shared";
+import {
+    type ConfiguracaoConversa,
+    DirecaoMensagem,
+    type EtapaConversa,
+    StatusAssinatura,
+    StatusMidia,
+    TipoMensagem,
+    TipoMidia,
+} from "@fechadin/shared";
 import { and, eq } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
@@ -9,12 +17,15 @@ import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenament
 import type { MensagemRecebida } from "../../integracoes/whatsapp/whatsapp";
 import { ErroApi } from "../../utils/erros";
 import { gerarHmac } from "../../utils/seguranca";
+import * as CadastroWhatsappUtil from "../cadastro/cadastro-whatsapp.util";
 import * as MidiaUtil from "../midias/midia.util";
 import * as ComandoUtil from "./comando.util";
+import * as ConfiguracaoRespostaUtil from "./configuracao-resposta.util";
 import type { MotivoSemAcesso } from "./conversa-texto.util";
 
 const MAXIMO_LINKS = 3;
 const MAXIMO_MENSAGENS_POR_HORA = 200;
+const MAXIMO_MENSAGENS_CADASTRO_POR_HORA = 60;
 const LIMITE_TEXTO = 10_000;
 const UMA_HORA_SEGUNDOS = 60 * 60;
 const UM_DIA_SEGUNDOS = 24 * UMA_HORA_SEGUNDOS;
@@ -23,7 +34,9 @@ const STATUS_SEM_ACESSO: StatusAssinatura[] = [StatusAssinatura.BLOQUEADA, Statu
 
 /** O que fazer com a mensagem depois de gravada. */
 export type Recebida =
-    { sem_acesso: MotivoSemAcesso; wa_id: string } | { mensagem_id: string; midia_ids: string[]; imediata: boolean };
+    | { sem_acesso: MotivoSemAcesso; wa_id: string }
+    | { cadastro: { wa_id: string; message_id: string; texto: string } }
+    | { mensagem_id: string; midia_ids: string[]; imediata: boolean };
 
 /** Lança 400 quando o corpo não é JSON. */
 export const converterJson = (corpo: Buffer): unknown => {
@@ -48,11 +61,11 @@ const podeAvisar = async (waId: string, motivo: MotivoSemAcesso): Promise<boolea
     return (await redis.set(chave, "1", "EX", UM_DIA_SEGUNDOS, "NX")) === "OK";
 };
 
-const passouDoLimite = async (empresaId: string): Promise<boolean> => {
-    const chave = `limite:whatsapp:empresa:${empresaId}`;
+const passouDoLimite = async (dono: string, maximo: number): Promise<boolean> => {
+    const chave = `limite:whatsapp:${dono}`;
     const respostas = await redis.multi().incr(chave).expire(chave, UMA_HORA_SEGUNDOS, "NX").exec();
 
-    return Number(respostas?.[0]?.[1]) > MAXIMO_MENSAGENS_POR_HORA;
+    return Number(respostas?.[0]?.[1]) > maximo;
 };
 
 const obterConversa = async (transacao: Transacao, empresaId: string) => {
@@ -60,13 +73,29 @@ const obterConversa = async (transacao: Transacao, empresaId: string) => {
         .insert(conversas)
         .values({ empresa_id: empresaId, ultima_mensagem_em: new Date() })
         .onConflictDoUpdate({ target: conversas.empresa_id, set: { ultima_mensagem_em: new Date() } })
-        .returning({ id: conversas.id, etapa: conversas.etapa });
+        .returning({ id: conversas.id, etapa: conversas.etapa, configuracao: conversas.configuracao });
 
     return conversa!;
 };
 
 const identificarTipo = ({ midia, nao_suportada }: MensagemRecebida): TipoMensagem => {
     return nao_suportada ? TipoMensagem.NAO_SUPORTADA : (midia?.tipo ?? TipoMensagem.TEXTO);
+};
+
+const identificarMidia = ({ midia }: MensagemRecebida): ConfiguracaoRespostaUtil.MidiaResposta => {
+    return midia && (midia.mime.startsWith("image/") ? "imagem" : "outra");
+};
+
+/** Comandos e respostas à configuração inicial saem sem esperar outras mensagens. */
+const ehImediata = (
+    texto: string,
+    midia: ConfiguracaoRespostaUtil.MidiaResposta,
+    conversa: { etapa: EtapaConversa; configuracao: ConfiguracaoConversa | null },
+): boolean => {
+    return (
+        ComandoUtil.ehImediato(texto, conversa.etapa) ||
+        ConfiguracaoRespostaUtil.interpretar(conversa, texto, midia) !== null
+    );
 };
 
 /** Arquivo da mensagem, já guardado quando veio junto, e os links do texto. */
@@ -99,6 +128,7 @@ const buscarExistente = async (empresaId: string, messageId: string): Promise<Re
             texto: mensagens.texto,
             processada_em: mensagens.processada_em,
             etapa: conversas.etapa,
+            configuracao: conversas.configuracao,
         })
         .from(mensagens)
         .innerJoin(conversas, eq(conversas.id, mensagens.conversa_id))
@@ -120,8 +150,21 @@ const buscarExistente = async (empresaId: string, messageId: string): Promise<Re
     return {
         mensagem_id: mensagem.id,
         midia_ids: pendentes.map(({ id }) => id),
-        imediata: ComandoUtil.ehImediato(mensagem.texto, mensagem.etapa),
+        imediata: ehImediata(mensagem.texto, pendentes.length > 0 ? "outra" : null, mensagem),
     };
+};
+
+const limparTexto = (texto: string) => texto.replaceAll("\u0000", "").trim().slice(0, LIMITE_TEXTO);
+
+/** Número brasileiro continua o cadastro na conversa; os outros recebem o endereço do site uma vez por dia. */
+const receberSemConta = async ({ wa_id, message_id, texto }: MensagemRecebida): Promise<Recebida | null> => {
+    if (!CadastroWhatsappUtil.podeCadastrar(wa_id)) {
+        return (await podeAvisar(wa_id, "cadastro")) ? { sem_acesso: "cadastro", wa_id } : null;
+    }
+
+    return (await passouDoLimite(`numero:${gerarHmac(wa_id)}`, MAXIMO_MENSAGENS_CADASTRO_POR_HORA))
+        ? null
+        : { cadastro: { wa_id, message_id, texto: limparTexto(texto) } };
 };
 
 /**
@@ -130,16 +173,23 @@ const buscarExistente = async (empresaId: string, messageId: string): Promise<Re
  */
 export const receber = async (recebida: MensagemRecebida): Promise<Recebida | null> => {
     const { message_id, wa_id } = recebida;
+
+    if (await CadastroWhatsappUtil.jaRespondida(message_id)) {
+        return null;
+    }
+
     const [empresa] = await db
         .select({ id: empresas.id, status: assinaturas.status })
         .from(empresas)
         .leftJoin(assinaturas, eq(assinaturas.empresa_id, empresas.id))
         .where(eq(empresas.wa_id, wa_id));
 
-    if (!empresa?.status || STATUS_SEM_ACESSO.includes(empresa.status)) {
-        const motivo = empresa ? "assinatura" : "cadastro";
+    if (!empresa) {
+        return receberSemConta(recebida);
+    }
 
-        return (await podeAvisar(wa_id, motivo)) ? { sem_acesso: motivo, wa_id } : null;
+    if (!empresa.status || STATUS_SEM_ACESSO.includes(empresa.status)) {
+        return (await podeAvisar(wa_id, "assinatura")) ? { sem_acesso: "assinatura", wa_id } : null;
     }
 
     const existente = await buscarExistente(empresa.id, message_id);
@@ -148,12 +198,12 @@ export const receber = async (recebida: MensagemRecebida): Promise<Recebida | nu
         return existente;
     }
 
-    if (await passouDoLimite(empresa.id)) {
+    if (await passouDoLimite(`empresa:${empresa.id}`, MAXIMO_MENSAGENS_POR_HORA)) {
         return null;
     }
 
     const novasMidias = await montarMidias(empresa.id, recebida);
-    const texto = recebida.texto.replaceAll("\u0000", "").trim().slice(0, LIMITE_TEXTO);
+    const texto = limparTexto(recebida.texto);
 
     return db.transaction(async (transacao) => {
         const conversa = await obterConversa(transacao, empresa.id);
@@ -180,7 +230,7 @@ export const receber = async (recebida: MensagemRecebida): Promise<Recebida | nu
         return {
             mensagem_id: mensagem.id,
             midia_ids: novasMidias.map(({ id }) => id!),
-            imediata: ComandoUtil.ehImediato(texto, conversa.etapa),
+            imediata: ehImediata(texto, identificarMidia(recebida), conversa),
         };
     });
 };

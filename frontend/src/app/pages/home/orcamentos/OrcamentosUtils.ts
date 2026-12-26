@@ -37,6 +37,8 @@ export const montarValoresIniciais = (empresa: DadosEmpresa, cliente?: Cliente):
     itens: [ITEM_VAZIO],
     desconto_centavos: 0,
     pagamento: empresa.pagamento_padrao ?? "",
+    parcelas: empresa.parcelas_padrao,
+    acrescimo_percentual: empresa.acrescimo_padrao_percentual,
     validade_dias: empresa.validade_padrao_dias ?? undefined,
     observacoes: empresa.observacoes_padrao ?? "",
 });
@@ -53,6 +55,8 @@ export const montarValoresEdicao = (conteudo: ConteudoOrcamento): DadosOrcamento
     })),
     desconto_centavos: conteudo.desconto_centavos,
     pagamento: conteudo.pagamento,
+    parcelas: conteudo.parcelamento?.parcelas ?? null,
+    acrescimo_percentual: conteudo.parcelamento?.acrescimo_percentual ?? null,
     validade_dias: calcularDiasValidade(conteudo.emitido_em, conteudo.valido_ate),
     observacoes: conteudo.observacoes ?? "",
 });
@@ -60,6 +64,13 @@ export const montarValoresEdicao = (conteudo: ConteudoOrcamento): DadosOrcamento
 /** Total da linha durante o preenchimento; zero enquanto falta a quantidade ou o valor. */
 export const calcularParcial = (item: DadosItemOrcamento): number => {
     return item.quantidade && item.valor_unitario_centavos ? calcularTotalItem(item) : 0;
+};
+
+/** Soma dos itens durante o preenchimento e o total já com o desconto geral. */
+export const calcularTotais = (itens: DadosItemOrcamento[], descontoCentavos: number | null) => {
+    const subtotal = itens.reduce((soma, item) => soma + calcularParcial(item), 0);
+
+    return { subtotal_centavos: subtotal, total_centavos: Math.max(0, subtotal - (descontoCentavos ?? 0)) };
 };
 
 export const descreverTotal = (total: number): string => {

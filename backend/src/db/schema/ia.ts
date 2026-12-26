@@ -77,7 +77,7 @@ export const iaUsos = pgTable(
     "ia_usos",
     {
         id: colunaId(),
-        /** Fica vazio quando a conta é excluída. */
+        /** Vazio no uso interno (blog) e quando a conta é excluída. */
         empresa_id: uuid().references(() => empresas.id, { onDelete: "set null" }),
         orcamento_id: uuid().references(() => orcamentos.id, { onDelete: "set null" }),
         tarefa: tarefaIaEnum().notNull(),

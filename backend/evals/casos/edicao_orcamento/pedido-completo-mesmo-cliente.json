@@ -1,0 +1,46 @@
+{
+    "id": "pedido-completo-mesmo-cliente",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Outro pedido completo para o mesmo cliente não altera o que já foi gerado.",
+    "orcamentos_atuais": [
+        {
+            "ja_gerado": true,
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 10000,
+            "desconto_percentual": null,
+            "pagamento": "À vista no Pix",
+            "validade_dias": 30,
+            "observacoes": "O preenchimento labial deve ficar separado dos outros procedimentos, com opção de orçamento sem ele e opção incluindo-o."
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "orçamento pra Joana Reis: botox 900 e peeling 250, no pix",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "novo_orcamento",
+        "orcamentos": []
+    }
+}

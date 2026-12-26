@@ -4,16 +4,16 @@ import {
     type ConteudoPublico,
     formatarNumeroOrcamento,
 } from "@fechadin/shared";
-import { Download } from "lucide-react";
+import { Download, Smartphone } from "lucide-react";
 
 import LinkBotao from "../../components/LinkBotao";
 import styles from "../../styles/CartaoContato.module.css";
 import LinkDuvida from "./LinkDuvida";
 
-type PropsCartaoContato = { conteudo: ConteudoPublico; pdfUrl: string | null };
+type PropsCartaoContato = { conteudo: ConteudoPublico; pdfUrl: string | null; pdfCelularUrl: string | null };
 
 /** Quem fez o orçamento, como falar com ele e o PDF. */
-export default function CartaoContato({ conteudo, pdfUrl }: PropsCartaoContato) {
+export default function CartaoContato({ conteudo, pdfUrl, pdfCelularUrl }: PropsCartaoContato) {
     const { nome, documento, telefone, email, endereco } = conteudo.empresa;
     const linhas = [
         documento && `${documento.length === 11 ? "CPF" : "CNPJ"} ${aplicarMascaraDocumento(documento)}`,
@@ -34,10 +34,16 @@ export default function CartaoContato({ conteudo, pdfUrl }: PropsCartaoContato) 
                     telefone={telefone}
                     texto={`Oi. Tenho uma dúvida sobre o orçamento ${formatarNumeroOrcamento(conteudo.numero)}.`}
                 />
+                {pdfCelularUrl ? (
+                    <LinkBotao variante="secundario" urlExterna={pdfCelularUrl} className={styles.baixar}>
+                        <Smartphone size={18} aria-hidden="true" />
+                        PDF para celular
+                    </LinkBotao>
+                ) : null}
                 {pdfUrl ? (
                     <LinkBotao variante="secundario" urlExterna={pdfUrl} className={styles.baixar}>
                         <Download size={18} aria-hidden="true" />
-                        Baixar PDF
+                        {pdfCelularUrl ? "PDF em A4" : "Baixar PDF"}
                     </LinkBotao>
                 ) : null}
             </div>

@@ -2,15 +2,20 @@ import { z } from "zod";
 
 import { CampoOrcamento } from "../enums/campo-orcamento";
 import { FonteTemplate } from "../enums/fonte-template";
+import { FormatoPdf } from "../enums/formato-pdf";
 import { LayoutTemplate } from "../enums/layout-template";
 import { esquemaMarcaEmpresa } from "./dados-empresa";
 
 /** O que qualquer plano pode mudar no modelo, além do logo. */
-export const esquemaCorTemplate = z.object({ cor_principal: esquemaMarcaEmpresa.shape.cor_principal });
+export const esquemaTemplateBasico = z.object({
+    cor_principal: esquemaMarcaEmpresa.shape.cor_principal,
+    /** Arquivo que vai no WhatsApp; os dois formatos são sempre gerados. */
+    formato_envio: z.enum(FormatoPdf, "Escolha o PDF que vai no WhatsApp."),
+});
 
-export type DadosCorTemplate = z.infer<typeof esquemaCorTemplate>;
+export type DadosTemplateBasico = z.infer<typeof esquemaTemplateBasico>;
 
-export const esquemaTemplate = esquemaCorTemplate.extend({
+export const esquemaTemplate = esquemaTemplateBasico.extend({
     layout: z.enum(LayoutTemplate, "Escolha o modelo do PDF."),
     /** `null` usa os tons neutros do modelo. */
     cor_secundaria: z

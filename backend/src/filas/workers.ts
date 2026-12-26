@@ -15,6 +15,33 @@ import {
     processarReenviarCobranca,
     processarVerificarAtraso,
 } from "../modulos/assinaturas/assinaturas.jobs";
+import {
+    JOB_AGENDAR_RASCUNHO,
+    JOB_REDIGIR_POST,
+    JOB_REVISAR_POST,
+    JOB_SINCRONIZAR_BUSCAS,
+    JOB_VERIFICAR_REVISOES,
+    processarAcompanharPublicacao,
+    processarAgendarRascunho,
+    processarPublicarSite,
+    processarRedigirPost,
+    processarRevisarPost,
+    processarSincronizarBuscas,
+    processarVerificarRevisoes,
+} from "../modulos/blog/blog.jobs";
+import { JOB_ACOMPANHAR_PUBLICACAO, JOB_PUBLICAR_SITE } from "../modulos/blog/publicacao.util";
+import {
+    JOB_CONTINUAR_CADASTRO,
+    JOB_RESPONDER_CADASTRO,
+    processarContinuarCadastro,
+    processarResponderCadastro,
+} from "../modulos/cadastro/cadastro-whatsapp.jobs";
+import {
+    JOB_ALERTAR_ATENDIMENTO,
+    JOB_AVISAR_RESPOSTA_ATENDIMENTO,
+    processarAlertarAdmin,
+    processarAvisarResposta,
+} from "../modulos/atendimentos/atendimentos.jobs";
 import { JOB_ENVIAR_CONVERSAO, processarEnviarConversao } from "../modulos/conversoes/conversoes.jobs";
 import { JOB_SINCRONIZAR_CAMBIO, processarSincronizarCambio } from "../modulos/cambio/cambio.jobs";
 import { JOB_VERIFICAR_GASTOS_IA, processarVerificarGastosIa } from "../modulos/ia/ia.jobs";
@@ -70,6 +97,7 @@ type Processadores = Record<string, (job: Job) => Promise<void>>;
 
 export const PROCESSADORES_ENTRADA: Processadores = {
     [JOB_PROCESSAR_CONVERSA]: processarConversa,
+    [JOB_CONTINUAR_CADASTRO]: processarContinuarCadastro,
 };
 
 export const PROCESSADORES_MIDIA: Processadores = {
@@ -78,6 +106,8 @@ export const PROCESSADORES_MIDIA: Processadores = {
 
 export const PROCESSADORES_IA: Processadores = {
     [JOB_MONTAR_ORCAMENTO]: processarMontarOrcamento,
+    [JOB_REDIGIR_POST]: processarRedigirPost,
+    [JOB_REVISAR_POST]: processarRevisarPost,
 };
 
 export const PROCESSADORES_SAIDA: Processadores = {
@@ -86,12 +116,15 @@ export const PROCESSADORES_SAIDA: Processadores = {
     [JOB_AVISAR_ORCAMENTO]: processarAvisarOrcamento,
     [JOB_ENVIAR_MENSAGEM]: processarEnviarMensagem,
     [JOB_AVISAR_SEM_ACESSO]: processarAvisarSemAcesso,
+    [JOB_RESPONDER_CADASTRO]: processarResponderCadastro,
     [JOB_AVISAR_ASSINATURA]: processarAvisarAssinatura,
     [JOB_REENVIAR_COBRANCA]: processarReenviarCobranca,
     [JOB_AVISAR_INATIVIDADE_EMAIL]: processarAvisarInatividadeEmail,
     [JOB_AVISAR_INATIVIDADE_WHATSAPP]: processarAvisarInatividadeWhatsapp,
     [JOB_ENCAMINHAR_PEDIDO_TITULAR]: processarEncaminharPedido,
     [JOB_ENVIAR_CONVERSAO]: processarEnviarConversao,
+    [JOB_AVISAR_RESPOSTA_ATENDIMENTO]: processarAvisarResposta,
+    [JOB_ALERTAR_ATENDIMENTO]: processarAlertarAdmin,
 };
 
 export const PROCESSADORES_PAGAMENTOS: Processadores = {
@@ -113,6 +146,11 @@ export const PROCESSADORES_AGENDADOS: Processadores = {
     [JOB_LIMPAR_ACESSOS]: processarLimparAcessos,
     [JOB_VERIFICAR_INATIVIDADE]: processarVerificarInatividade,
     [JOB_BACKUP_BANCO]: processarBackupBanco,
+    [JOB_AGENDAR_RASCUNHO]: processarAgendarRascunho,
+    [JOB_VERIFICAR_REVISOES]: processarVerificarRevisoes,
+    [JOB_SINCRONIZAR_BUSCAS]: processarSincronizarBuscas,
+    [JOB_PUBLICAR_SITE]: processarPublicarSite,
+    [JOB_ACOMPANHAR_PUBLICACAO]: processarAcompanharPublicacao,
 };
 
 /** Ritmo de envio do WhatsApp e do e-mail, somando todos os processos. */

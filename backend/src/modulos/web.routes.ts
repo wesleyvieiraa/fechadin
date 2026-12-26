@@ -5,6 +5,7 @@ import { env } from "../config/env";
 import { autenticarUsuario, ehLeitura } from "../utils/autenticacao";
 import { exigirOrigem, obterIp } from "../utils/requisicao";
 import { rotasAssinaturas } from "./assinaturas/assinaturas.routes";
+import { rotasAtendimentos } from "./atendimentos/atendimentos.routes";
 import { rotasLogin, rotasSessao } from "./autenticacao/autenticacao.routes";
 import { rotasCadastro } from "./cadastro/cadastro.routes";
 import { rotasClientes } from "./clientes/clientes.routes";
@@ -40,6 +41,7 @@ const rotasProtegidas = async (app: FastifyInstance) => {
 
     await app.register(rotasSessao);
     await app.register(rotasAssinaturas);
+    await app.register(rotasAtendimentos);
     await app.register(rotasDadosEmpresa);
     await app.register(rotasClientes);
     await app.register(rotasEnderecos);

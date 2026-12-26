@@ -12,6 +12,8 @@ integracoes/
 ├── armazenamento/   # ArmazenamentoUtil: S3 (upload, URL pré-assinada, exclusão)
 ├── pdf/             # ProvedorPdf: HTML em PDF pelo Chromium (Playwright)
 ├── email/           # ProvedorEmail: SMTP (Mailtrap no local, Amazon SES em produção)
+├── publicacao-site/ # ProvedorPublicacaoSite: workflow da landing no GitHub Actions
+├── search-console/  # ProvedorBusca: acessos e buscas do Google, com conta de serviço
 ├── anuncios/        # CanalConversao: Meta Conversions API e conversões offline do Google Ads
 └── monitoramento/   # MonitoramentoUtil: Sentry da api e do worker
 ```
@@ -60,7 +62,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 
 - **Tarefa nova:** enum `TarefaIa` (com migration), schema da saída em `ia.tarefas.ts`, instruções em `ia.prompts.ts` e modelos em `db/seeds/ia.seed.ts`.
 - **Mudou o prompt:** aumente a `versao` em `ia.prompts.ts` e crie uma migration que insere o texto em `ia_prompts` e atualiza `ia_tarefas.prompt_versao`, no formato da `0024` (`ia.prompts.test.ts` falha sem ela). O deploy só roda migrations; o `db:seed` é da primeira instalação. Trocar a cadeia de modelos de um banco existente também é migration, ou edição no admin.
-- **Schema da saída:** todo campo é obrigatório (use `.nullable()`, nunca `.optional()`), variantes com `z.union` e nada de limite numérico: a OpenAI recusa o resto. Confira os valores no código. A Anthropic aceita até 16 campos anuláveis ou com união por schema: `esquema-anthropic.util.ts` manda os textos anuláveis como `""` e devolve `null` (menos `unidade` e `observacoes`, em que `""` apaga o valor), e o teste dele falha quando uma tarefa passa do limite.
+- **Schema da saída:** todo campo é obrigatório (use `.nullable()`, nunca `.optional()`), variantes com `z.union` e nada de limite numérico: a OpenAI recusa o resto. Confira os valores no código. A Anthropic aceita até 16 campos anuláveis ou com união por schema: `esquema-anthropic.util.ts` manda os textos anuláveis como `""` e devolve `null` (menos `unidade` e `observacoes`, em que `""` apaga o valor), e o teste dele falha quando uma tarefa passa do limite. Ela também recusa com 400 ("compiled grammar is too large") o schema grande demais, o que só a API mostra: ao acrescentar campo ou operação, rode `pnpm evals` com o modelo da Anthropic, e prefira juntar variantes parecidas num formato só, como `adicionar_item` e `alterar_item`.
 - O adapter (`ai-sdk.adapter.ts`) usa o Vercel AI SDK para os dois provedores e traduz qualquer falha para `ErroIa`. As instruções vão primeiro e iguais em toda chamada, para o cache de prompt.
 - A IA **nunca** calcula totais nem inventa preço: ela devolve valores em reais como foram ditos e `null` no que falta.
 - Conteúdo de terceiros vai entre marcas (`<mensagens>`, `<arquivo>`) e passa por `proteger`.
@@ -94,6 +96,12 @@ Bucket privado; tudo sob `tenants/{empresa_id}/...` (`midias/`, `orcamentos/{orc
 - `ErroConversao` com `definitivo` (4xx, falha parcial do Google) só vai para o log; o resto faz o job `conversao.enviar` tentar de novo.
 - Quem decide o que enviar é `modulos/conversoes/conversao.util.ts`: só empresas com linha em `empresa_atribuicoes` (consentimento de anúncios no cadastro), uma vez por evento e plataforma (`conversoes_anuncio`). A assinatura conta na primeira fatura de assinatura paga, com o valor dela.
 
+## Blog (`publicacao-site/` e `search-console/`)
+
+- `github.adapter.ts` dispara o `landing.yml` (`workflow_dispatch`) e consulta a execução; `google.adapter.ts` assina o JWT da conta de serviço e lê a Search Analytics API. Os dois usam `fetch`, sem SDK.
+- Sem as variáveis, `configurado()` devolve `false`: o admin mostra que está desligado e os jobs não chamam nada.
+- Token e chave privada nunca entram em mensagem de erro nem em log.
+
 ## Telegram (`ProvedorTelegram`)
 
 - Bot que manda os alertas do admin. `telegram.fabrica.ts` usa o falso nos testes e o `telegram.adapter.ts` (Bot API por `fetch`) fora deles; sem `TELEGRAM_BOT_TOKEN` o adapter responde 422 "não configurado".
@@ -105,6 +113,8 @@ Bucket privado; tudo sob `tenants/{empresa_id}/...` (`midias/`, `orcamentos/{orc
 
 - `email.fabrica.ts` usa o `smtp.adapter.ts` quando `SMTP_HOST`, `SMTP_USUARIO` e `SMTP_SENHA` estão preenchidos; senão, o falso. O SES também atende por SMTP, com usuário e senha próprios (a IAM Role não vale para SMTP).
 - Em desenvolvimento, todo e-mail também fica em `backend/email-simulado.log`, com ou sem SMTP.
-- O corpo sai de `montarCorpo` (`email.layout.ts`), que gera o HTML com a marca e a versão em texto.
+- Os textos ficam em `email.textos.ts`, uma função por e-mail (`EmailTextos.montarCodigoSenha(...)`), que devolve assunto, HTML, texto e imagens. E-mail novo = função nova ali; o job só busca os dados e envia.
+- O visual sai de `montarCorpo` (`email.layout.ts`), com blocos opcionais: `codigo`, `detalhes`, `botao` e `observacao`. HTML de e-mail usa tabelas e estilo na própria tag, porque o Outlook ignora o resto; o `<style>` do topo só ajusta o celular.
+- O logo vai embutido na mensagem (`cid:`), em PNG (`email.logo.ts`): SVG não aparece no Gmail nem no Outlook.
 
 Envio pela fila `saida` (`email.enviar`), nunca dentro da requisição. Textos em pt-BR, com a marca FechaDin.

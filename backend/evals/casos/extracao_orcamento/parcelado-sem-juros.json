@@ -1,0 +1,40 @@
+{
+    "id": "parcelado-sem-juros",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Sem juros é acréscimo zero.",
+    "mensagens": [
+        {
+            "texto": "Orçamento pro Vinicius, pintura de parede 3 m² a 120 o metro. parcelo em 10x sem juros",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["vinicius"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["pintura"],
+                        "quantidade": 3,
+                        "unidade": "m²",
+                        "valor_unitario_centavos": 12000
+                    }
+                ],
+                "pagamento": ["10x"],
+                "parcelas": 10,
+                "acrescimo_percentual": 0,
+                "validade_dias": null,
+                "desconto_centavos": 0,
+                "observacoes": null,
+                "total_centavos": 36000
+            }
+        ]
+    }
+}

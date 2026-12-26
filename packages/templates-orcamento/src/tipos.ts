@@ -1,4 +1,4 @@
-import type { CampoOrcamento, ConteudoOrcamento } from "@fechadin/shared";
+import type { CampoOrcamento, ConteudoOrcamento, FormatoPdf } from "@fechadin/shared";
 
 export type PropsLayout = {
     conteudo: ConteudoOrcamento;
@@ -6,4 +6,5 @@ export type PropsLayout = {
     camposVisiveis: CampoOrcamento[];
     /** URL da foto por posição do item; usada só no layout de catálogo. */
     imagens?: Record<number, string>;
+    formato: FormatoPdf;
 };

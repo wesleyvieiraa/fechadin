@@ -20,6 +20,22 @@ const tirarFoto = () => {
         .toBuffer();
 };
 
+describe("fundo transparente", () => {
+    const desenhar = (alpha: number) => {
+        return sharp({ create: { width: 300, height: 300, channels: 4, background: { r: 200, g: 0, b: 0, alpha } } })
+            .png()
+            .toBuffer();
+    };
+
+    it("guarda uma cópia em PNG só quando a imagem é transparente", async () => {
+        const { transparente } = await ImagemUtil.tratar(await desenhar(0.5));
+
+        expect(await sharp(transparente!).metadata()).toMatchObject({ format: "png", hasAlpha: true });
+        expect((await ImagemUtil.tratar(await desenhar(1))).transparente).toBeNull();
+        expect((await ImagemUtil.tratar(await tirarFoto())).transparente).toBeNull();
+    });
+});
+
 describe("metadados das imagens", () => {
     it("a foto de teste tem EXIF com localização", async () => {
         const { exif } = await sharp(await tirarFoto()).metadata();

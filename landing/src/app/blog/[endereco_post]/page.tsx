@@ -1,8 +1,9 @@
+import { type BlocoPost, calcularMinutosLeitura, type PostPublicado } from "@fechadin/shared";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { type BlocoPost, buscarPost, montarCaminhoPost, type Post, POSTS } from "../../../conteudo/posts";
+import { listarPosts, montarCaminhoPost } from "../../../conteudo/posts";
 import { URL_SITE } from "../../../utils/constantes";
 import { IMAGEM_COMPARTILHAMENTO, montarMetadata, montarTrilha, montarUrl } from "../../../utils/seo";
 import Cabecalho from "../../_componentes/Cabecalho";
@@ -12,16 +13,27 @@ import styles from "../../_componentes/Pagina.module.css";
 import Rodape from "../../_componentes/Rodape";
 import Topo from "../../_componentes/Topo";
 import { formatarDataPost } from "../data-post";
+import TextoPost from "../TextoPost";
 import estilosPost from "./Post.module.css";
 
 type PropsPaginaPost = { params: Promise<{ endereco_post: string }> };
 
+const LIMITE_OUTROS_POSTS = 3;
+
 export const dynamicParams = false;
 
-export const generateStaticParams = () => POSTS.map((post) => ({ endereco_post: post.endereco }));
+/** A exportação estática exige ao menos uma rota: sem posts, sai uma página que responde "não encontrada". */
+const ENDERECO_RESERVA = "sem-posts";
 
-const obterPost = async (params: PropsPaginaPost["params"]): Promise<Post> => {
-    const post = buscarPost((await params).endereco_post);
+export const generateStaticParams = async () => {
+    const enderecos = (await listarPosts()).map(({ endereco }) => endereco);
+
+    return (enderecos.length > 0 ? enderecos : [ENDERECO_RESERVA]).map((endereco) => ({ endereco_post: endereco }));
+};
+
+const obterPost = async (params: PropsPaginaPost["params"]): Promise<PostPublicado> => {
+    const { endereco_post } = await params;
+    const post = (await listarPosts()).find(({ endereco }) => endereco === endereco_post);
 
     if (!post) {
         notFound();
@@ -51,7 +63,9 @@ const renderizarBloco = (bloco: BlocoPost, posicao: number) => {
         return (
             <ul key={posicao}>
                 {bloco.itens.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                        <TextoPost texto={item} />
+                    </li>
                 ))}
             </ul>
         );
@@ -61,19 +75,27 @@ const renderizarBloco = (bloco: BlocoPost, posicao: number) => {
         return (
             <ol key={posicao}>
                 {bloco.itens.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                        <TextoPost texto={item} />
+                    </li>
                 ))}
             </ol>
         );
     }
 
-    return <p key={posicao}>{bloco.texto}</p>;
+    return (
+        <p key={posicao}>
+            <TextoPost texto={bloco.texto} />
+        </p>
+    );
 };
 
 export default async function PostPage({ params }: PropsPaginaPost) {
     const post = await obterPost(params);
     const caminho = montarCaminhoPost(post);
-    const outros = POSTS.filter((outro) => outro.endereco !== post.endereco);
+    const outros = (await listarPosts())
+        .filter((outro) => outro.endereco !== post.endereco)
+        .slice(0, LIMITE_OUTROS_POSTS);
     const artigo = {
         "@type": "BlogPosting",
         headline: post.titulo,
@@ -103,7 +125,7 @@ export default async function PostPage({ params }: PropsPaginaPost) {
             <main>
                 <Topo
                     titulo={post.titulo}
-                    texto={`${formatarDataPost(post.publicado_em)} - ${post.minutos_leitura} min de leitura`}
+                    texto={`${formatarDataPost(post.publicado_em)} - ${calcularMinutosLeitura(post.blocos)} min de leitura`}
                     trilha={[{ nome: "Blog", caminho: "/blog/" }, { nome: "Artigo" }]}
                 />
 
@@ -122,24 +144,26 @@ export default async function PostPage({ params }: PropsPaginaPost) {
                     </aside>
                 </article>
 
-                <section className={styles.faixaClara}>
-                    <div className={styles.secao}>
-                        <div className={styles.cabecalhoSecao}>
-                            <h2>Leia também</h2>
+                {outros.length > 0 ? (
+                    <section className={styles.faixaClara}>
+                        <div className={styles.secao}>
+                            <div className={styles.cabecalhoSecao}>
+                                <h2>Leia também</h2>
+                            </div>
+                            <ul className={styles.cartoes}>
+                                {outros.map((outro) => (
+                                    <li key={outro.endereco}>
+                                        <Link href={montarCaminhoPost(outro)} className={styles.cartao}>
+                                            <h3>{outro.titulo}</h3>
+                                            <p>{outro.resumo}</p>
+                                            <span className={styles.saibaMais}>Ler o artigo</span>
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
-                        <ul className={styles.cartoes}>
-                            {outros.map((outro) => (
-                                <li key={outro.endereco}>
-                                    <Link href={montarCaminhoPost(outro)} className={styles.cartao}>
-                                        <h3>{outro.titulo}</h3>
-                                        <p>{outro.resumo}</p>
-                                        <span className={styles.saibaMais}>Ler o artigo</span>
-                                    </Link>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-                </section>
+                    </section>
+                ) : null}
             </main>
             <Rodape />
         </>

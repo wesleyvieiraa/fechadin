@@ -29,3 +29,9 @@ export const NOMES_RAMO_ATIVIDADE: Record<RamoAtividade, string> = {
     limpeza: "Limpeza",
     outro: "Outro",
 };
+
+/** Opções dos formulários, na ordem da lista; a "outro" convida a escrever o ramo. */
+export const OPCOES_RAMO_ATIVIDADE = Object.values(RamoAtividade).map((valor) => ({
+    valor,
+    rotulo: valor === RamoAtividade.OUTRO ? "Outro (escreva o seu)" : NOMES_RAMO_ATIVIDADE[valor],
+}));

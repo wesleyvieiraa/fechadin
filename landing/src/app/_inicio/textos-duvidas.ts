@@ -1,6 +1,11 @@
 /** Perguntas da página inicial; o mesmo texto vai para a tela e para os dados estruturados. */
 export const DUVIDAS = [
     {
+        pergunta: "Funciona para o que eu faço?",
+        resposta:
+            "Funciona. Se você consegue explicar o serviço e o preço em uma mensagem, dá para fazer o orçamento: festa, conserto, aula, obra, o que for. Não tem lista de profissões.",
+    },
+    {
         pergunta: "Só funciona por áudio?",
         resposta:
             "Não. Você pode escrever, gravar um áudio, mandar foto, PDF ou link. Dá para misturar tudo no mesmo orçamento.",

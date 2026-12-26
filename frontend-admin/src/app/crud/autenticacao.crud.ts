@@ -2,9 +2,11 @@ import type { AdministradorLogado, DadosCodigoAdmin, DadosLoginAdmin } from "@fe
 
 import { api } from "./api";
 
-/** Confere e-mail e senha; a sessão só abre em `confirmarCodigo`. */
+/** Devolve o administrador logado no navegador confiável; `null` quando falta o código, em `confirmarCodigo`. */
 export const login = async (dados: DadosLoginAdmin) => {
-    await api.post("/login", dados);
+    const resposta = await api.post<AdministradorLogado | "">("/login", dados);
+
+    return resposta.data || null;
 };
 
 export const confirmarCodigo = async (dados: DadosCodigoAdmin) => {

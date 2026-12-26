@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 
-import { montarCaminhoPost, POSTS } from "../conteudo/posts";
+import { listarPosts, montarCaminhoPost } from "../conteudo/posts";
 import { montarCaminhoRamo, RAMOS } from "../conteudo/ramos";
 import { montarUrl } from "../utils/seo";
 
@@ -16,7 +16,9 @@ const pagina = (caminho: string, prioridade: number, frequencia: Frequencia, alt
 });
 
 /** Só páginas indexáveis: os documentos legais estão em `noindex` enquanto são minutas. */
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+    const posts = await listarPosts();
+
     return [
         pagina("/", 1, "weekly"),
         pagina("/precos/", 0.9, "monthly"),
@@ -26,6 +28,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
         pagina("/cadastro/", 0.7, "monthly"),
         ...RAMOS.map((conteudo) => pagina(montarCaminhoRamo(conteudo), 0.8, "monthly")),
         pagina("/blog/", 0.6, "weekly"),
-        ...POSTS.map((post) => pagina(montarCaminhoPost(post), 0.6, "monthly", post.atualizado_em)),
+        ...posts.map((post) => pagina(montarCaminhoPost(post), 0.6, "monthly", post.atualizado_em)),
     ];
 }

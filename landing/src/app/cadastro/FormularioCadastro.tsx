@@ -4,7 +4,7 @@ import {
     aplicarMascaraTelefone,
     type DadosFormularioCadastro,
     esquemaDadosCadastro,
-    NOMES_RAMO_ATIVIDADE,
+    OPCOES_RAMO_ATIVIDADE,
     type OpcoesCadastro,
     RamoAtividade,
     TAMANHO_MAXIMO_RAMO_OUTRO,
@@ -22,7 +22,7 @@ import CampoSenha from "./CampoSenha";
 import EscolhaPlano from "./EscolhaPlano";
 
 type PropsFormularioCadastro = {
-    aoEnviarCodigo: (dados: DadosFormularioCadastro) => void;
+    aoEnviarCodigo: (dados: DadosFormularioCadastro, aguardarSegundos: number) => void;
 };
 
 export default function FormularioCadastro({ aoEnviarCodigo }: PropsFormularioCadastro) {
@@ -83,8 +83,9 @@ export default function FormularioCadastro({ aoEnviarCodigo }: PropsFormularioCa
 
     const enviar = handleSubmit(async (dados) => {
         try {
-            await CadastroApi.pedirCodigo(dados);
-            aoEnviarCodigo(dados);
+            const { aguardar_segundos } = await CadastroApi.pedirCodigo(dados);
+
+            aoEnviarCodigo(dados, aguardar_segundos);
         } catch (erro) {
             setError("root", { message: (erro as Error).message });
         }
@@ -129,9 +130,9 @@ export default function FormularioCadastro({ aoEnviarCodigo }: PropsFormularioCa
                         <option value="" disabled>
                             Escolha
                         </option>
-                        {Object.values(RamoAtividade).map((ramo) => (
-                            <option key={ramo} value={ramo}>
-                                {NOMES_RAMO_ATIVIDADE[ramo]}
+                        {OPCOES_RAMO_ATIVIDADE.map(({ valor, rotulo }) => (
+                            <option key={valor} value={valor}>
+                                {rotulo}
                             </option>
                         ))}
                     </select>

@@ -1,0 +1,60 @@
+{
+    "id": "pedido-repetido",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Pedido completo depois de orçamentos já gerados começa do zero, mesmo com cliente e itens iguais.",
+    "orcamentos_atuais": [
+        {
+            "ja_gerado": true,
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 10000,
+            "desconto_percentual": null,
+            "pagamento": "À vista no Pix",
+            "validade_dias": 30,
+            "observacoes": "O preenchimento labial deve ficar separado dos outros procedimentos, com opção de orçamento sem ele e opção incluindo-o."
+        }
+    ],
+    "historico": [
+        {
+            "autor": "prestador",
+            "texto": "Orçamento pra minha cliente Joana Reis ela tem interesse em fazer botox no valor de 850,00, preenchimento labial de 1.200,00 e limpeza de pele de 180,00 quero dar um desconto especial de 100,00 no botox, mas quero que esse desconto seja aplicado somente nele o preenchimento labial.\n Precisa ficar separado dos outros dois procedimentos, pq ela comentou que talvez não queira fazer agora quero que monte o orçamento com os valores individuais, mostrando o desconto e o total dos procedimentos sem o preenchimento e também uma opção incluindo ele."
+        },
+        {
+            "autor": "fechadin",
+            "texto": "*Orçamento para Joana Reis*\n\n1. Botox: R$ 850,00\n2. Limpeza de pele: R$ 180,00\n\n*Total: R$ 930,00*\n\nConfere? Responda *1* para gerar ou diga o que mudar."
+        },
+        {
+            "autor": "prestador",
+            "texto": "1"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "Orçamento pra minha cliente Joana Reis ela tem interesse em fazer botox no valor de 850,00, preenchimento labial de 1.200,00 e limpeza de pele de 180,00 quero dar um desconto especial de 100,00 no botox, mas quero que esse desconto seja aplicado somente nele o preenchimento labial.\n Precisa ficar separado dos outros dois procedimentos, pq ela comentou que talvez não queira fazer agora quero que monte o orçamento com os valores individuais, mostrando o desconto e o total dos procedimentos sem o preenchimento e também uma opção incluindo ele.",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "novo_orcamento",
+        "orcamentos": []
+    }
+}

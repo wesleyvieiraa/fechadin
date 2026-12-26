@@ -1,6 +1,7 @@
+import { calcularMinutosLeitura, type PostPublicado } from "@fechadin/shared";
 import Link from "next/link";
 
-import { montarCaminhoPost, POSTS } from "../../conteudo/posts";
+import { listarPosts, montarCaminhoPost } from "../../conteudo/posts";
 import { URL_SITE } from "../../utils/constantes";
 import { montarMetadata, montarTrilha, montarUrl } from "../../utils/seo";
 import Cabecalho from "../_componentes/Cabecalho";
@@ -20,23 +21,25 @@ export const metadata = montarMetadata({
     caminho: CAMINHO,
 });
 
-const BLOG = {
+const montarBlog = (posts: PostPublicado[]) => ({
     "@type": "Blog",
     name: "Blog do FechaDin",
     url: montarUrl(CAMINHO),
     inLanguage: "pt-BR",
     publisher: { "@id": `${URL_SITE}/#empresa` },
-    blogPost: POSTS.map((post) => ({
+    blogPost: posts.map((post) => ({
         "@type": "BlogPosting",
         headline: post.titulo,
         url: montarUrl(montarCaminhoPost(post)),
     })),
-};
+});
 
-export default function BlogPage() {
+export default async function BlogPage() {
+    const posts = await listarPosts();
+
     return (
         <>
-            <DadosEstruturados blocos={[BLOG, montarTrilha([{ nome: "Blog", caminho: CAMINHO }])]} />
+            <DadosEstruturados blocos={[montarBlog(posts), montarTrilha([{ nome: "Blog", caminho: CAMINHO }])]} />
             <Cabecalho />
             <main>
                 <Topo
@@ -46,12 +49,14 @@ export default function BlogPage() {
                 />
 
                 <section className={styles.secao}>
+                    {posts.length === 0 ? <p>Estamos escrevendo os próximos artigos. Volte em breve.</p> : null}
                     <ul className={styles.cartoes}>
-                        {POSTS.map((post) => (
+                        {posts.map((post) => (
                             <li key={post.endereco}>
                                 <Link href={montarCaminhoPost(post)} className={styles.cartao}>
                                     <small>
-                                        {formatarDataPost(post.publicado_em)} - {post.minutos_leitura} min de leitura
+                                        {formatarDataPost(post.publicado_em)} - {calcularMinutosLeitura(post.blocos)}{" "}
+                                        min de leitura
                                     </small>
                                     <h2>{post.titulo}</h2>
                                     <p>{post.resumo}</p>

@@ -1,3 +1,4 @@
+import { FormatoPdf } from "@fechadin/shared";
 import { v7 as uuidv7 } from "uuid";
 
 import { ETIQUETAS_MIDIA_BRUTA, type EtiquetasArquivo } from "./armazenamento";
@@ -19,9 +20,17 @@ export const enviarLogo = (empresaId: string, conteudo: Buffer) => {
     return enviar(`${montarPrefixo(empresaId)}logo/${uuidv7()}.png`, { conteudo, tipo: "image/png" });
 };
 
-/** Grava sempre no mesmo lugar para a mesma versão e devolve a chave. */
-export const enviarPdfOrcamento = (empresaId: string, orcamentoId: string, versao: number, conteudo: Buffer) => {
-    return enviar(`${montarPrefixo(empresaId)}orcamentos/${orcamentoId}/v${versao}.pdf`, {
+/** Grava sempre no mesmo lugar para a mesma versão e o mesmo formato, e devolve a chave. */
+export const enviarPdfOrcamento = (
+    empresaId: string,
+    orcamentoId: string,
+    versao: number,
+    formato: FormatoPdf,
+    conteudo: Buffer,
+) => {
+    const nome = formato === FormatoPdf.CELULAR ? `v${versao}-celular.pdf` : `v${versao}.pdf`;
+
+    return enviar(`${montarPrefixo(empresaId)}orcamentos/${orcamentoId}/${nome}`, {
         conteudo,
         tipo: "application/pdf",
     });
@@ -35,6 +44,11 @@ export const enviarMidia = (empresaId: string, midiaId: string, { conteudo, tipo
 /** Foto de item, em JPEG, que dura enquanto o orçamento existir; devolve a chave. */
 export const enviarImagemOrcamento = (empresaId: string, conteudo: Buffer) => {
     return enviar(`${montarPrefixo(empresaId)}orcamentos/imagens/${uuidv7()}.jpg`, { conteudo, tipo: "image/jpeg" });
+};
+
+/** Imagem de um atendimento, em JPEG; devolve a chave. */
+export const enviarAnexoAtendimento = (empresaId: string, conteudo: Buffer) => {
+    return enviar(`${montarPrefixo(empresaId)}atendimentos/${uuidv7()}.jpg`, { conteudo, tipo: "image/jpeg" });
 };
 
 /** Pasta dos backups do banco; a regra de lifecycle do bucket apaga o que está nela depois de 14 dias. */

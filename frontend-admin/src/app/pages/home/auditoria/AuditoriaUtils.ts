@@ -14,6 +14,7 @@ const ROTULOS_AREA: Record<AreaAuditoria, string> = {
     clientes: "Clientes",
     planos: "Planos",
     cupons: "Cupons",
+    blog: "Blog",
     ia: "IA",
     configuracoes: "Configurações",
     acessos: "Acessos",
@@ -51,6 +52,9 @@ export const ROTULOS_ACAO: Record<AcaoAuditoria, string> = {
     reprocessar: "Reprocessou",
     gerenciar_fila: "Mexeu na fila",
     encaminhar: "Encaminhou",
+    responder: "Respondeu",
+    publicar: "Publicou",
+    recusar: "Recusou a sugestão",
 };
 
 export const ROTULOS_ENTIDADE: Record<EntidadeAuditoria, string> = {
@@ -67,6 +71,9 @@ export const ROTULOS_ENTIDADE: Record<EntidadeAuditoria, string> = {
     jobs: "Job da fila",
     eventos_webhook: "Webhook",
     pedidos_titular: "Pedido de titular",
+    atendimentos: "Atendimento",
+    blog_posts: "Post do blog",
+    blog_temas: "Tema do blog",
 };
 
 /** Lê a área da URL; valor desconhecido volta para "todas". */

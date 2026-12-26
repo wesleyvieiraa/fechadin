@@ -1,0 +1,1 @@
+ALTER TABLE "blog_sugestoes" ADD COLUMN "afirmacoes" jsonb DEFAULT '[]'::jsonb NOT NULL;

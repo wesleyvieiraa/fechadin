@@ -1,5 +1,17 @@
 import { type OrigemCadastro, PapelUsuario, RamoAtividade, TipoConsentimento, type Uf } from "@fechadin/shared";
-import { index, integer, jsonb, pgEnum, pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import {
+    boolean,
+    index,
+    integer,
+    jsonb,
+    numeric,
+    pgEnum,
+    pgTable,
+    text,
+    timestamp,
+    uniqueIndex,
+    uuid,
+} from "drizzle-orm/pg-core";
 
 import { colunaId, colunasTempo } from "./comum";
 
@@ -48,6 +60,10 @@ export const empresaConfiguracoes = pgTable("empresa_configuracoes", {
         .primaryKey()
         .references(() => empresas.id, { onDelete: "cascade" }),
     pagamento_padrao: text().notNull(),
+    /** Os dois preenchidos ou os dois vazios. */
+    parcelas_padrao: integer(),
+    /** Sobre o total do orçamento; 0 é sem juros. */
+    acrescimo_padrao_percentual: numeric({ precision: 5, scale: 2, mode: "number" }),
     validade_padrao_dias: integer().notNull(),
     observacoes_padrao: text(),
     ...colunasTempo,
@@ -64,6 +80,8 @@ export const usuarios = pgTable(
         /** Sempre em minúsculas. */
         email: text().notNull(),
         senha_hash: text().notNull(),
+        /** Gerada pelo sistema e enviada no WhatsApp; vale só até o primeiro acesso à plataforma. */
+        senha_provisoria: boolean().notNull().default(false),
         papel: papelUsuarioEnum().notNull(),
         email_verificado_em: timestamp({ withTimezone: true }),
         ...colunasTempo,
@@ -84,7 +102,10 @@ export const consentimentos = pgTable(
             .references(() => usuarios.id, { onDelete: "cascade" }),
         tipo: tipoConsentimentoEnum().notNull(),
         versao_documento: text().notNull(),
-        ip: text().notNull(),
+        /** Vazio no aceite feito pelo WhatsApp. */
+        ip: text(),
+        /** Id, no WhatsApp, da mensagem que aceitou. */
+        message_id: text(),
         ...colunasTempo,
     },
     (tabela) => [index("consentimentos_usuario_index").on(tabela.usuario_id)],

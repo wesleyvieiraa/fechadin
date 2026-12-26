@@ -69,8 +69,12 @@ export default function EscolhaPlanos({ assinatura, planos, modo, agora }: Props
                     );
 
                     return (
-                        <article key={plano.id} className={`${styles.plano} ${marcacao ? styles.atual : ""}`}>
+                        <article
+                            key={plano.id}
+                            className={`${styles.plano} ${marcacao ? styles.atual : ""} ${plano.mais_vendido ? styles.maisVendido : ""}`}
+                        >
                             <h3>{plano.nome}</h3>
+                            {plano.mais_vendido ? <span className={styles.selo}>Mais vendido</span> : null}
                             <p className={styles.preco}>
                                 <strong key={ciclo} className="ds-troca">
                                     {formatarCentavos(calcularPrecoCiclo(plano.preco_centavos, ciclo))}
@@ -96,7 +100,7 @@ export default function EscolhaPlanos({ assinatura, planos, modo, agora }: Props
                                 <span className={styles.marcacao}>{marcacao}</span>
                             ) : (
                                 <Botao
-                                    variante="secundario"
+                                    variante={plano.mais_vendido ? "principal" : "secundario"}
                                     aria-label={`${trocando ? "Mudar para" : "Assinar"} o ${plano.nome} ${ciclo}`}
                                     onClick={() => setEscolhido(plano)}
                                 >

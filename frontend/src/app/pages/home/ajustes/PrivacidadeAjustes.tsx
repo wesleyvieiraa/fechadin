@@ -6,18 +6,11 @@ import Botao from "../../../components/Botao";
 import Folha from "../../../components/Folha";
 import TopoPagina from "../../../components/TopoPagina";
 import styles from "../../../styles/PrivacidadeAjustes.module.css";
-import * as RascunhoUtil from "../../../utils/rascunho";
 import BaixarDados from "./BaixarDados";
 import ModalExcluirConta from "./ModalExcluirConta";
 
 export default function PrivacidadeAjustes({ usuario }: { usuario: UsuarioLogado }) {
     const [excluindo, setExcluindo] = useState(false);
-
-    /** Recarrega a página para não sobrar nada da conta na memória do navegador. */
-    const sair = () => {
-        RascunhoUtil.limparUsuario(usuario.id);
-        window.location.replace("/entrar?conta_excluida=1");
-    };
 
     return (
         <div className={styles.pagina}>
@@ -36,7 +29,7 @@ export default function PrivacidadeAjustes({ usuario }: { usuario: UsuarioLogado
                 </Botao>
             </Folha>
 
-            {excluindo ? <ModalExcluirConta aoFechar={() => setExcluindo(false)} aoExcluir={sair} /> : null}
+            {excluindo ? <ModalExcluirConta usuarioId={usuario.id} aoFechar={() => setExcluindo(false)} /> : null}
         </div>
     );
 }

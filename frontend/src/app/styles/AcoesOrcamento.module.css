@@ -11,11 +11,11 @@
 
 .apoio {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--espaco-2);
 }
 
-/* No celular, ícone em cima do texto para os três caberem lado a lado. */
+/* No celular, ícone em cima do texto para caberem dois por linha. */
 .apoio > * {
     flex-direction: column;
     gap: 2px;

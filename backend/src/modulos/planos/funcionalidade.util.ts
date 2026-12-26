@@ -122,7 +122,7 @@ export const garantirCotaPara = async (transacao: Transacao, empresaId: string, 
     if (disponiveis > 0 && disponiveis < quantidade) {
         const cabem = disponiveis === 1 ? "só mais 1 orçamento" : `só mais ${disponiveis} orçamentos`;
 
-        throw new ErroApi(429, `No seu plano cabe ${cabem} agora. Diga o número do que você quer gerar.`);
+        throw new ErroApi(429, `No seu plano cabe ${cabem} agora. Diga qual você quer gerar, por exemplo *só o 1*.`);
     }
 };
 

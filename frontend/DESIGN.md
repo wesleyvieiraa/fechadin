@@ -6,23 +6,23 @@ Fonte de verdade visual do `frontend`, do `frontend-admin` e da `landing`. A mar
 
 Os valores ficam em `src/app/styles/main.css`. Componentes usam só os aliases.
 
-| Alias                                       | Hex                               | Uso                                                             |
-| ------------------------------------------- | --------------------------------- | --------------------------------------------------------------- |
-| `--cor-primaria` / `-hover`                 | `#2B2D33` / `#121317`             | Botão principal, logo, menu do admin                            |
-| `--cor-dinheiro` / `-hover`                 | `#27703F` / `#1E5831`             | Valores fechados, aprovar, marcar como pago                     |
-| `--cor-destaque`                            | `#F26B1D`                         | CTA de conversão, orçamento parado, item ativo no menu do admin |
-| `--cor-sobre-destaque`                      | `#1A1B1F`                         | Texto sobre o laranja (nunca branco)                            |
-| `--cor-numerador`                           | `#B4261C`                         | "Nº 0123"                                                       |
-| `--cor-fundo` / `--cor-superficie`          | `#EFEFEC` / `#FFFFFF`             | Página / cartão                                                 |
-| `--cor-superficie-suave`                    | `#F7F7F5`                         | Cabeçalho da folha e da tabela                                  |
-| `--cor-selecionado`                         | `#E8E6E1`                         | Item selecionado, fundo de ícone                                |
-| `--cor-texto` / `-secundario` / `-auxiliar` | `#1A1B1F` / `#4D4F57` / `#66686F` | Texto / apoio / placeholder                                     |
-| `--cor-borda` / `-linha` / `-campo`         | `#D8D7D2` / `#E6E5E1` / `#8C8E94` | Cartão / linha pautada / campo                                  |
-| `--cor-picote`                              | `#BDBCB6`                         | Tracejado do picote                                             |
-| `--cor-sucesso` / `-fundo`                  | `#27703F` / `#E0F0E3`             | Salvo, aprovado                                                 |
-| `--cor-alerta` / `-fundo`                   | `#8A3B00` / `#FFE8D6`             | Aguardando, alteração solicitada                                |
-| `--cor-erro` / `-fundo`                     | `#A11F16` / `#FBE3DF`             | Erro, expirado, ação destrutiva                                 |
-| `--cor-foco`                                | `#F5A26B`                         | Halo do foco                                                    |
+| Alias                                       | Hex                               | Uso                                                                           |
+| ------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| `--cor-primaria` / `-hover`                 | `#2B2D33` / `#121317`             | Botão principal, logo, menu do admin                                          |
+| `--cor-dinheiro` / `-hover`                 | `#27703F` / `#1E5831`             | Valores fechados, aprovar, marcar como pago                                   |
+| `--cor-destaque`                            | `#F26B1D`                         | CTA de conversão, orçamento parado, mais vendido, item ativo no menu do admin |
+| `--cor-sobre-destaque`                      | `#1A1B1F`                         | Texto sobre o laranja (nunca branco)                                          |
+| `--cor-numerador`                           | `#B4261C`                         | "Nº 0123"                                                                     |
+| `--cor-fundo` / `--cor-superficie`          | `#EFEFEC` / `#FFFFFF`             | Página / cartão                                                               |
+| `--cor-superficie-suave`                    | `#F7F7F5`                         | Cabeçalho da folha e da tabela                                                |
+| `--cor-selecionado`                         | `#E8E6E1`                         | Item selecionado, fundo de ícone                                              |
+| `--cor-texto` / `-secundario` / `-auxiliar` | `#1A1B1F` / `#4D4F57` / `#66686F` | Texto / apoio / placeholder                                                   |
+| `--cor-borda` / `-linha` / `-campo`         | `#D8D7D2` / `#E6E5E1` / `#8C8E94` | Cartão / linha pautada / campo                                                |
+| `--cor-picote`                              | `#BDBCB6`                         | Tracejado do picote                                                           |
+| `--cor-sucesso` / `-fundo`                  | `#27703F` / `#E0F0E3`             | Salvo, aprovado                                                               |
+| `--cor-alerta` / `-fundo`                   | `#8A3B00` / `#FFE8D6`             | Aguardando, alteração solicitada                                              |
+| `--cor-erro` / `-fundo`                     | `#A11F16` / `#FBE3DF`             | Erro, expirado, ação destrutiva                                               |
+| `--cor-foco`                                | `#F5A26B`                         | Halo do foco                                                                  |
 
 O bloco `:root` é igual nos três apps: ao mudar um token, mude nos três `main.css`/`globals.css`. Dois blocos a mais trocam só os aliases:
 
@@ -59,6 +59,7 @@ Títulos com `letter-spacing: -0.02em`. Dinheiro e colunas de número com `font-
 - **Botões:** principal (grafite), dinheiro (verde), secundário (branco, borda grafite de 2px), perigo (branco, borda vermelha), texto. CTA laranja com texto Tinta só na landing e em cobrança de orçamento parado.
 - **Campos:** borda de 2px, rótulo 600 em cima, erro em vermelho embaixo dizendo o que fazer.
 - **Código de verificação:** um quadrado por dígito (`CampoCodigo`), com um único campo de verdade por cima.
+- **Selo "Mais vendido"** (planos na landing, no cadastro e na plataforma): laranja com texto Tinta, na fonte do carimbo, sem inclinação. Nos cartões, fica sobre a borda de cima, com a borda do cartão em laranja; na lista do cadastro, ao lado do nome. Um plano por vez, marcado no admin.
 - **Carimbo inclinado** (-8 graus, borda dupla verde): só em momento de conquista (aprovado, pago).
 
 ### Carimbos de Status do Orçamento

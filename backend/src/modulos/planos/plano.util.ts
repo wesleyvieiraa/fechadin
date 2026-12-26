@@ -17,6 +17,7 @@ export const listar = async (filtros: FiltrosPlanos) => {
             id: planos.id,
             nome: planos.nome,
             arquivado_em: planos.arquivado_em,
+            mais_vendido: planos.mais_vendido,
             versao_atual: {
                 id: planoVersoes.id,
                 numero: planoVersoes.numero,
@@ -69,9 +70,10 @@ export const listarPublicos = async (): Promise<PlanoPublico[]> => {
         arquivados: false,
     });
 
-    return data.map(({ id, nome, versao_atual }) => ({
+    return data.map(({ id, nome, mais_vendido, versao_atual }) => ({
         id,
         nome,
+        mais_vendido,
         preco_centavos: versao_atual.preco_centavos,
         orcamentos_por_dia: versao_atual.orcamentos_por_dia,
         orcamentos_por_mes: versao_atual.orcamentos_por_mes,
@@ -82,7 +84,12 @@ export const listarPublicos = async (): Promise<PlanoPublico[]> => {
 /** Plano com todas as versões; lança `ErroApi` 404 quando não existe. */
 export const buscar = async (transacao: Db | Transacao, planoId: string) => {
     const [plano] = await transacao
-        .select({ id: planos.id, nome: planos.nome, arquivado_em: planos.arquivado_em })
+        .select({
+            id: planos.id,
+            nome: planos.nome,
+            arquivado_em: planos.arquivado_em,
+            mais_vendido: planos.mais_vendido,
+        })
         .from(planos)
         .where(eq(planos.id, planoId));
 
@@ -113,10 +120,16 @@ const garantirNomeLivre = async (transacao: Transacao, nome: string, planoId?: s
     }
 };
 
+/** Tira a marcação do plano que a tem hoje, para o índice único aceitar a do próximo. */
+const desmarcarMaisVendido = async (transacao: Transacao) => {
+    await transacao.update(planos).set({ mais_vendido: false }).where(eq(planos.mais_vendido, true));
+};
+
 /** Dados do plano gravados na auditoria. */
-export const resumir = ({ nome, arquivado_em, versao_atual }: PlanoCompleto) => ({
+export const resumir = ({ nome, arquivado_em, mais_vendido, versao_atual }: PlanoCompleto) => ({
     nome,
     arquivado: arquivado_em !== null,
+    mais_vendido,
     versao: versao_atual.numero,
     preco_centavos: versao_atual.preco_centavos,
     orcamentos_por_dia: versao_atual.orcamentos_por_dia,
@@ -124,24 +137,43 @@ export const resumir = ({ nome, arquivado_em, versao_atual }: PlanoCompleto) => 
     funcionalidades: versao_atual.funcionalidades,
 });
 
+/** Cria o plano na versão 1; com `mais_vendido`, desmarca o plano que tinha a marcação. */
 export const criar = async (transacao: Transacao, dados: DadosPlano) => {
     await garantirNomeLivre(transacao, dados.nome);
 
-    const [plano] = await transacao.insert(planos).values({ nome: dados.nome }).returning({ id: planos.id });
+    if (dados.mais_vendido) {
+        await desmarcarMaisVendido(transacao);
+    }
+
+    const [plano] = await transacao
+        .insert(planos)
+        .values({ nome: dados.nome, mais_vendido: dados.mais_vendido })
+        .returning({ id: planos.id });
 
     await PlanoVersaoUtil.criar(transacao, plano!.id, 1, dados);
 
     return buscar(transacao, plano!.id);
 };
 
-/** Atualiza o nome e, se preço, cota ou módulos mudaram, cria a versão seguinte. */
+/**
+ * Atualiza o nome e a marcação de mais vendido (que sai do plano que a tinha) e, se preço, cota ou módulos
+ * mudaram, cria a versão seguinte.
+ */
 export const editar = async (transacao: Transacao, planoId: string, dados: DadosPlano) => {
     await travar(transacao, planoId);
 
     const antes = await buscar(transacao, planoId);
 
     await garantirNomeLivre(transacao, dados.nome, planoId);
-    await transacao.update(planos).set({ nome: dados.nome }).where(eq(planos.id, planoId));
+
+    if (dados.mais_vendido && !antes.mais_vendido) {
+        await desmarcarMaisVendido(transacao);
+    }
+
+    await transacao
+        .update(planos)
+        .set({ nome: dados.nome, mais_vendido: dados.mais_vendido })
+        .where(eq(planos.id, planoId));
 
     if (!PlanoVersaoUtil.saoIguais(antes.versao_atual, dados)) {
         await PlanoVersaoUtil.criar(transacao, planoId, antes.versao_atual.numero + 1, dados);

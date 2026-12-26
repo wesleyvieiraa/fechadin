@@ -29,7 +29,7 @@ export type MudancaPlano = {
 export type Assinatura = {
     status: StatusAssinatura;
     /** Condições da versão assinada, com o preço mensal cobrado desta empresa. */
-    plano: PlanoPublico;
+    plano: Omit<PlanoPublico, "mais_vendido">;
     /** O preço do plano foi dado só para esta empresa. */
     preco_personalizado: boolean;
     ciclo: CicloAssinatura;

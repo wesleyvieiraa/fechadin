@@ -21,7 +21,9 @@ const LIMITE_ARQUIVO_BYTES = 25 * 1024 * 1024;
 const LOTE_LIMPEZA = 500;
 
 type Midia = typeof midias.$inferSelect;
-type Resultado = Partial<Pick<Midia, "tipo" | "mime" | "chave" | "hash" | "texto" | "tamanho_bytes">>;
+type Resultado = Partial<
+    Pick<Midia, "tipo" | "mime" | "chave" | "chave_transparente" | "hash" | "texto" | "tamanho_bytes">
+>;
 
 /** O conteúdo não pode ser lido, e tentar de novo não muda isso. */
 export class ErroMidia extends Error {}
@@ -58,11 +60,22 @@ const obterConteudo = async (midia: Midia): Promise<{ conteudo: Buffer; mime: st
 };
 
 /** Guarda o JPEG tratado no lugar do original, que pode ter a localização de quem tirou a foto. */
-const guardarImagem = async (empresaId: string, midiaId: string, { conteudo, hash }: ImagemUtil.ImagemTratada) => {
+const guardarImagem = async (
+    empresaId: string,
+    midiaId: string,
+    { conteudo, transparente, hash }: ImagemUtil.ImagemTratada,
+) => {
     const mime = "image/jpeg";
     const chave = await ArmazenamentoUtil.enviarMidia(empresaId, midiaId, { conteudo, tipo: mime });
 
-    return { chave, mime, hash, tamanho_bytes: conteudo.length };
+    const chaveTransparente =
+        transparente &&
+        (await ArmazenamentoUtil.enviarMidia(empresaId, `${midiaId}-transparente`, {
+            conteudo: transparente,
+            tipo: "image/png",
+        }));
+
+    return { chave, chave_transparente: chaveTransparente, mime, hash, tamanho_bytes: conteudo.length };
 };
 
 /** Cria uma mídia pronta para cada imagem tirada do arquivo; fotos ilegíveis, pequenas e repetidas ficam de fora. */
@@ -93,10 +106,18 @@ const guardarDerivadas = async (origem: Midia, tipo: TipoMidia, originais: Buffe
     }
 };
 
+const removerArquivos = async ({ chave, chave_transparente }: Pick<Midia, "chave" | "chave_transparente">) => {
+    for (const arquivo of [chave, chave_transparente]) {
+        if (arquivo) {
+            await ArmazenamentoUtil.remover(arquivo);
+        }
+    }
+};
+
 const removerDerivadas = async (midiaId: string) => {
     const removidas = await db.delete(midias).where(eq(midias.midia_origem_id, midiaId)).returning();
 
-    await Promise.all(removidas.map(({ chave }) => chave && ArmazenamentoUtil.remover(chave)));
+    await Promise.all(removidas.map(removerArquivos));
 };
 
 const extrairImagem = async (midia: Midia, conteudo: Buffer): Promise<Resultado> => {
@@ -214,7 +235,7 @@ export const marcarFalha = async (midiaId: string) => {
 export const limpar = async (agora = new Date()) => {
     for (;;) {
         const vencidas = await db
-            .select({ id: midias.id, chave: midias.chave })
+            .select({ id: midias.id, chave: midias.chave, chave_transparente: midias.chave_transparente })
             .from(midias)
             .where(lt(midias.expira_em, agora))
             .limit(LOTE_LIMPEZA);
@@ -223,11 +244,8 @@ export const limpar = async (agora = new Date()) => {
             break;
         }
 
-        for (const { id, chave } of vencidas) {
-            if (chave) {
-                await ArmazenamentoUtil.remover(chave);
-            }
-
+        for (const { id, ...arquivos } of vencidas) {
+            await removerArquivos(arquivos);
             await db.delete(midias).where(eq(midias.id, id));
         }
     }

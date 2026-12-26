@@ -1,4 +1,4 @@
-import type { DadosCorTemplate, DadosTemplate, TemplateEmpresa } from "@fechadin/shared";
+import type { DadosTemplate, DadosTemplateBasico, TemplateEmpresa } from "@fechadin/shared";
 
 import { api } from "./api";
 
@@ -14,8 +14,8 @@ export const update = async (dados: DadosTemplate) => {
     return resposta.data;
 };
 
-export const updateCor = async ({ cor_principal }: DadosCorTemplate) => {
-    const resposta = await api.patch<TemplateEmpresa>("/template/cor", { cor_principal });
+export const updateBasico = async ({ cor_principal, formato_envio }: DadosTemplateBasico) => {
+    const resposta = await api.patch<TemplateEmpresa>("/template/basico", { cor_principal, formato_envio });
 
     return resposta.data;
 };

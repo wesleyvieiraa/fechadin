@@ -1,4 +1,4 @@
-import { CampoOrcamento, CAMPOS_VISIVEIS_PADRAO, FonteTemplate, LayoutTemplate } from "@fechadin/shared";
+import { CampoOrcamento, CAMPOS_VISIVEIS_PADRAO, FonteTemplate, FormatoPdf, LayoutTemplate } from "@fechadin/shared";
 import { pgEnum, pgTable, text, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 
 import { colunaId, colunasTempo } from "./comum";
@@ -9,6 +9,8 @@ export const layoutTemplateEnum = pgEnum("layout_template", LayoutTemplate);
 export const fonteTemplateEnum = pgEnum("fonte_template", FonteTemplate);
 
 export const campoOrcamentoEnum = pgEnum("campo_orcamento", CampoOrcamento);
+
+export const formatoPdfEnum = pgEnum("formato_pdf", FormatoPdf);
 
 export const templates = pgTable(
     "templates",
@@ -24,6 +26,8 @@ export const templates = pgTable(
         cor_secundaria: text(),
         fonte: fonteTemplateEnum().notNull().default(FonteTemplate.MODERNA),
         campos_visiveis: campoOrcamentoEnum().array().notNull().default(CAMPOS_VISIVEIS_PADRAO),
+        /** Arquivo que vai no WhatsApp; os dois formatos são sempre gerados. */
+        formato_envio: formatoPdfEnum().notNull().default(FormatoPdf.CELULAR),
         /** Chave do arquivo no armazenamento, não a URL. */
         logo_chave: text(),
         ...colunasTempo,

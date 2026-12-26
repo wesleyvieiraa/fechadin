@@ -4,6 +4,7 @@ import Carregando from "../components/Carregando";
 import ErroCarregamento from "../components/ErroCarregamento";
 import AssistentePage from "../pages/assistente/AssistentePage";
 import LoginPage from "../pages/auth/LoginPage";
+import CriarSenhaPage from "../pages/auth/CriarSenhaPage";
 import RedefinirSenhaPage from "../pages/auth/RedefinirSenhaPage";
 import ModalAceiteDocumentos from "../pages/documentos/ModalAceiteDocumentos";
 import HomePage from "../pages/home/HomePage";
@@ -15,6 +16,7 @@ import { useUsuarioLogado } from "../queries/autenticacao.queries";
  * inicial enquanto ele estiver pendente (menos na sessão de suporte) ou volta à página pedida.
  * `/suporte` troca o convite do admin pela sessão, com ou sem login anterior. Com documento em versão nova
  * ainda não aceita, o modal do aceite fica por cima de tudo (menos na sessão de suporte, que não aceita por ninguém).
+ * Quem entrou com a senha provisória só vê a tela de criar a senha, em qualquer endereço.
  */
 export default function Rotas() {
     const { pathname, state } = useLocation();
@@ -42,9 +44,13 @@ export default function Rotas() {
         );
     }
 
+    if (usuario.senha_provisoria && !usuario.suporte) {
+        return <CriarSenhaPage />;
+    }
+
     const aceitePendente =
         !usuario.suporte && usuario.documentos_pendentes.length > 0 ? (
-            <ModalAceiteDocumentos documentos={usuario.documentos_pendentes} />
+            <ModalAceiteDocumentos usuario={usuario} />
         ) : null;
 
     if (usuario.assistente_pendente && !usuario.suporte) {

@@ -13,7 +13,7 @@ type DadosEnviarMensagem = { mensagem_id: string };
 type DadosSemAcesso = { wa_id: string; motivo: ConversaTextoUtil.MotivoSemAcesso };
 
 /** O erro que se repetiria em toda tentativa tira o job da fila na primeira. */
-const interromperSeDefinitivo = (erro: unknown): never => {
+export const interromperSeDefinitivo = (erro: unknown): never => {
     if (erro instanceof ErroCanal && erro.definitivo) {
         throw new UnrecoverableError(erro.message);
     }

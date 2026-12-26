@@ -1,5 +1,7 @@
 import {
+    type AtribuicaoCadastro,
     type DadosCadastro,
+    type DadosFormularioCadastro,
     esquemaCodigoCupom,
     extrairDigitos,
     type FiltrosEmpresas,
@@ -100,8 +102,20 @@ export const garantirDisponivel = async ({ email, whatsapp }: Pick<DadosCadastro
 
 type Visitante = { ip: string; user_agent: string | null };
 
-/** Cria empresa, usuário dono, aceites, atribuição do anúncio e assinatura; devolve os ids criados. */
-export const cadastrar = async (transacao: Transacao, dados: DadosCadastro, visitante: Visitante) => {
+type DadosNovaEmpresa = DadosFormularioCadastro &
+    Pick<DadosCadastro, "origem" | "cupom"> & { atribuicao?: AtribuicaoCadastro };
+
+/**
+ * Cria empresa, usuário dono, aceites, atribuição do anúncio e assinatura; devolve os ids criados. O cadastro feito
+ * na conversa vem com o id da mensagem que aceitou os documentos, e a senha dele é provisória.
+ */
+export const cadastrar = async (
+    transacao: Transacao,
+    dados: DadosNovaEmpresa,
+    origemAceite: Visitante | { message_id: string },
+) => {
+    const peloWhatsapp = "message_id" in origemAceite;
+
     const [empresa] = await transacao
         .insert(empresas)
         .values({
@@ -126,6 +140,7 @@ export const cadastrar = async (transacao: Transacao, dados: DadosCadastro, visi
             nome: dados.nome,
             email: dados.email.toLowerCase(),
             senha_hash: await gerarHashSenha(dados.senha),
+            senha_provisoria: peloWhatsapp,
             papel: PapelUsuario.DONO,
         })
         .onConflictDoNothing()
@@ -135,8 +150,16 @@ export const cadastrar = async (transacao: Transacao, dados: DadosCadastro, visi
         throw new ErroApi(422, MENSAGEM_EMAIL_USADO);
     }
 
-    await ConsentimentoUtil.registrar(transacao, usuario.id, visitante.ip);
-    await ConversaoUtil.registrarAtribuicao(transacao, empresa.id, dados.atribuicao, visitante);
+    await ConsentimentoUtil.registrar(
+        transacao,
+        usuario.id,
+        peloWhatsapp ? { message_id: origemAceite.message_id } : { ip: origemAceite.ip },
+    );
+
+    if (dados.atribuicao && !peloWhatsapp) {
+        await ConversaoUtil.registrarAtribuicao(transacao, empresa.id, dados.atribuicao, origemAceite);
+    }
+
     await AssinaturaUtil.criar(transacao, empresa.id, dados.plano_id);
 
     return { usuario_id: usuario.id, empresa_id: empresa.id };

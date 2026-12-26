@@ -30,7 +30,16 @@ export const usePode = () => {
     return (permissao: PermissaoAdmin) => usuario?.permissoes.includes(permissao) ?? false;
 };
 
-export const useLogin = () => useMutation({ mutationFn: AutenticacaoCrud.login });
+export const useLogin = () => {
+    return useMutation({
+        mutationFn: AutenticacaoCrud.login,
+        onSuccess: (usuario) => {
+            if (usuario) {
+                definirSessao(usuario);
+            }
+        },
+    });
+};
 
 export const useConfirmarCodigo = () => {
     return useMutation({ mutationFn: AutenticacaoCrud.confirmarCodigo, onSuccess: definirSessao });

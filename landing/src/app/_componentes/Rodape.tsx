@@ -1,7 +1,6 @@
 import { NOME_PRODUTO } from "@fechadin/shared";
 import Link from "next/link";
 
-import { montarCaminhoRamo, RAMOS } from "../../conteudo/ramos";
 import BotaoPreferenciasCookies from "./BotaoPreferenciasCookies";
 import styles from "./Rodape.module.css";
 
@@ -9,7 +8,7 @@ const PRODUTO = [
     { rotulo: "Como funciona", caminho: "/como-funciona/" },
     { rotulo: "Preços", caminho: "/precos/" },
     { rotulo: "Gerador de orçamento grátis", caminho: "/gerador-de-orcamento/" },
-    { rotulo: "Modelos de orçamento", caminho: "/modelos/" },
+    { rotulo: "Modelos por profissão", caminho: "/modelos/" },
     { rotulo: "Blog", caminho: "/blog/" },
     { rotulo: "Criar conta", caminho: "/cadastro/" },
 ];
@@ -35,15 +34,6 @@ export default function Rodape() {
                     {PRODUTO.map(({ rotulo, caminho }) => (
                         <Link key={caminho} href={caminho}>
                             {rotulo}
-                        </Link>
-                    ))}
-                </nav>
-
-                <nav aria-label="Orçamento por ramo" className={styles.coluna}>
-                    <h2>Por ramo</h2>
-                    {RAMOS.map((conteudo) => (
-                        <Link key={conteudo.endereco} href={montarCaminhoRamo(conteudo)}>
-                            {conteudo.nome}
                         </Link>
                     ))}
                 </nav>

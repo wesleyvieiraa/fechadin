@@ -1,0 +1,2 @@
+ALTER TABLE "planos" ADD COLUMN "mais_vendido" boolean DEFAULT false NOT NULL;--> statement-breakpoint
+CREATE UNIQUE INDEX "planos_mais_vendido_unique" ON "planos" USING btree ("mais_vendido") WHERE "planos"."mais_vendido";

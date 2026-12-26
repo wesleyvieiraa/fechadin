@@ -1,7 +1,7 @@
 import styles from "./Inicio.module.css";
 
 const FORMATOS = [
-    { nome: "Texto", exemplo: '"Trocar 12 tomadas, 35 cada, pro seu Jorge"' },
+    { nome: "Texto", exemplo: '"Instalar 3 câmeras, 150 cada, pro seu Jorge"' },
     { nome: "Áudio", exemplo: "Grave no caminho, do jeito que você fala" },
     { nome: "Foto", exemplo: "A anotação do caderno ou o local do serviço" },
     { nome: "PDF", exemplo: "A lista de materiais ou o projeto do cliente" },

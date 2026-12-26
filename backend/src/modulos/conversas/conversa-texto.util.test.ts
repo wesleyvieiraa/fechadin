@@ -38,7 +38,7 @@ describe("montarResumo", () => {
         expect(resumo).toContain("*1. Básico: ");
         expect(resumo).toContain("*2. Completo: ");
         expect(resumo).toContain("Cada um sai no seu PDF");
-        expect(resumo).toContain("Responda *sim* para gerar os 2");
+        expect(resumo).toContain("Responda *1* para gerar os 2");
     });
 
     it("não repete o nome do cliente quando o título é igual a ele", () => {
@@ -47,6 +47,14 @@ describe("montarResumo", () => {
         expect(resumo).toContain("*1. Ana: ");
         expect(resumo).toContain("*2. Bruno, Sofá: ");
     });
+});
+
+it("mostra o valor da parcela no resumo", () => {
+    const aberto = criarAberto("Ana", "");
+    const rascunho = { ...aberto.rascunho, parcelas: 3, acrescimo_percentual: 10 };
+    const resumo = ConversaTextoUtil.montarResumo([{ ...aberto, rascunho }], []).replaceAll("\u00a0", " ");
+
+    expect(resumo).toContain("Parcelado: 3x de R$ 55,00 (total a prazo: R$ 165,00)");
 });
 
 describe("limitar", () => {

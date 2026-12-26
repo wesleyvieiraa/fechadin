@@ -31,7 +31,7 @@ export default function LoginPage() {
                 {senhaConferida ? (
                     <FormularioCodigo2fa aoVoltar={() => setSenhaConferida(false)} />
                 ) : (
-                    <FormularioSenha aoConferir={() => setSenhaConferida(true)} />
+                    <FormularioSenha aoPedirCodigo={() => setSenhaConferida(true)} />
                 )}
             </main>
         </div>

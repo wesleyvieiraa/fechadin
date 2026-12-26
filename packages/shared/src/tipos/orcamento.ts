@@ -13,6 +13,15 @@ export type ItemOrcamento = Omit<DadosItemOrcamento, "desconto_centavos"> & {
     total_centavos: number;
 };
 
+/** Condição a prazo calculada sobre o total do orçamento. */
+export type ParcelamentoOrcamento = {
+    parcelas: number;
+    acrescimo_percentual: number;
+    /** A diferença de centavos da divisão fica na última parcela. */
+    valor_parcela_centavos: number;
+    total_centavos: number;
+};
+
 /** JSON imutável de uma versão: tudo o que o cliente lê, com os totais já calculados. */
 export type ConteudoOrcamento = {
     numero: number;
@@ -37,6 +46,8 @@ export type ConteudoOrcamento = {
     desconto_centavos: number;
     total_centavos: number;
     pagamento: string;
+    /** `null` quando não há parcelamento; ausente nas versões gravadas antes deste campo. */
+    parcelamento?: ParcelamentoOrcamento | null;
     observacoes: string | null;
 };
 
@@ -98,6 +109,8 @@ export type Orcamento = {
     conteudo: ConteudoOrcamento;
     /** URL temporária; `null` enquanto o PDF está sendo gerado. */
     pdf_url: string | null;
+    /** O mesmo orçamento na folha para celular; `null` também nas versões geradas antes de ela existir. */
+    pdf_celular_url: string | null;
     /** Página em que o cliente aprova; `null` quando o plano não tem o link. */
     link_publico: string | null;
     /** Do mais antigo para o mais novo. */

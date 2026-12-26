@@ -18,7 +18,8 @@ export default function Abertura() {
                     <h1>Mande no WhatsApp. Feche pelo link.</h1>
                     <p>
                         Escreva, grave um áudio ou mande uma foto do serviço. O FechaDin monta o orçamento com a sua
-                        marca, seu cliente aprova pelo link e o dinheiro vai direto para você.
+                        marca, seu cliente aprova pelo link e o dinheiro vai direto para você. Para qualquer serviço que
+                        precise de orçamento.
                     </p>
                     <div className={styles.acaoAbertura}>
                         <Link href="/cadastro/" className={estilosChamada.chamada}>

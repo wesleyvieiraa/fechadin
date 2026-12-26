@@ -23,13 +23,17 @@ const CANAIS = {
     [CanalCodigo.EMAIL]: { buscar: UsuarioUtil.buscarPorEmail, enfileirar: enfileirarCodigoEmail },
 };
 
-/** Envia o código só quando o destino tem conta; quem chama responde igual nos dois casos. */
+/** Envia o código só quando o destino tem conta; a resposta e a espera são iguais nos dois casos. */
 export const enviarCodigo = async (finalidade: Finalidade, { canal, endereco }: DestinoCodigo, ip: string) => {
-    await CodigoVerificacaoUtil.limitarEnvioCodigo(endereco, ip);
+    await CodigoVerificacaoUtil.limitarPedidosIp(ip);
+
+    const espera = await CodigoVerificacaoUtil.reservarEnvio(finalidade, endereco);
 
     if (await CANAIS[canal].buscar(endereco)) {
         await CANAIS[canal].enfileirar(endereco, await CodigoVerificacaoUtil.emitir(finalidade, endereco));
     }
+
+    return espera;
 };
 
 /** Consome o código e devolve o usuário do destino; lança 422 com código inválido. */

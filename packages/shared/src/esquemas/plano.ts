@@ -24,6 +24,7 @@ export const esquemaPlano = z
         orcamentos_por_dia: montarEsquemaCota("por dia"),
         orcamentos_por_mes: montarEsquemaCota("por mês"),
         funcionalidades: z.array(z.enum(ChaveFuncionalidade)),
+        mais_vendido: z.boolean("Informe se o plano é o mais vendido."),
     })
     .refine((plano) => plano.orcamentos_por_dia !== null || plano.orcamentos_por_mes !== null, {
         path: ["orcamentos_por_dia"],

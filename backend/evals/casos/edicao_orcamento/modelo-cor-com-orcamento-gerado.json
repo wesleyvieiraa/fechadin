@@ -1,0 +1,47 @@
+{
+    "id": "modelo-cor-com-orcamento-gerado",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Cor do PDF depois de gerar não mexe no orçamento.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Vinicius",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Pintura de parede",
+                    "quantidade": 3,
+                    "unidade": "m²",
+                    "valor_unitario_centavos": 12000
+                }
+            ],
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "desconto_centavos": 0,
+            "observacoes": "",
+            "ja_gerado": true
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "coloca azul no lugar desse cinza do pdf",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "outro",
+        "orcamentos": [],
+        "modelo": {
+            "mudancas": [
+                {
+                    "campo": "cor_principal"
+                }
+            ]
+        }
+    }
+}

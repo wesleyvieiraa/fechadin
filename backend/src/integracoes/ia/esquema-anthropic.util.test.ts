@@ -31,7 +31,15 @@ describe("adaptar", () => {
         const { validate } = EsquemaAnthropicUtil.adaptar(TAREFAS_IA[TarefaIa.EXTRACAO_ORCAMENTO].esquema);
         const semDesconto = { desconto_reais: null, desconto_percentual: null };
         const item = { descricao: "Pintura", quantidade: null, valor_unitario_reais: 100, ...semDesconto };
-        const orcamento = { titulo: "", pagamento: "Pix", validade_dias: null, observacoes: null, ...semDesconto };
+        const parcelamento = { parcelas: null, acrescimo_percentual: null };
+        const orcamento = {
+            titulo: "",
+            pagamento: "Pix",
+            validade_dias: null,
+            observacoes: null,
+            ...parcelamento,
+            ...semDesconto,
+        };
 
         const resultado = await validate!({
             tem_pedido: true,
@@ -42,6 +50,7 @@ describe("adaptar", () => {
                     itens: [{ ...item, unidade: null, valor_com_desconto_reais: null }],
                 },
             ],
+            modelo: { proposta: "nada", mudancas: [{ campo: "logo", valor: "", nome_cor: "" }] },
             recado: "",
             pergunta: "Qual?",
         });
@@ -58,6 +67,7 @@ describe("adaptar", () => {
                         itens: [{ descricao: "Pintura", unidade: null, valor_unitario_reais: 100 }],
                     },
                 ],
+                modelo: { mudancas: [{ campo: "logo", valor: "", nome_cor: "" }] },
                 recado: null,
                 pergunta: "Qual?",
             },
@@ -77,6 +87,7 @@ describe("adaptar", () => {
                 { tipo: "alterar_condicoes", orcamento: 1, observacoes: "", ...condicoes },
             ],
             confirmados: [],
+            modelo: { proposta: "nada", mudancas: [] },
             recado: "",
             pergunta: "",
         });

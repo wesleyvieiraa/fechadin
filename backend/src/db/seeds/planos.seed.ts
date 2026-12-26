@@ -6,7 +6,14 @@ import { db } from "../conexao";
 import { funcionalidades, planos } from "../schema";
 
 const PLANOS_INICIAIS: DadosPlano[] = [
-    { nome: "Grátis", preco_centavos: 0, orcamentos_por_dia: 3, orcamentos_por_mes: 15, funcionalidades: [] },
+    {
+        nome: "Grátis",
+        preco_centavos: 0,
+        orcamentos_por_dia: 3,
+        orcamentos_por_mes: 15,
+        funcionalidades: [],
+        mais_vendido: false,
+    },
     {
         nome: "Essencial",
         preco_centavos: 3990,
@@ -17,6 +24,7 @@ const PLANOS_INICIAIS: DadosPlano[] = [
             ChaveFuncionalidade.SEM_MARCA_DAGUA,
             ChaveFuncionalidade.LINK_APROVACAO,
         ],
+        mais_vendido: false,
     },
     {
         nome: "Profissional",
@@ -24,6 +32,7 @@ const PLANOS_INICIAIS: DadosPlano[] = [
         orcamentos_por_dia: null,
         orcamentos_por_mes: 200,
         funcionalidades: Object.values(ChaveFuncionalidade),
+        mais_vendido: false,
     },
 ];
 

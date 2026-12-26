@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 
 import Botao from "../../../components/Botao";
 import BotaoIcone from "../../../components/BotaoIcone";
+import Carimbo from "../../../components/Carimbo";
 import Cartao from "../../../components/Cartao";
 import ErroCarregamento from "../../../components/ErroCarregamento";
 import Tabela, { type ColunaTabela } from "../../../components/Tabela";
@@ -61,7 +62,17 @@ export default function ListaPlanos() {
     const podeEditar = pode(PermissaoAdmin.PLANOS_EDITAR);
 
     const colunas: ColunaTabela<Plano>[] = [
-        { chave: "nome", titulo: "Plano", ordenavel: true, renderizar: (plano) => <b>{plano.nome}</b> },
+        {
+            chave: "nome",
+            titulo: "Plano",
+            ordenavel: true,
+            renderizar: (plano) => (
+                <span className={styles.nome}>
+                    <b>{plano.nome}</b>
+                    {plano.mais_vendido ? <Carimbo rotulo="Mais vendido" variante="alerta" /> : null}
+                </span>
+            ),
+        },
         {
             chave: "preco",
             titulo: "Preço",

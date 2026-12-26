@@ -20,7 +20,7 @@ export const useSalvarTemplate = (personalizavel: boolean) => {
 
     return useMutation({
         mutationFn: (dados: DadosTemplate) =>
-            personalizavel ? TemplateCrud.update(dados) : TemplateCrud.updateCor(dados),
+            personalizavel ? TemplateCrud.update(dados) : TemplateCrud.updateBasico(dados),
         onSuccess: (template) => {
             queryClient.setQueryData(CHAVE_TEMPLATE, template);
             void queryClient.invalidateQueries({ queryKey: CHAVE_EMPRESA, exact: true });

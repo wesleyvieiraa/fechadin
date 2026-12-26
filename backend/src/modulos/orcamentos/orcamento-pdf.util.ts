@@ -1,7 +1,13 @@
 import { readFile } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-import { type AparenciaOrcamento, type ConteudoOrcamento, type FonteTemplate, LayoutTemplate } from "@fechadin/shared";
+import {
+    type AparenciaOrcamento,
+    type ConteudoOrcamento,
+    type FonteTemplate,
+    FormatoPdf,
+    LayoutTemplate,
+} from "@fechadin/shared";
 import { FAMILIAS_FONTE, TemplateOrcamento } from "@fechadin/templates-orcamento";
 import { and, eq } from "drizzle-orm";
 import { createElement } from "react";
@@ -49,26 +55,26 @@ const buscarFonte = (fonte: FonteTemplate): Promise<string> => {
     return carregada;
 };
 
+type PaginaOrcamento = {
+    conteudo: ConteudoOrcamento;
+    aparencia: AparenciaOrcamento;
+    comMarcaDagua: boolean;
+    imagens?: Record<number, string>;
+};
+
 /** Página HTML autocontida, com a fonte embutida. */
-export const montarHtml = async (
-    conteudo: ConteudoOrcamento,
-    aparencia: AparenciaOrcamento,
-    comMarcaDagua: boolean,
-    imagens?: Record<number, string>,
-): Promise<string> => {
-    const corpo = renderToStaticMarkup(
-        createElement(TemplateOrcamento, { conteudo, aparencia, comMarcaDagua, imagens }),
-    );
+export const montarHtml = async (pagina: PaginaOrcamento, formato: FormatoPdf): Promise<string> => {
+    const corpo = renderToStaticMarkup(createElement(TemplateOrcamento, { ...pagina, formato }));
 
     return [
         '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>',
-        await buscarFonte(aparencia.fonte),
+        await buscarFonte(pagina.aparencia.fonte),
         `body{margin:0}</style></head><body>${corpo}</body></html>`,
     ].join("");
 };
 
 /**
- * Gera e guarda o PDF da versão, sem refazer o que já existe, e devolve de qual orçamento ele é;
+ * Gera e guarda os PDFs da versão, sem refazer o que já existe, e devolve de qual orçamento ele é;
  * `undefined` quando a versão não é da empresa.
  */
 export const renderizar = async (empresaId: string, orcamentoVersaoId: string) => {
@@ -93,17 +99,29 @@ export const renderizar = async (empresaId: string, orcamentoVersaoId: string) =
         return identificacao;
     }
 
-    const { logo_chave, com_marca_dagua, ...template } = await TemplateUtil.buscarVigente(empresaId);
+    const { logo_chave, com_marca_dagua: comMarcaDagua, ...template } = await TemplateUtil.buscarVigente(empresaId);
     const logo = logo_chave ? await ArmazenamentoUtil.ler(logo_chave) : null;
     const aparencia = { ...template, logo_url: logo && `data:image/png;base64,${logo.toString("base64")}` };
     const imagens =
         aparencia.layout === LayoutTemplate.CATALOGO
             ? await OrcamentoArquivoUtil.carregar(orcamentoVersaoId)
             : undefined;
-    const pdf = await provedorPdf.converter(await montarHtml(versao.conteudo, aparencia, com_marca_dagua, imagens));
-    const chave = await ArmazenamentoUtil.enviarPdfOrcamento(empresaId, versao.orcamento_id, versao.numero, pdf);
+    const pagina = { conteudo: versao.conteudo, aparencia, comMarcaDagua, imagens };
 
-    await db.update(orcamentoVersoes).set({ pdf_chave: chave }).where(eq(orcamentoVersoes.id, orcamentoVersaoId));
+    const gerar = async (formato: FormatoPdf): Promise<string> => {
+        const pdf = await provedorPdf.converter(await montarHtml(pagina, formato));
+
+        return ArmazenamentoUtil.enviarPdfOrcamento(empresaId, versao.orcamento_id, versao.numero, formato, pdf);
+    };
+
+    // Um de cada vez, para cada job manter uma página só aberta no Chromium.
+    const chaveA4 = await gerar(FormatoPdf.A4);
+    const chaveCelular = await gerar(FormatoPdf.CELULAR);
+
+    await db
+        .update(orcamentoVersoes)
+        .set({ pdf_chave: chaveA4, pdf_celular_chave: chaveCelular })
+        .where(eq(orcamentoVersoes.id, orcamentoVersaoId));
 
     return identificacao;
 };

@@ -9,6 +9,13 @@
     flex-wrap: nowrap;
 }
 
+.nome {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--espaco-2);
+}
+
 .modulos {
     display: block;
     min-width: 220px;

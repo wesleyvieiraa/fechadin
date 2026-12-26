@@ -36,6 +36,10 @@
     color: var(--cor-texto-secundario);
 }
 
+.reenviar {
+    font-variant-numeric: tabular-nums;
+}
+
 .link {
     display: inline-flex;
     align-items: center;

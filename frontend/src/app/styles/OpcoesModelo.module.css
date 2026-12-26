@@ -49,6 +49,12 @@
     cursor: inherit;
 }
 
+.apoio {
+    margin-top: var(--espaco-2);
+    font-size: 14px;
+    color: var(--cor-texto-auxiliar);
+}
+
 .grupo:enabled .opcao:hover {
     border-color: var(--cor-borda-campo);
 }

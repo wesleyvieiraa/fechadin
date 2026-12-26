@@ -1,0 +1,22 @@
+{
+    "id": "modelo-confirma",
+    "tarefa": "extracao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Aceita a proposta em texto livre.",
+    "proposta_modelo": {
+        "cor_principal": "#a3302a"
+    },
+    "mensagens": [
+        {
+            "texto": "ficou bom, pode aplicar sim",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": false,
+        "orcamentos": [],
+        "modelo": {
+            "proposta": "confirma"
+        }
+    }
+}

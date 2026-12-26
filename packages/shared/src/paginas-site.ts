@@ -1,0 +1,27 @@
+/** Páginas da landing que os posts podem citar e para onde um post arquivado pode redirecionar. */
+export const PAGINAS_SITE: { caminho: string; nome: string }[] = [
+    { caminho: "/", nome: "Início" },
+    { caminho: "/como-funciona/", nome: "Como funciona" },
+    { caminho: "/precos/", nome: "Preços" },
+    { caminho: "/gerador-de-orcamento/", nome: "Gerador de orçamento grátis" },
+    { caminho: "/modelos/", nome: "Modelos de orçamento por profissão" },
+    { caminho: "/cadastro/", nome: "Criar conta" },
+    { caminho: "/blog/", nome: "Blog" },
+    { caminho: "/orcamento-para-festas-e-eventos/", nome: "Orçamento para festas e eventos" },
+    { caminho: "/orcamento-para-eletricista/", nome: "Orçamento para eletricista" },
+    { caminho: "/orcamento-para-assistencia-tecnica/", nome: "Orçamento para assistência técnica" },
+    { caminho: "/orcamento-para-marceneiro/", nome: "Orçamento para marceneiro" },
+    { caminho: "/orcamento-para-estetica-automotiva/", nome: "Orçamento para estética automotiva" },
+    { caminho: "/orcamento-para-encanador/", nome: "Orçamento para encanador" },
+    { caminho: "/orcamento-para-pintor/", nome: "Orçamento para pintor" },
+    { caminho: "/orcamento-de-reforma/", nome: "Orçamento de reforma" },
+    { caminho: "/orcamento-para-serralheiro/", nome: "Orçamento para serralheiro" },
+    { caminho: "/orcamento-para-vidraceiro/", nome: "Orçamento para vidraceiro" },
+    { caminho: "/orcamento-para-gesseiro/", nome: "Orçamento para gesseiro" },
+    {
+        caminho: "/orcamento-para-instalacao-de-ar-condicionado/",
+        nome: "Orçamento para instalação de ar-condicionado",
+    },
+    { caminho: "/orcamento-para-jardinagem/", nome: "Orçamento para jardinagem" },
+    { caminho: "/orcamento-para-servico-de-limpeza/", nome: "Orçamento para serviço de limpeza" },
+];

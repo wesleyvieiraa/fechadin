@@ -38,6 +38,7 @@ const montarConsulta = (transacao: Db | Transacao, token: string) => {
             conteudo: orcamentoVersoes.conteudo,
             hash: orcamentoVersoes.hash,
             pdf_chave: orcamentoVersoes.pdf_chave,
+            pdf_celular_chave: orcamentoVersoes.pdf_celular_chave,
         })
         .from(orcamentoVersoes)
         .innerJoin(orcamentos, eq(orcamentos.id, orcamentoVersoes.orcamento_id))
@@ -80,7 +81,7 @@ const buscarAprovacao = async (versao: VersaoPublica) => {
 /** Não registra a visita. Lança 404 quando o token não existe. */
 export const buscar = async (token: string): Promise<OrcamentoPublico> => {
     const versao = exigirVersao((await montarConsulta(db, token))[0]);
-    const { conteudo, empresa_id, status, pdf_chave } = versao;
+    const { conteudo, empresa_id, status, pdf_chave, pdf_celular_chave } = versao;
     const situacao = obterSituacao(versao);
 
     if (situacao !== SituacaoLink.DISPONIVEL) {
@@ -105,6 +106,7 @@ export const buscar = async (token: string): Promise<OrcamentoPublico> => {
         },
         aprovacao,
         pdf_url: pdf_chave && (await ArmazenamentoUtil.assinarUrl(pdf_chave)),
+        pdf_celular_url: pdf_celular_chave && (await ArmazenamentoUtil.assinarUrl(pdf_celular_chave)),
         com_marca_dagua: !semMarcaDagua,
     };
 };

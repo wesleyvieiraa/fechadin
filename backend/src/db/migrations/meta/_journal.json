@@ -176,6 +176,90 @@
       "when": 1798050359102,
       "tag": "0024_ia_prompts_v4_e_modelos",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1798054382464,
+      "tag": "0025_ia_prompt_edicao_v5",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1798293992228,
+      "tag": "0026_parcelas_padrao",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1798293997285,
+      "tag": "0027_ia_prompts_parcelas",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1798295485769,
+      "tag": "0028_onboarding_whatsapp",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1798295629142,
+      "tag": "0029_atendimentos",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1798296222880,
+      "tag": "0030_plano_mais_vendido",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "7",
+      "when": 1798296245559,
+      "tag": "0031_formato_pdf_celular",
+      "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798297280499,
+      "tag": "0032_modelo_pelo_whatsapp",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1798297295862,
+      "tag": "0033_ia_prompts_modelo",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1798298120965,
+      "tag": "0034_ia_prompt_edicao_v8",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1798298570181,
+      "tag": "0035_blog",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1798299238340,
+      "tag": "0036_blog_sugestoes_afirmacoes",
+      "breakpoints": true
     }
   ]
 }

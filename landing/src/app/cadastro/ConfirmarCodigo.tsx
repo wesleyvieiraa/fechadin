@@ -5,6 +5,7 @@ import {
     type DadosCadastro,
     type DadosFormularioCadastro,
     esquemaLoginWhatsapp,
+    formatarContagem,
 } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
@@ -22,10 +23,12 @@ const esquemaCodigoCadastro = esquemaLoginWhatsapp.pick({ codigo: true });
 
 type PropsConfirmarCodigo = {
     dados: DadosFormularioCadastro;
+    /** Espera para reenviar, com o tempo informado pelo servidor. */
+    espera: { restantes: number; iniciar: (segundos: number) => void };
     aoVoltar: () => void;
 };
 
-export default function ConfirmarCodigo({ dados, aoVoltar }: PropsConfirmarCodigo) {
+export default function ConfirmarCodigo({ dados, espera, aoVoltar }: PropsConfirmarCodigo) {
     const [reenviando, setReenviando] = useState(false);
     const [codigoReenviado, setCodigoReenviado] = useState(false);
     const [contaCriada, setContaCriada] = useState(false);
@@ -63,14 +66,18 @@ export default function ConfirmarCodigo({ dados, aoVoltar }: PropsConfirmarCodig
         clearErrors();
 
         try {
-            await CadastroApi.pedirCodigo(dados);
-            setCodigoReenviado(true);
+            const { aguardar_segundos, enviado } = await CadastroApi.pedirCodigo(dados);
+
+            espera.iniciar(aguardar_segundos);
+            setCodigoReenviado(enviado);
         } catch (erro) {
             setError("root", { message: (erro as Error).message });
         } finally {
             setReenviando(false);
         }
     };
+
+    const textoReenviar = reenviando ? "Enviando..." : "Reenviar código";
 
     return (
         <form className={styles.formulario} onSubmit={(evento) => void confirmar(evento)} noValidate>
@@ -101,11 +108,11 @@ export default function ConfirmarCodigo({ dados, aoVoltar }: PropsConfirmarCodig
                 </button>
                 <button
                     type="button"
-                    className={styles.botaoTexto}
-                    disabled={reenviando}
+                    className={`${styles.botaoTexto} ${styles.reenviar}`}
+                    disabled={reenviando || espera.restantes > 0}
                     onClick={() => void reenviar()}
                 >
-                    {reenviando ? "Enviando..." : "Reenviar código"}
+                    {espera.restantes > 0 ? `Reenviar código em ${formatarContagem(espera.restantes)}` : textoReenviar}
                 </button>
             </div>
         </form>

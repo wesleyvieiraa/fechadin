@@ -13,7 +13,15 @@ import type { OperacaoIa, SaidaIa } from "../../integracoes/ia/ia.tarefas";
 import { ErroApi } from "../../utils/erros";
 import type { ImagensItens } from "../orcamentos/orcamento-arquivo.util";
 
-const { cliente: esquemaCliente, itens: esquemaItens, pagamento, validade_dias, observacoes } = esquemaOrcamento.shape;
+const {
+    cliente: esquemaCliente,
+    itens: esquemaItens,
+    pagamento,
+    parcelas,
+    acrescimo_percentual,
+    validade_dias,
+    observacoes,
+} = esquemaOrcamento.shape;
 const { descricao, quantidade, unidade, valor_unitario_centavos } = esquemaItens.element.shape;
 
 const ITENS_MAXIMOS = 200;
@@ -35,6 +43,8 @@ export type OperacaoConteudo = SemAlvo<Exclude<OperacaoIa, { tipo: "copiar_orcam
 /** Valores que a empresa usa quando a mensagem não diz outra coisa. */
 export type PadroesEmpresa = {
     pagamento_padrao: string;
+    parcelas_padrao?: number | null;
+    acrescimo_padrao_percentual?: number | null;
     validade_padrao_dias: number;
     observacoes_padrao: string | null;
 } | null;
@@ -42,12 +52,15 @@ export type PadroesEmpresa = {
 /** Rascunho com o que a pessoa precisa saber sobre o que não entrou nele. */
 export type RascunhoConvertido = { rascunho: RascunhoOrcamento; avisos: string[] };
 
+const SEM_PARCELAS = { parcelas: null, acrescimo_percentual: null };
+
 const VAZIO: RascunhoOrcamento = {
     cliente: { nome: "", telefone: "", email: "", documento: "" },
     itens: [],
     desconto_centavos: 0,
     desconto_percentual: null,
     pagamento: null,
+    ...SEM_PARCELAS,
     validade_dias: null,
     observacoes: "",
 };
@@ -168,6 +181,34 @@ const aplicarCliente = (cliente: RascunhoOrcamento["cliente"], dados: ClienteIa,
     };
 };
 
+/** Os dois campos juntos; vazios quando falta um deles ou algum é inválido. */
+const converterParcelas = (dados: { parcelas: number | null; acrescimo_percentual: number | null }) => {
+    const convertidas = {
+        parcelas: aceitar(parcelas, dados.parcelas),
+        acrescimo_percentual: aceitar(acrescimo_percentual, dados.acrescimo_percentual),
+    };
+
+    return convertidas.parcelas === null || convertidas.acrescimo_percentual === null ? SEM_PARCELAS : convertidas;
+};
+
+/** Parcelas da extração: as da empresa só valem quando a mensagem não trouxe outra forma de pagamento. */
+const lerParcelas = (dados: OrcamentoIa, padroes: PadroesEmpresa) => {
+    const parcelasPadrao = padroes?.parcelas_padrao ?? null;
+    const acrescimoPadrao = padroes?.acrescimo_padrao_percentual ?? null;
+
+    if (dados.parcelas === null) {
+        return dados.pagamento
+            ? SEM_PARCELAS
+            : converterParcelas({ parcelas: parcelasPadrao, acrescimo_percentual: acrescimoPadrao });
+    }
+
+    // Sem a taxa na mensagem, um padrão de 0 não serve: o texto pode dizer "com taxa".
+    return converterParcelas({
+        parcelas: dados.parcelas,
+        acrescimo_percentual: dados.acrescimo_percentual ?? (acrescimoPadrao || null),
+    });
+};
+
 const aplicarCondicoes = (rascunho: RascunhoOrcamento, dados: CondicoesIa): RascunhoOrcamento => {
     return {
         ...rascunho,
@@ -232,6 +273,7 @@ export const criar = (dados: OrcamentoIa, padroes: PadroesEmpresa): RascunhoConv
     };
     const rascunho = {
         ...aplicarCondicoes(base, dados),
+        ...lerParcelas(dados, padroes),
         cliente: aplicarCliente(base.cliente, dados.cliente, avisos),
         itens: dados.itens.map(criarItem),
     };
@@ -245,14 +287,28 @@ export const editar = (original: RascunhoOrcamento, operacoes: OperacaoConteudo[
     const itens: (ItemRascunho | null)[] = [...original.itens];
     const novos: ItemRascunho[] = [];
     let rascunho = original;
+    // Uma forma de pagamento nova apaga as parcelas, então a operação que as define vem por último.
+    const ordenadas = [
+        ...operacoes.filter(({ tipo }) => tipo !== "alterar_parcelas"),
+        ...operacoes.filter(({ tipo }) => tipo === "alterar_parcelas"),
+    ];
 
-    for (const operacao of operacoes) {
+    for (const operacao of ordenadas) {
         if (operacao.tipo === "adicionar_item") {
-            novos.push(criarItem(operacao));
+            if (operacao.descricao?.trim()) {
+                novos.push(criarItem({ ...operacao, descricao: operacao.descricao }));
+            } else {
+                avisos.push("Não entendi qual item incluir. Me mande a descrição dele.");
+            }
         } else if (operacao.tipo === "alterar_cliente") {
             rascunho = { ...rascunho, cliente: aplicarCliente(rascunho.cliente, operacao, avisos) };
         } else if (operacao.tipo === "alterar_condicoes") {
-            rascunho = aplicarCondicoes(rascunho, operacao);
+            rascunho = {
+                ...aplicarCondicoes(rascunho, operacao),
+                ...(operacao.pagamento ? SEM_PARCELAS : {}),
+            };
+        } else if (operacao.tipo === "alterar_parcelas") {
+            rascunho = { ...rascunho, ...converterParcelas(operacao) };
         } else {
             const posicao = operacao.item - 1;
             const item = itens[posicao];
@@ -289,6 +345,8 @@ export const criarDoConteudo = (conteudo: ConteudoOrcamento, imagens: ImagensIte
     desconto_centavos: conteudo.desconto_centavos,
     desconto_percentual: null,
     pagamento: conteudo.pagamento,
+    parcelas: conteudo.parcelamento?.parcelas ?? null,
+    acrescimo_percentual: conteudo.parcelamento?.acrescimo_percentual ?? null,
     validade_dias: calcularDiasValidade(conteudo.emitido_em, conteudo.valido_ate),
     observacoes: conteudo.observacoes ?? "",
 });

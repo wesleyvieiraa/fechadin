@@ -10,11 +10,15 @@ const CLIENTE_VAZIO = { nome: null, telefone: null, email: null, documento: null
 const SEM_DESCONTO = { desconto_reais: null, desconto_percentual: null, valor_com_desconto_reais: null };
 const CONDICOES_VAZIAS = {
     pagamento: null,
+    parcelas: null,
+    acrescimo_percentual: null,
     validade_dias: null,
     observacoes: null,
     desconto_reais: null,
     desconto_percentual: null,
 };
+
+const SEM_MODELO = { proposta: "nada" as const, mudancas: [] };
 
 const CASO_EXTRACAO: CasoExtracao = {
     id: "pintura",
@@ -22,10 +26,12 @@ const CASO_EXTRACAO: CasoExtracao = {
     ramo: "pintura",
     objetivo: "teste",
     historico: [],
+    proposta_modelo: null,
     mensagens: [{ texto: "Pintura de 35 m² a 28,90 para a Ana, 10% de desconto", midias: [] }],
     esperado: {
         tem_pedido: true,
         pergunta: false,
+        modelo: SEM_MODELO,
         orcamentos: [
             {
                 cliente: { nome: ["ana"], telefone: null, email: null, documento: null },
@@ -39,6 +45,8 @@ const CASO_EXTRACAO: CasoExtracao = {
                     },
                 ],
                 pagamento: null,
+                parcelas: null,
+                acrescimo_percentual: null,
                 validade_dias: null,
                 observacoes: null,
                 desconto_centavos: 10115,
@@ -63,6 +71,7 @@ const ORCAMENTO_CERTO: SaidaExtracao["orcamentos"][number] = {
 const montarSaida = (dados: Partial<typeof ORCAMENTO_CERTO> = {}): SaidaExtracao => ({
     tem_pedido: true,
     orcamentos: [{ ...ORCAMENTO_CERTO, ...dados }],
+    modelo: SEM_MODELO,
     recado: null,
     pergunta: null,
 });
@@ -127,7 +136,7 @@ describe("compararExtracao", () => {
     it("trata pedido sem itens nem cliente como sem pedido, igual à montagem", () => {
         const caso: CasoExtracao = {
             ...CASO_EXTRACAO,
-            esperado: { tem_pedido: false, orcamentos: [], pergunta: false },
+            esperado: { tem_pedido: false, orcamentos: [], pergunta: false, modelo: SEM_MODELO },
         };
         const saida = montarSaida({ itens: [], cliente: CLIENTE_VAZIO });
 
@@ -142,6 +151,7 @@ describe("compararEdicao", () => {
         ramo: "pintura",
         objetivo: "teste",
         historico: [],
+        proposta_modelo: null,
         mensagens: [{ texto: "muda a pintura pra 30", midias: [] }],
         orcamentos_atuais: [
             {
@@ -160,6 +170,8 @@ describe("compararEdicao", () => {
                 desconto_centavos: 0,
                 desconto_percentual: null,
                 pagamento: "Pix",
+                parcelas: null,
+                acrescimo_percentual: null,
                 validade_dias: 10,
                 observacoes: "",
             },
@@ -168,6 +180,7 @@ describe("compararEdicao", () => {
             intencao: "alterar",
             confirmados: [],
             pergunta: false,
+            modelo: SEM_MODELO,
             orcamentos: [
                 {
                     ...CASO_EXTRACAO.esperado.orcamentos[0]!,
@@ -198,7 +211,7 @@ describe("compararEdicao", () => {
         ...SEM_DESCONTO,
     };
 
-    const falas = { confirmados: [], recado: null, pergunta: null };
+    const falas = { confirmados: [], modelo: SEM_MODELO, recado: null, pergunta: null };
 
     it("aplica as operações no rascunho atual antes de comparar", () => {
         const saida = {
@@ -222,6 +235,40 @@ describe("compararEdicao", () => {
             "itens[1].valor_unitario_centavos",
             "total_centavos",
         ]);
+    });
+});
+
+describe("modelo do PDF", () => {
+    const caso: CasoExtracao = {
+        ...CASO_EXTRACAO,
+        esperado: {
+            tem_pedido: false,
+            orcamentos: [],
+            pergunta: false,
+            modelo: {
+                proposta: "nada",
+                mudancas: [{ campo: "cor_principal" }, { campo: "layout", valor: "classico" }],
+            },
+        },
+    };
+    const comparar = (cor: string, layout: string) => {
+        const mudancas = [
+            { campo: "layout" as const, valor: layout, nome_cor: "" },
+            { campo: "cor_principal" as const, valor: cor, nome_cor: "vermelho" },
+        ];
+
+        return erradas(
+            ComparacaoUtil.compararExtracao(
+                { ...montarSaida(), tem_pedido: false, orcamentos: [], modelo: { proposta: "nada", mudancas } },
+                caso,
+            ),
+        );
+    };
+
+    it("aceita qualquer tom válido e exige o resto igual", () => {
+        expect(comparar("#a3302a", "classico")).toEqual([]);
+        expect(comparar("vermelho", "classico")).toEqual(["modelo.mudancas"]);
+        expect(comparar("#a3302a", "moderno")).toEqual(["modelo.mudancas"]);
     });
 });
 

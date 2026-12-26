@@ -15,6 +15,9 @@ export const PermissaoAdmin = {
     ASSINATURA_PRECO: "assinatura.preco",
     ASSINATURA_CORTESIA: "assinatura.cortesia",
 
+    ATENDIMENTOS_VISUALIZAR: "atendimentos.visualizar",
+    ATENDIMENTOS_RESPONDER: "atendimentos.responder",
+
     PLANOS_VISUALIZAR: "planos.visualizar",
     PLANOS_CRIAR: "planos.criar",
     PLANOS_EDITAR: "planos.editar",
@@ -24,6 +27,10 @@ export const PermissaoAdmin = {
     CUPONS_CRIAR: "cupons.criar",
     CUPONS_EDITAR: "cupons.editar",
     CUPONS_EXCLUIR: "cupons.excluir",
+
+    BLOG_VISUALIZAR: "blog.visualizar",
+    BLOG_EDITAR: "blog.editar",
+    BLOG_PUBLICAR: "blog.publicar",
 
     IA_VISUALIZAR: "ia.visualizar",
     IA_EDITAR: "ia.editar",

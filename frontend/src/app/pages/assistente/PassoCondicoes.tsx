@@ -1,10 +1,11 @@
 import { type DadosCondicoesEmpresa, type DadosEmpresa, esquemaCondicoesEmpresa } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { type FormEvent, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
 import Aviso from "../../components/Aviso";
 import CampoNumero from "../../components/CampoNumero";
+import CampoPercentual from "../../components/CampoPercentual";
 import CampoTexto from "../../components/CampoTexto";
 import CampoTextoLongo from "../../components/CampoTextoLongo";
 import { useSalvarCondicoes } from "../../queries/empresa.queries";
@@ -54,6 +55,20 @@ export default function PassoCondicoes({
     const correcaoPagamento = useCorrecaoTexto(formulario, "pagamento_padrao", usuarioId);
     const correcaoObservacoes = useCorrecaoTexto(formulario, "observacoes_padrao", usuarioId);
 
+    const pagamento = useWatch({ control: formulario.control, name: "pagamento_padrao" }) ?? "";
+
+    const alternarPagamento = (sugestao: string) => {
+        const texto = AssistenteUtils.alternarPagamento(formulario.getValues("pagamento_padrao") ?? "", sugestao);
+
+        correcaoPagamento.preencher(texto, AssistenteUtils.temSoSugestoes(texto));
+
+        const [parcelas, acrescimo] = formulario.getValues(["parcelas_padrao", "acrescimo_padrao_percentual"]);
+        const novas = AssistenteUtils.ajustarParcelas({ parcelas, acrescimo }, sugestao, texto);
+
+        formulario.setValue("parcelas_padrao", novas.parcelas, { shouldDirty: true });
+        formulario.setValue("acrescimo_padrao_percentual", novas.acrescimo, { shouldDirty: true });
+    };
+
     const concluir = () => {
         limparRascunho();
         aoAvancar();
@@ -95,7 +110,8 @@ export default function PassoCondicoes({
                     <CampoTexto
                         controle={formulario.control}
                         nome="pagamento_padrao"
-                        rotulo="Forma de pagamento"
+                        rotulo="Formas de pagamento"
+                        textoApoio="Marque quantas quiser ou escreva do seu jeito."
                         placeholder="Como você costuma receber"
                         autoComplete="off"
                         ocupado={correcaoPagamento.revisando}
@@ -106,7 +122,25 @@ export default function PassoCondicoes({
                 <Sugestoes
                     rotulo="Sugestões de pagamento"
                     opcoes={OPCOES_PAGAMENTO}
-                    aoEscolher={correcaoPagamento.preencher}
+                    aoEscolher={alternarPagamento}
+                    estaMarcada={(sugestao) => AssistenteUtils.possuiPagamento(pagamento, sugestao)}
+                />
+            </div>
+
+            <div className={styles.linhaDupla}>
+                <CampoNumero
+                    controle={formulario.control}
+                    nome="parcelas_padrao"
+                    rotulo="Parcelas no cartão (opcional)"
+                    textoApoio="Divide o total do orçamento."
+                    placeholder="Ex.: 12"
+                />
+                <CampoPercentual
+                    controle={formulario.control}
+                    nome="acrescimo_padrao_percentual"
+                    rotulo="Acréscimo no parcelado, em %"
+                    textoApoio="Quanto o total aumenta. Use 0 para sem juros."
+                    placeholder="Ex.: 10"
                 />
             </div>
 

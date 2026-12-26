@@ -50,6 +50,15 @@ export const exigirSenha = async (usuarioId: string, senha: string) => {
     }
 };
 
+/** Lança 422 quando a senha é igual à atual. */
+export const exigirSenhaDiferente = async (usuarioId: string, senha: string) => {
+    const usuario = await buscarCredenciaisPorId(usuarioId);
+
+    if (usuario && (await conferirSenha(usuario.senha_hash, senha))) {
+        throw new ErroApi(422, "Escolha uma senha diferente da que enviamos no WhatsApp.");
+    }
+};
+
 /** Dados públicos do usuário com a empresa e a assinatura; `undefined` quando não existe. */
 export const buscarLogado = async (usuarioId: string): Promise<UsuarioLogado | undefined> => {
     const [usuario] = await db
@@ -64,6 +73,7 @@ export const buscarLogado = async (usuarioId: string): Promise<UsuarioLogado | u
             assinatura_status: assinaturas.status,
             teste_termina_em: assinaturas.teste_termina_em,
             bloqueio_manual: sql<boolean>`${assinaturas.bloqueio_manual_em} is not null`,
+            senha_provisoria: usuarios.senha_provisoria,
             assistente_pendente: sql<boolean>`${empresas.assistente_encerrado_em} is null`,
         })
         .from(usuarios)
@@ -88,7 +98,7 @@ export const buscarLogado = async (usuarioId: string): Promise<UsuarioLogado | u
 export const trocarSenha = async (usuarioId: string, senha: string) => {
     await db
         .update(usuarios)
-        .set({ senha_hash: await gerarHashSenha(senha) })
+        .set({ senha_hash: await gerarHashSenha(senha), senha_provisoria: false })
         .where(eq(usuarios.id, usuarioId));
 };
 

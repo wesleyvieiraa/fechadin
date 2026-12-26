@@ -1,4 +1,5 @@
 import {
+    calcularParcelamento,
     calcularTotalItem,
     type ConteudoOrcamento,
     type DadosOrcamento,
@@ -51,23 +52,28 @@ export const montar = (
     empresa: Empresa,
     dados: DadosOrcamento,
     { numero, versao, emissao }: { numero: number; versao: number; emissao: Date },
-): ConteudoOrcamento => ({
-    numero,
-    versao,
-    emitido_em: emissao.toISOString(),
-    valido_ate: calcularValidade(emissao, dados.validade_dias).toISOString(),
-    empresa: {
-        nome: empresa.nome,
-        documento: empresa.documento,
-        telefone: empresa.telefone,
-        email: empresa.email,
-        endereco: montarEndereco(empresa),
-    },
-    cliente: ClienteVinculoUtil.limparVazios(dados.cliente),
-    ...calcularTotais(dados),
-    pagamento: dados.pagamento,
-    observacoes: dados.observacoes || null,
-});
+): ConteudoOrcamento => {
+    const totais = calcularTotais(dados);
+
+    return {
+        numero,
+        versao,
+        emitido_em: emissao.toISOString(),
+        valido_ate: calcularValidade(emissao, dados.validade_dias).toISOString(),
+        empresa: {
+            nome: empresa.nome,
+            documento: empresa.documento,
+            telefone: empresa.telefone,
+            email: empresa.email,
+            endereco: montarEndereco(empresa),
+        },
+        cliente: ClienteVinculoUtil.limparVazios(dados.cliente),
+        ...totais,
+        pagamento: dados.pagamento,
+        parcelamento: calcularParcelamento(totais.total_centavos, dados),
+        observacoes: dados.observacoes || null,
+    };
+};
 
 const ordenarChaves = (valor: unknown): unknown => {
     if (Array.isArray(valor)) {

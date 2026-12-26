@@ -16,6 +16,8 @@ export type OrcamentoPublico =
           aprovacao: { nome: string; aprovado_em: string } | null;
           /** URL temporária; `null` enquanto o PDF está sendo gerado. */
           pdf_url: string | null;
+          /** O mesmo orçamento na folha para celular; `null` também nas versões geradas antes de ela existir. */
+          pdf_celular_url: string | null;
           com_marca_dagua: boolean;
       }
     | {

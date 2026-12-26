@@ -9,6 +9,7 @@ import { rotasAdmin } from "./modulos/admin.routes";
 import { rotasArquivosLocais } from "./modulos/arquivos/arquivos.routes";
 import { rotasPublico } from "./modulos/publico.routes";
 import { rotasSaude } from "./modulos/saude/saude.routes";
+import { rotasSite } from "./modulos/site.routes";
 import { rotasBullBoard } from "./modulos/sistema/bull-board.routes";
 import { rotasWebhooks } from "./modulos/webhooks.routes";
 import { rotasWeb } from "./modulos/web.routes";
@@ -55,6 +56,8 @@ export const criarApp = async () => {
     await app.register(rotasWeb, { prefix: "/web" });
     // O token vai na URL: sem o registro de cada requisição, ele não aparece no log.
     await app.register(rotasPublico, { prefix: "/publico", logLevel: "warn" });
+
+    await app.register(rotasSite, { prefix: "/site" });
 
     // O endereço de ativação do webhook leva o token de verificação na URL.
     await app.register(rotasWebhooks, { prefix: "/webhooks", logLevel: "warn" });

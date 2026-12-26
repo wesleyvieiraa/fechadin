@@ -11,6 +11,7 @@ pages/
     ├── HomePage.tsx        # Shell da área logada: menu, tempo real e <Routes> dos módulos
     ├── MenuPrincipal.tsx   # Coluna lateral no computador; cabeçalho e barra inferior no celular
     ├── painel/        # Painel com as três métricas (enviados no mês, taxa de fechamento, valor fechado no mês)
+    ├── ajuda/         # Atendimentos com o suporte: lista (/ajuda), abertura (/ajuda/novo) e conversa (/ajuda/:id), com anexos
     ├── ajustes/       # Editor do modelo com prévia ao vivo e dados da empresa (/ajustes/empresa, /contato, /condicoes), /ajustes/privacidade e, em `assinatura/`, /ajustes/assinatura (plano, troca, pacote extra e faturas)
     ├── clientes/      # Lista, detalhe com o histórico de orçamentos, cadastro e exclusão em modal
     ├── AvisoAssinatura.tsx  # Faixa no topo de todas as telas quando a assinatura está em atraso ou parada
@@ -20,7 +21,7 @@ pages/
 
 ## Rotas
 
-- `router/Rotas.tsx` decide o que renderizar a partir da sessão (`useUsuarioLogado`): telas de `auth/`, onboarding inicial, ou o `HomePage`. A rota `/o/:token` não depende de sessão.
+- `router/Rotas.tsx` decide o que renderizar a partir da sessão (`useUsuarioLogado`): telas de `auth/`, onboarding inicial, ou o `HomePage`. Com a senha provisória do cadastro pelo WhatsApp (`usuario.senha_provisoria`), só a `auth/CriarSenhaPage` abre. A rota `/o/:token` não depende de sessão.
 - `/suporte#token=...` (`suporte/EntradaSuportePage`) troca o convite gerado no admin pela sessão de suporte, com ou sem login anterior; o token sai do endereço na hora. Na sessão de suporte (`usuario.suporte`), o assistente inicial não abre sozinho.
 - Módulos da área logada são **lazy-loaded** (`const OrcamentosPage = lazy(() => import("./orcamentos/OrcamentosPage"))`) dentro de um `Suspense`.
 - Funcionalidade fora do plano: a tela mostra o bloqueio com o convite de upgrade (a API devolve 403 com a `funcionalidade`); o menu esconde o que o plano não tem.

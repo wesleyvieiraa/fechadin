@@ -34,9 +34,21 @@ export const criarProvedorSmtp = ({ host, porta, usuario, senha, remetente }: Co
     });
 
     return {
-        enviar: async ({ para, assunto, texto, html }) => {
+        enviar: async ({ para, assunto, texto, html, imagens }) => {
             try {
-                await transporte.sendMail({ from: remetente, to: para, subject: assunto, text: texto, html });
+                await transporte.sendMail({
+                    from: remetente,
+                    to: para,
+                    subject: assunto,
+                    text: texto,
+                    html,
+                    attachments: imagens.map(({ cid, nome, conteudo }) => ({
+                        cid,
+                        filename: nome,
+                        content: conteudo,
+                        contentDisposition: "inline",
+                    })),
+                });
             } catch (erro) {
                 throw new Error(descreverFalha(erro), { cause: erro });
             }

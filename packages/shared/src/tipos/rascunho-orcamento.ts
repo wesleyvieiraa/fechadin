@@ -19,6 +19,9 @@ export type RascunhoOrcamento = {
     /** Quando preenchido, vale no lugar de `desconto_centavos` e acompanha a soma dos itens. */
     desconto_percentual: number | null;
     pagamento: string | null;
+    /** Ausentes nos rascunhos gravados antes destes campos. */
+    parcelas?: number | null;
+    acrescimo_percentual?: number | null;
     validade_dias: number | null;
     observacoes: string;
 };

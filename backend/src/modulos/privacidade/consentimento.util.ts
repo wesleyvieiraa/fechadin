@@ -4,11 +4,14 @@ import { and, eq, inArray } from "drizzle-orm";
 import { type Db, db, type Transacao } from "../../db/conexao";
 import { consentimentos, usuarios } from "../../db/schema";
 
+/** De onde veio o aceite: IP da requisição ou, no WhatsApp, id da mensagem. */
+export type OrigemAceite = { ip: string } | { message_id: string };
+
 /** Grava o aceite da versão publicada de cada documento informado. */
 export const registrar = async (
     transacao: Db | Transacao,
     usuarioId: string,
-    ip: string,
+    origem: OrigemAceite,
     documentos: readonly DocumentoLegal[] = DOCUMENTOS_LEGAIS,
 ) => {
     if (documentos.length === 0) {
@@ -20,7 +23,7 @@ export const registrar = async (
             usuario_id: usuarioId,
             tipo,
             versao_documento: VERSOES_DOCUMENTO[tipo],
-            ip,
+            ...origem,
         })),
     );
 };
@@ -44,6 +47,6 @@ export const aceitarPendentes = (usuarioId: string, ip: string) => {
         // Trava o usuário para dois pedidos ao mesmo tempo não gravarem o aceite duas vezes.
         await transacao.select({ id: usuarios.id }).from(usuarios).where(eq(usuarios.id, usuarioId)).for("update");
 
-        await registrar(transacao, usuarioId, ip, await listarPendentes(transacao, usuarioId));
+        await registrar(transacao, usuarioId, { ip }, await listarPendentes(transacao, usuarioId));
     });
 };

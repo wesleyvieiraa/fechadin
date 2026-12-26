@@ -220,7 +220,7 @@ export default function GeradorOrcamento({ modelos }: PropsGeradorOrcamento) {
                                     <label htmlFor={`item-${campo.id}-descricao`}>Item {indice + 1}</label>
                                     <input
                                         id={`item-${campo.id}-descricao`}
-                                        placeholder="Ex.: troca de tomada"
+                                        placeholder="Ex.: visita técnica"
                                         aria-invalid={Boolean(errosItem?.descricao)}
                                         {...register(`itens.${indice}.descricao`)}
                                     />

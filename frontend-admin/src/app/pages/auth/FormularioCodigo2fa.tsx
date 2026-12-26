@@ -1,4 +1,4 @@
-import { type DadosCodigoAdmin, esquemaCodigoAdmin } from "@fechadin/shared";
+import { type DadosCodigoAdmin, DIAS_NAVEGADOR_CONFIAVEL, esquemaCodigoAdmin } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
@@ -14,13 +14,13 @@ export default function FormularioCodigo2fa({ aoVoltar }: { aoVoltar: () => void
 
     const formulario = useForm<DadosCodigoAdmin>({
         resolver: zodResolver(esquemaCodigoAdmin),
-        defaultValues: { codigo_2fa: "" },
+        defaultValues: { codigo_2fa: "", confiar_navegador: false },
     });
 
     const enviar = formulario.handleSubmit((dados) =>
         confirmarCodigo.mutate(dados, {
             onError: () => {
-                formulario.reset();
+                formulario.resetField("codigo_2fa");
                 formulario.setFocus("codigo_2fa");
             },
         }),
@@ -38,6 +38,17 @@ export default function FormularioCodigo2fa({ aoVoltar }: { aoVoltar: () => void
             ) : null}
 
             <CampoCodigo controle={formulario.control} nome="codigo_2fa" />
+
+            <label className={styles.confiar}>
+                <input type="checkbox" {...formulario.register("confiar_navegador")} />
+                <span>
+                    <b>Confiar neste navegador</b>
+                    <small>
+                        Por {DIAS_NAVEGADOR_CONFIAVEL} dias, entre só com e-mail e senha. Não marque em computador
+                        compartilhado.
+                    </small>
+                </span>
+            </label>
 
             <Botao type="submit" className={styles.entrar} carregando={confirmarCodigo.isPending}>
                 Entrar

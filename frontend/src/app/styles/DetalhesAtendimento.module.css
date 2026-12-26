@@ -1,0 +1,37 @@
+.pagina {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.pagina h1 {
+    overflow-wrap: anywhere;
+}
+
+.situacao {
+    display: flex;
+    align-items: center;
+    gap: var(--espaco-3);
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.aviso {
+    margin-bottom: var(--espaco-4);
+}
+
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+@media (min-width: 768px) {
+    .formulario .enviar {
+        align-self: flex-end;
+    }
+}

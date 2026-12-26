@@ -52,9 +52,25 @@ const entrar = async (email: string) => {
 /** Cria um orçamento com o PDF e um logo já guardados. */
 const semearArquivos = async (token: string, empresaId: string) => {
     const { id } = (await chamar("POST", "/orcamentos", token, ORCAMENTO)).json();
-    const chavePdf = await ArmazenamentoUtil.enviarPdfOrcamento(empresaId, id, 1, Buffer.from(`pdf-${empresaId}`));
+    const chavePdf = await ArmazenamentoUtil.enviarPdfOrcamento(
+        empresaId,
+        id,
+        1,
+        "a4",
+        Buffer.from(`pdf-${empresaId}`),
+    );
+    const chaveCelular = await ArmazenamentoUtil.enviarPdfOrcamento(
+        empresaId,
+        id,
+        1,
+        "celular",
+        Buffer.from(`celular-${empresaId}`),
+    );
 
-    await db.update(orcamentoVersoes).set({ pdf_chave: chavePdf }).where(eq(orcamentoVersoes.orcamento_id, id));
+    await db
+        .update(orcamentoVersoes)
+        .set({ pdf_chave: chavePdf, pdf_celular_chave: chaveCelular })
+        .where(eq(orcamentoVersoes.orcamento_id, id));
     await ArmazenamentoUtil.enviarLogo(empresaId, Buffer.from(`logo-${empresaId}`));
 };
 
@@ -98,8 +114,11 @@ describe("exportação", () => {
         const texto = Buffer.from(arquivos["dados.json"]!).toString();
         const dados = JSON.parse(texto);
 
-        expect(nomes).toHaveLength(3);
+        expect(nomes).toHaveLength(4);
         expect(Buffer.from(arquivos["orcamentos/orcamento-0001-v1.pdf"]!).toString()).toBe(`pdf-${empresaJoao}`);
+        expect(Buffer.from(arquivos["orcamentos/orcamento-0001-v1-celular.pdf"]!).toString()).toBe(
+            `celular-${empresaJoao}`,
+        );
         expect(nomes.some((nome) => nome.startsWith("arquivos/logo/"))).toBe(true);
         expect(dados).toMatchObject({
             empresa: { id: empresaJoao },
@@ -172,7 +191,7 @@ describe("exclusão da conta", () => {
         }
 
         expect(listarArquivos(empresaJoao)).toEqual([]);
-        expect(listarArquivos(empresaMaria)).toHaveLength(2);
+        expect(listarArquivos(empresaMaria)).toHaveLength(3);
     });
 
     it("libera o e-mail e o WhatsApp para um cadastro novo", async () => {

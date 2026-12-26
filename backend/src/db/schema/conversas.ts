@@ -1,6 +1,8 @@
 import {
+    type ConfiguracaoConversa,
     DirecaoMensagem,
     EtapaConversa,
+    type PendenciaModelo,
     type RascunhoConversa,
     StatusMidia,
     TipoMensagem,
@@ -42,6 +44,10 @@ export const conversas = pgTable(
         rascunhos: jsonb().$type<RascunhoConversa[]>().notNull().default([]),
         /** Os últimos gerados na conversa, que ainda podem ser mudados ou copiados; um deles pode não existir mais. */
         orcamento_ids: uuid().array().notNull().default([]),
+        /** Configuração inicial em andamento; vazio antes de começar e depois de terminar. */
+        configuracao: jsonb().$type<ConfiguracaoConversa>(),
+        /** O que "1" confirma na etapa `aguardando_modelo`; vazio nas outras. */
+        pendencia_modelo: jsonb().$type<PendenciaModelo>(),
         ultima_mensagem_em: timestamp({ withTimezone: true }),
         ...colunasTempo,
     },
@@ -100,6 +106,8 @@ export const midias = pgTable(
         url: text(),
         /** Arquivo no armazenamento; vazio até baixar. */
         chave: text(),
+        /** Cópia em PNG da imagem com fundo transparente, que o JPEG de `chave` perde. */
+        chave_transparente: text(),
         /** Impressão visual de 64 bits em hexadecimal, só nas imagens. */
         hash: text(),
         /** Conteúdo lido: transcrição, texto do documento ou da página. */

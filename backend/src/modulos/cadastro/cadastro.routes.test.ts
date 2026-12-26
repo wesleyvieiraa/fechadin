@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { criarApp } from "../../app";
 import { env } from "../../config/env";
+import { redis } from "../../config/redis";
 import { db } from "../../db/conexao";
 import { assinaturas, configuracoes, consentimentos, empresaAtribuicoes, empresas, usuarios } from "../../db/schema";
 import { conversoesEnviadas } from "../../integracoes/anuncios/anuncios.falso";
@@ -67,7 +68,8 @@ describe("cadastro", () => {
         });
         const { resposta: respostaCodigo, codigo, mensagem } = await pedirCodigo(dados);
 
-        expect(respostaCodigo.statusCode).toBe(204);
+        expect(respostaCodigo.statusCode).toBe(200);
+        expect(respostaCodigo.json()).toEqual({ aguardar_segundos: 120 });
         expect(mensagem?.wa_id).toBe("5542999991234");
 
         const resposta = await enviar("/web/cadastro", { ...dados, codigo });
@@ -189,14 +191,32 @@ describe("cadastro", () => {
         expect((await db.select().from(empresas))[0]).toMatchObject({ ramo: "outro", ramo_outro: "Toldos" });
     });
 
-    it("limita os códigos por número", async () => {
+    it("segura o reenvio para o mesmo número, mesmo com outros dados", async () => {
         const dados = montarCadastro({ plano_id: planoGratisId });
 
+        await pedirCodigo(dados);
+
+        const { resposta, mensagem } = await pedirCodigo({ ...dados, email: "outro@empresa.test" });
+
+        expect(resposta.statusCode).toBe(429);
+        expect(resposta.json().aguardar_segundos).toBeGreaterThan(110);
+        expect(mensagem).toBeUndefined();
+    });
+
+    it("limita os códigos por número, mesmo respeitando a espera", async () => {
+        const dados = montarCadastro({ plano_id: planoGratisId });
+
+        const liberarEspera = async () => redis.del(await redis.keys("codigo_verificacao:cadastro:*:reenvio"));
+
         for (let i = 0; i < 5; i++) {
-            expect((await pedirCodigo(dados)).resposta.statusCode).toBe(204);
+            expect((await pedirCodigo(dados)).resposta.statusCode).toBe(200);
+            await liberarEspera();
         }
 
-        expect((await pedirCodigo(dados)).resposta.statusCode).toBe(429);
+        const { resposta } = await pedirCodigo(dados);
+
+        expect(resposta.statusCode).toBe(429);
+        expect(resposta.json()).not.toHaveProperty("aguardar_segundos");
     });
 
     it("só aceita a origem da landing", async () => {

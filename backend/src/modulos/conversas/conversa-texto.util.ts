@@ -1,6 +1,8 @@
 import {
+    calcularParcelamento,
     formatarCentavos,
     formatarNumeroOrcamento,
+    formatarParcelamento,
     formatarQuantidade,
     type RascunhoConversa,
     type RascunhoOrcamento,
@@ -114,9 +116,13 @@ const montarItens = ({ itens }: RascunhoOrcamento, maximo: number, numerar: bool
     return [...visiveis, ocultos > 0 && `e mais ${ocultos} itens`].filter(Boolean).join("\n");
 };
 
-const montarCondicoes = ({ pagamento, validade_dias, observacoes }: RascunhoOrcamento): string => {
+const montarCondicoes = (rascunho: RascunhoOrcamento): string => {
+    const { pagamento, validade_dias, observacoes } = rascunho;
+    const parcelamento = calcularParcelamento(RascunhoUtil.calcularTotais(rascunho).total_centavos, rascunho);
+
     return [
         `Pagamento: ${limpar(pagamento ?? "")}`,
+        parcelamento && `Parcelado: ${formatarParcelamento(parcelamento)}`,
         `Validade: ${validade_dias} ${validade_dias === 1 ? "dia" : "dias"}`,
         observacoes && `Observações: ${limpar(observacoes)}`,
     ]
@@ -178,7 +184,7 @@ const montarConfirmacao = (abertos: RascunhoConversa[]): string => {
     const novos = abertos.filter(({ orcamento_id }) => orcamento_id === null).length;
     const cota = novos > 1 ? `Cada um sai no seu PDF e os ${novos} contam no seu plano.\n` : "";
 
-    return `${cota}Confere? Responda *sim* para gerar os ${abertos.length}, o número para gerar só um, ou diga o que mudar.`;
+    return `${cota}Confere? Responda *1* para gerar os ${abertos.length} ou diga o que mudar. Para gerar só um, mande por exemplo *só o ${abertos.length}*.`;
 };
 
 /** Resumo dos rascunhos completos. Termina na `pergunta`, quando há uma, ou no pedido de confirmação. */
@@ -196,7 +202,7 @@ export const montarRestantes = (abertos: RascunhoConversa[]): string => {
         return `- ${nomear(aberto, i)}: ${total}`;
     });
 
-    return `Ainda não gerei:\n${nomes.join("\n")}\n\nResponda *sim* para gerar ou *cancelar* para descartar.`;
+    return `Ainda não gerei:\n${nomes.join("\n")}\n\nResponda *1* para gerar ou *cancelar* para descartar.`;
 };
 
 type DadosLegenda = { numero: number; cliente_nome: string; total_centavos: number; link: string | null };
