@@ -1,11 +1,101 @@
 .passos {
     display: flex;
     flex-direction: column;
-    gap: var(--espaco-3);
+    gap: var(--espaco-5);
     margin: 0;
-    padding-left: var(--espaco-5);
+    padding: 0;
+    list-style: none;
 }
 
-.passos li::marker {
+.passo {
+    display: flex;
+    gap: var(--espaco-3);
+}
+
+.numero {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    font-size: 15px;
     font-weight: 700;
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.conteudo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-2);
+    min-width: 0;
+}
+
+.conteudo strong {
+    line-height: 28px;
+}
+
+.figura {
+    display: flex;
+}
+
+.icone,
+.opcao,
+.confirmacao {
+    display: inline-flex;
+    align-items: center;
+    min-height: 48px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie-suave);
+}
+
+.icone {
+    justify-content: center;
+    width: 48px;
+}
+
+.opcao,
+.confirmacao {
+    justify-content: space-between;
+    gap: var(--espaco-3);
+    width: 100%;
+    max-width: 320px;
+    padding: var(--espaco-2) var(--espaco-3);
+}
+
+.opcao svg {
+    flex-shrink: 0;
+}
+
+.confirmacao img {
+    flex-shrink: 0;
+    border-radius: 8px;
+}
+
+.nomeAplicativo {
+    flex: 1;
+}
+
+.adicionar {
+    padding: 4px var(--espaco-3);
+    border-radius: var(--raio-item);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--cor-sobre-primaria);
+    background-color: var(--cor-primaria);
+}
+
+.dica {
+    margin: 0;
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.iconeTexto {
+    margin: 0 4px;
+    vertical-align: middle;
 }

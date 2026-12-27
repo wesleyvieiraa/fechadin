@@ -1,18 +1,20 @@
 import { RefreshCw, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRegisterSW } from "virtual:pwa-register/react";
 
 import styles from "../styles/AvisoNovaVersao.module.css";
+import { baixarVersaoMaisRecente } from "../utils/versao-nova";
 import Botao from "./Botao";
 
 const INTERVALO_VERIFICACAO_MS = 60 * 60 * 1000;
 
 /**
  * Registra o service worker e avisa quando há uma versão nova esperando.
- * "Atualizar" ativa a versão nova e recarrega a página; fechar adia até a próxima abertura.
+ * "Atualizar" ativa a versão mais recente publicada e recarrega a página; fechar adia até a próxima abertura.
  */
 export default function AvisoNovaVersao() {
     const [atualizando, setAtualizando] = useState(false);
+    const registroAtual = useRef<ServiceWorkerRegistration | null>(null);
 
     const {
         needRefresh: [temNovaVersao, setTemNovaVersao],
@@ -22,6 +24,8 @@ export default function AvisoNovaVersao() {
             if (!registro) {
                 return;
             }
+
+            registroAtual.current = registro;
 
             // A aplicação fica aberta por horas; sem isso a versão nova só é vista ao recarregar.
             setInterval(() => {
@@ -36,6 +40,12 @@ export default function AvisoNovaVersao() {
 
     const atualizar = async () => {
         setAtualizando(true);
+
+        // A versão que espera pode já não ser a última; ativá-la faria o aviso voltar logo depois de recarregar.
+        if (registroAtual.current) {
+            await baixarVersaoMaisRecente(registroAtual.current);
+        }
+
         await updateServiceWorker(true);
     };
 
