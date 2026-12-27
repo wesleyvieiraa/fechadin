@@ -42,6 +42,7 @@ describe("Asaas", () => {
             valor_centavos: 3990,
             ciclo: "mensal",
             primeiro_vencimento: "2026-12-19",
+            cartao_token: null,
         });
 
         expect(String(buscar.mock.calls[0]![0])).toBe("https://asaas.test/v3/subscriptions");
@@ -64,6 +65,69 @@ describe("Asaas", () => {
                     url_pagamento: "https://sandbox.asaas.com/i/1",
                 },
             ],
+        });
+    });
+
+    it("tokeniza o cartão e troca a recusa por uma mensagem para a pessoa", async () => {
+        const dados = {
+            cliente_id: "cus_1",
+            email: "ana@empresa.test",
+            ip: "203.0.113.7",
+            cartao: {
+                numero: "4539656048392220",
+                nome: "ANA PAULA",
+                validade: "12/30",
+                codigo_seguranca: "123",
+                documento: "52998224725",
+                telefone: "42999991234",
+                cep: "84010000",
+                numero_endereco: "10",
+            },
+        };
+
+        responder({ creditCardToken: "tok_1", creditCardNumber: "2220", creditCardBrand: "VISA" });
+
+        expect(await provedor.tokenizarCartao(dados)).toEqual({ token: "tok_1", bandeira: "VISA", final: "2220" });
+        expect(JSON.parse(buscar.mock.calls[0]![1]!.body as string)).toMatchObject({
+            creditCard: { expiryMonth: "12", expiryYear: "2030" },
+            remoteIp: "203.0.113.7",
+        });
+
+        responder({ errors: [{ code: "invalid_action" }] }, 400);
+
+        await expect(provedor.tokenizarCartao(dados)).rejects.toMatchObject({ status: 422 });
+    });
+
+    it("não trata como recusa a cobrança que já estava paga", async () => {
+        responder({ errors: [{ code: "invalid_action" }] }, 400);
+        responder({ ...COBRANCA, status: "CONFIRMED" });
+
+        expect(await provedor.pagarComCartao("pay_1", "tok_1")).toMatchObject({ status: "paga" });
+
+        responder({ errors: [{ code: "invalid_action" }] }, 400);
+        responder(COBRANCA);
+
+        await expect(provedor.pagarComCartao("pay_1", "tok_1")).rejects.toMatchObject({ status: 422 });
+    });
+
+    it("volta para o pagamento manual quando a assinatura não aceita o cartão", async () => {
+        responder({ id: "sub_1" });
+        responder({ errors: [{ code: "invalid_action" }] }, 400);
+        responder({ id: "sub_1" });
+
+        await expect(provedor.definirCartaoAssinatura("sub_1", "tok_1")).rejects.toMatchObject({ status: 422 });
+
+        const formas = [0, 2].map((i) => JSON.parse(buscar.mock.calls[i]![1]!.body as string).billingType);
+
+        expect(formas).toEqual(["CREDIT_CARD", "UNDEFINED"]);
+    });
+
+    it("monta o QR Code do Pix como imagem", async () => {
+        responder({ encodedImage: "QUJD", payload: "00020126" });
+
+        expect(await provedor.buscarPix("pay_1")).toEqual({
+            codigo: "00020126",
+            imagem: "data:image/png;base64,QUJD",
         });
     });
 

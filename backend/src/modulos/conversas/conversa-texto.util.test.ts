@@ -38,7 +38,7 @@ describe("montarResumo", () => {
         expect(resumo).toContain("*1. Básico: ");
         expect(resumo).toContain("*2. Completo: ");
         expect(resumo).toContain("Cada um sai no seu PDF");
-        expect(resumo).toContain("Responda *1* para gerar os 2");
+        expect(resumo).toContain("Posso gerar os 2?");
     });
 
     it("não repete o nome do cliente quando o título é igual a ele", () => {

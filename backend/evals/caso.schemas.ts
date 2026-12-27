@@ -84,6 +84,13 @@ const base = {
     mensagens: z.array(esquemaMensagem).min(1),
     /** Mudança já proposta, à espera da resposta. */
     proposta_modelo: esquemaTemplate.partial().nullable().default(null),
+    /** Número do orçamento que o sistema acabou de oferecer para refazer. */
+    oferta_refazer: z.number().int().positive().nullable().default(null),
+    /** O que muda em relação à aparência padrão. */
+    modelo_atual: z
+        .object({ cor_principal: z.string(), cor_logo: z.string(), cor_anterior: z.string(), tem_logo: z.boolean() })
+        .partial()
+        .default({}),
 };
 
 /** O que a IA deve entender sobre a aparência do PDF. Nas cores, `valor` ausente aceita qualquer código válido. */

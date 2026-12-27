@@ -1,0 +1,58 @@
+/* No celular, só o ícone, no cabeçalho; no computador, item do menu lateral. */
+.botao {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--raio-item);
+    font-weight: 600;
+    color: var(--cor-texto);
+    background: none;
+    cursor: pointer;
+    transition: background-color var(--duracao-media) ease;
+}
+
+.botao svg {
+    flex-shrink: 0;
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.botao:hover {
+    background-color: var(--cor-superficie-suave);
+}
+
+.botao:hover svg {
+    transform: translateY(2px);
+}
+
+.botao:active {
+    background-color: var(--cor-selecionado);
+}
+
+.rotulo {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+@media (min-width: 768px) {
+    .botao {
+        flex: 1 0 100%;
+        justify-content: flex-start;
+        padding: 0 var(--espaco-3);
+    }
+
+    .rotulo {
+        position: static;
+        width: auto;
+        height: auto;
+        clip-path: none;
+    }
+}

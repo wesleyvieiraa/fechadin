@@ -88,16 +88,29 @@ export const montarHistorico = (anteriores: MensagemAnterior[]): string => {
     return falas.length > 0 ? `<conversa_anterior>\n${falas.join("\n\n")}\n</conversa_anterior>\n\n` : "";
 };
 
-export type ModeloDescrito = Omit<AparenciaOrcamento, "logo_url"> & { formato_envio: FormatoPdf; tem_logo: boolean };
+export type ModeloDescrito = Omit<AparenciaOrcamento, "logo_url"> & {
+    formato_envio: FormatoPdf;
+    tem_logo: boolean;
+    /** Cor mais presente no logo. */
+    cor_logo: string | null;
+    cor_anterior: string | null;
+};
 
-/** Aparência atual dos PDFs e a proposta que espera a resposta da pessoa, quando há uma. */
-export const montarModelo = (atual: ModeloDescrito, alteracao: AlteracaoModelo | null): string => {
+/**
+ * Aparência atual dos PDFs e o que espera a resposta da pessoa: a proposta de mudança ou a oferta de refazer o
+ * orçamento de número `ofertaRefazer`.
+ */
+export const montarModelo = (
+    atual: ModeloDescrito,
+    alteracao: AlteracaoModelo | null,
+    ofertaRefazer: number | null = null,
+): string => {
     const proposta = alteracao && {
         ...alteracao.dados,
         ...(alteracao.logo_chave !== undefined && { tem_logo: alteracao.logo_chave !== null }),
     };
 
-    return `<modelo_atual>\n${JSON.stringify({ ...atual, proposta })}\n</modelo_atual>\n\n`;
+    return `<modelo_atual>\n${JSON.stringify({ ...atual, proposta, oferta_refazer: ofertaRefazer })}\n</modelo_atual>\n\n`;
 };
 
 /** Entrada da edição: os orçamentos atuais, já descritos para a IA, o histórico e as mensagens novas. */

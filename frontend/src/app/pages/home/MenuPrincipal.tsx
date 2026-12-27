@@ -1,6 +1,7 @@
 import { CircleQuestionMark, FileText, House, LogOut, Plus, SlidersVertical, Users } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
+import BotaoInstalar from "../../components/BotaoInstalar";
 import BotaoTema from "../../components/BotaoTema";
 import Logotipo from "../../components/Logotipo";
 import { useResumoAtendimentos } from "../../queries/atendimento.queries";
@@ -14,7 +15,10 @@ type PropsMenuPrincipal = {
     telaInterna: boolean;
 };
 
-/** No celular, cabeçalho em cima e navegação fixa embaixo; no computador, coluna lateral. */
+/**
+ * No celular, cabeçalho em cima e navegação fixa embaixo; no computador, coluna lateral.
+ * A ajuda só está aqui no computador; no celular ela abre pelos ajustes, que mostram o aviso de resposta.
+ */
 export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
     const logout = useLogout();
     const { data: resumoAtendimentos } = useResumoAtendimentos();
@@ -27,13 +31,13 @@ export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
                     <Logotipo />
                 </Link>
                 <div className={styles.acoes}>
+                    <BotaoInstalar />
                     <NavLink
                         to="/ajuda"
-                        title="Ajuda"
                         className={({ isActive }) => `${styles.ajuda} ${isActive ? styles.ativo : ""}`}
                     >
                         <CircleQuestionMark size={22} aria-hidden="true" />
-                        <span className={styles.rotuloAjuda}>Ajuda</span>
+                        Ajuda
                         {temResposta ? (
                             <span className={styles.aviso} role="img" aria-label="Nova resposta do suporte" />
                         ) : null}
@@ -71,6 +75,9 @@ export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
                 <NavLink to="/ajustes" className={classeItem}>
                     <SlidersVertical size={22} aria-hidden="true" />
                     Ajustes
+                    {temResposta ? (
+                        <span className={styles.avisoAjustes} role="img" aria-label="Nova resposta do suporte" />
+                    ) : null}
                 </NavLink>
             </nav>
         </div>

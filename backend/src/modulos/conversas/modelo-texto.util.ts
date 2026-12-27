@@ -16,8 +16,7 @@ export const MANTIDO = "Certo, deixei o modelo como estava.";
 
 /** Proposta das mudanças, com as falas antes; termina no pedido de confirmação. */
 export const montarProposta = (falas: string[], mudancas: string[], temOrcamento: boolean): string => {
-    const pergunta =
-        "Deseja aplicar nos próximos orçamentos? Responda *1* para aplicar, *não* para deixar como está ou diga o que mudar.";
+    const pergunta = "Posso deixar seus próximos orçamentos assim? Se quiser ajustar algo, é só me falar.";
 
     return [
         ...falas,
@@ -29,5 +28,5 @@ export const montarProposta = (falas: string[], mudancas: string[], temOrcamento
 export const SALVO = "Pronto, salvei. Seus próximos orçamentos já saem assim.";
 
 export const montarOfertaRefazer = (numero: number): string => {
-    return `Quer que eu refaça o orçamento ${formatarNumeroOrcamento(numero)} com o modelo novo? Responda *1* para refazer. O link anterior deixa de valer.`;
+    return `Quer que eu refaça o orçamento ${formatarNumeroOrcamento(numero)} com o modelo novo? O link anterior deixa de valer.`;
 };

@@ -167,6 +167,9 @@ export const calcularBloqueio = (fimAcesso: Date): Date => {
 /** Mudança de plano marcada apagada. */
 export const SEM_MUDANCA = { proxima_plano_versao_id: null, proximo_ciclo: null, mudanca_em: null };
 
+/** Cartão salvo apagado. */
+export const SEM_CARTAO = { provedor_cartao_token: null, cartao_bandeira: null, cartao_final: null };
+
 /** Passa para o plano gratuito ou, sem nenhum cadastrado, encerra o acesso. */
 export const mudarParaGratuito = async (transacao: Transacao, assinatura: AssinaturaEmpresa) => {
     const gratuito = (await PlanoUtil.listarPublicos()).find(({ preco_centavos }) => preco_centavos === 0);
@@ -174,6 +177,7 @@ export const mudarParaGratuito = async (transacao: Transacao, assinatura: Assina
 
     return atualizar(transacao, assinatura.id, {
         ...SEM_MUDANCA,
+        ...SEM_CARTAO,
         plano_versao_id: versaoId ?? assinatura.plano_versao_id,
         status: versaoId ? StatusAssinatura.ATIVA : StatusAssinatura.CANCELADA,
         ciclo: CicloAssinatura.MENSAL,

@@ -19,6 +19,18 @@ export const rotasAssinaturas = async (app: FastifyInstance) => {
 
     const mudanca = { preHandler: AssinaturaController.limitarMudancas };
 
+    const comCartao = { preHandler: AssinaturaController.limitarCartao };
+
+    app.get("/assinatura/faturas/:fatura_id/pix", mudanca, AssinaturaController.buscarPix);
+    app.post("/assinatura/faturas/:fatura_id/pagar-com-cartao", comCartao, AssinaturaController.pagarComCartao);
+    app.post(
+        "/assinatura/faturas/:fatura_id/pagar-com-cartao-salvo",
+        comCartao,
+        AssinaturaController.pagarComCartaoSalvo,
+    );
+    app.post("/assinatura/cartao", comCartao, AssinaturaController.salvarCartao);
+    app.delete("/assinatura/cartao", mudanca, AssinaturaController.removerCartao);
+
     app.post("/assinatura/contratar", mudanca, AssinaturaController.contratar);
     app.post("/assinatura/trocar", mudanca, AssinaturaController.trocar);
     app.post("/assinatura/cancelar", mudanca, AssinaturaController.cancelar);

@@ -294,6 +294,19 @@ describe("ComandoUtil", () => {
         expect(["Pronto!", "1", "Tá certo.", "CANCELAR", "pronto, muda o item 1"].map(ComandoUtil.identificar)).toEqual(
             ["pronto", "confirmar", "confirmar", "cancelar", null],
         );
+        for (const sim of ["Quero", "SIM", "sim, pode gerar!", "Pode gerar, por favor!", "Gere orçamento", "👍🏽"]) {
+            expect(ComandoUtil.identificar(sim)).toBe("confirmar");
+        }
+
+        for (const outro of ["quero mudar a cor", "gera os dois", "sim, mas tira a pintura", "obrigado", "não"]) {
+            expect(ComandoUtil.identificar(outro)).toBeNull();
+        }
+
+        expect(["Não, obrigada", "agora não", "não gostei da cor"].map(ComandoUtil.ehRecusa)).toEqual([
+            true,
+            true,
+            false,
+        ]);
         expect(ComandoUtil.ehImediato("ok", "livre")).toBe(false);
         expect(ComandoUtil.ehImediato("ok", "aguardando_confirmacao")).toBe(true);
     });

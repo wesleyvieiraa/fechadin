@@ -32,7 +32,7 @@ const obterTravada = async (transacao: Transacao, empresaId: string) => {
 /**
  * Contrata um plano pago. Dentro do teste, o plano vale já e a primeira fatura vence no dia seguinte ao fim
  * dele; fora do teste, a fatura vence hoje e o plano entra com o pagamento. Contratar de novo antes de pagar
- * substitui a escolha anterior. Com `cupom`, o desconto entra já na primeira fatura; sem ele, fica o cupom que a
+ * substitui a escolha anterior. Fora do teste, o cartão salvo é esquecido, para nada ser cobrado sem confirmação. Com `cupom`, o desconto entra já na primeira fatura; sem ele, fica o cupom que a
  * assinatura já tinha.
  */
 export const contratar = async (
@@ -68,7 +68,7 @@ export const contratar = async (
         provedor_cliente_id: clienteId,
         ...(emTeste
             ? { ...(await AssinaturaUtil.montarVersaoEmVigor(transacao, assinatura, versao.id)), ciclo }
-            : { proxima_plano_versao_id: versao.id, proximo_ciclo: ciclo }),
+            : { ...AssinaturaUtil.SEM_CARTAO, proxima_plano_versao_id: versao.id, proximo_ciclo: ciclo }),
     });
 
     const comCupom = cupomEscolhido
@@ -113,7 +113,7 @@ export const cancelar = async (transacao: Transacao, empresaId: string) => {
 
     return AssinaturaUtil.atualizar(transacao, assinatura.id, {
         ...AssinaturaUtil.SEM_MUDANCA,
-        cancelada_em: periodoPago ? new Date() : null,
+        ...(periodoPago ? { cancelada_em: new Date() } : { ...AssinaturaUtil.SEM_CARTAO, cancelada_em: null }),
     });
 };
 

@@ -1,4 +1,5 @@
 import {
+    COR_PADRAO_MARCA,
     type DadosCondicoesEmpresa,
     type DadosContatoEmpresa,
     type DadosEmpresa,
@@ -11,6 +12,7 @@ import { and, eq, isNull } from "drizzle-orm";
 import { db, type Transacao } from "../../db/conexao";
 import { empresaConfiguracoes, empresas, templates } from "../../db/schema";
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
+import * as TemplateUtil from "../templates/template.util";
 import * as LogoUtil from "./logo.util";
 
 export const buscar = async (empresaId: string): Promise<DadosEmpresa> => {
@@ -61,19 +63,16 @@ export const salvarMarca = async (transacao: Transacao, empresaId: string, dados
         .where(eq(empresas.id, empresaId));
     await transacao
         .insert(templates)
-        .values({ empresa_id: empresaId, cor_principal })
-        .onConflictDoUpdate({ target: templates.empresa_id, set: { cor_principal, atualizado_em: new Date() } });
+        .values({ empresa_id: empresaId, cor_principal, cor_principal_anterior: COR_PADRAO_MARCA })
+        .onConflictDoUpdate({
+            target: templates.empresa_id,
+            set: { ...TemplateUtil.trocarCor(cor_principal), atualizado_em: new Date() },
+        });
 };
 
 /** Troca só a cor principal; o resto do modelo continua. */
-export const salvarCor = async (empresaId: string, corPrincipal: string) => {
-    await db
-        .insert(templates)
-        .values({ empresa_id: empresaId, cor_principal: corPrincipal })
-        .onConflictDoUpdate({
-            target: templates.empresa_id,
-            set: { cor_principal: corPrincipal, atualizado_em: new Date() },
-        });
+export const salvarCor = (empresaId: string, corPrincipal: string) => {
+    return TemplateUtil.salvar(empresaId, { cor_principal: corPrincipal });
 };
 
 type CamposAvulsos = Partial<

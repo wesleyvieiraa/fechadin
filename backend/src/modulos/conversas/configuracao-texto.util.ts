@@ -28,9 +28,9 @@ export const SEM_VALIDADE = "Sem a validade, não guardei a forma de pagamento. 
 
 const montarPerguntaCor = (corSugerida: string | null): string => {
     const nomes = CORES_MARCA.map(({ nome }) => nome.toLowerCase()).join(", ");
-    const sugestao = corSugerida ? `Achei a cor ${corSugerida} no seu logo: responda *1* para usar. ` : "";
+    const sugestao = corSugerida ? `Achei a cor ${corSugerida} no seu logo, posso usar essa? ` : "";
 
-    return `Qual é a cor da sua marca? ${sugestao}Pode ser o nome (${nomes}...) ou o código, como #1f4e8c. ${PULAR}`;
+    return `Qual é a cor da sua marca? ${sugestao}Se for outra, mande o nome (${nomes}...) ou o código, como #1f4e8c. ${PULAR}`;
 };
 
 export const montarPergunta = (
@@ -41,11 +41,11 @@ export const montarPergunta = (
         logo: PERGUNTA_LOGO,
         cor: montarPerguntaCor(cor_sugerida),
         documento: `Qual CPF ou CNPJ sai no orçamento? ${PULAR}`,
-        telefone: `Qual telefone sai no orçamento? Responda *1* para usar ${formatarWaId(wa_id)} ou mande outro com DDD. ${PULAR}`,
-        email: `Qual e-mail de contato sai no orçamento? Responda *1* para usar ${email_conta} ou mande outro. ${PULAR}`,
+        telefone: `Qual telefone sai no orçamento? Posso usar ${formatarWaId(wa_id)}? Se for outro, mande com DDD. ${PULAR}`,
+        email: `Qual e-mail de contato sai no orçamento? Posso usar ${email_conta}? Se for outro, é só mandar. ${PULAR}`,
         endereco: `Qual é o seu endereço? Mande o CEP e o número, como *84010-000, 123*, ou só a cidade e o estado, como *Ponta Grossa - PR*. ${PULAR}`,
         pagamento: [
-            "Como você costuma receber? Responda com o número ou escreva do seu jeito.",
+            "Como você costuma receber? Escolha uma ou escreva do seu jeito.",
             OPCOES_PAGAMENTO.map((opcao, i) => `*${i + 1}.* ${opcao}`).join("\n"),
             PULAR,
         ].join("\n\n"),

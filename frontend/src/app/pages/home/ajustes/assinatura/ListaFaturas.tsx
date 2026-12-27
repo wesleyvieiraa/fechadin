@@ -1,4 +1,4 @@
-import { formatarCentavos, StatusFatura } from "@fechadin/shared";
+import { type Fatura, formatarCentavos, StatusFatura } from "@fechadin/shared";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
@@ -13,12 +13,7 @@ import * as AssinaturaUtils from "./AssinaturaUtils";
 
 const FATURAS_POR_PAGINA = 10;
 
-const ACOES: Partial<Record<StatusFatura, string>> = {
-    [StatusFatura.PENDENTE]: "Pagar",
-    [StatusFatura.PAGA]: "Comprovante",
-};
-
-export default function ListaFaturas({ agora }: { agora: Date }) {
+export default function ListaFaturas({ agora, aoPagar }: { agora: Date; aoPagar: (fatura: Fatura) => void }) {
     const [pagina, setPagina] = useState(1);
     const { data, isError, isPlaceholderData, refetch } = useFaturas({ page: pagina, rows: FATURAS_POR_PAGINA });
 
@@ -53,14 +48,22 @@ export default function ListaFaturas({ agora }: { agora: Date }) {
                             </div>
                             <strong className={styles.valor}>{formatarCentavos(fatura.valor_centavos)}</strong>
                             <Carimbo {...AssinaturaUtils.obterCarimboFatura(fatura, agora)} />
-                            {ACOES[fatura.status] ? (
+                            {fatura.status === StatusFatura.PENDENTE ? (
+                                <button
+                                    type="button"
+                                    aria-label={`Pagar: ${fatura.descricao}`}
+                                    onClick={() => aoPagar(fatura)}
+                                >
+                                    Pagar
+                                </button>
+                            ) : fatura.status === StatusFatura.PAGA ? (
                                 <a
                                     href={fatura.url_pagamento}
                                     target="_blank"
                                     rel="noreferrer"
-                                    aria-label={`${ACOES[fatura.status]}: ${fatura.descricao}`}
+                                    aria-label={`Comprovante: ${fatura.descricao}`}
                                 >
-                                    {ACOES[fatura.status]}
+                                    Comprovante
                                     <ExternalLink size={16} aria-hidden="true" />
                                 </a>
                             ) : null}

@@ -85,6 +85,9 @@ export const buscar = async (empresaId: string): Promise<Assinatura> => {
                 ? null
                 : AssinaturaUtil.calcularBloqueio(fimAcesso).toISOString(),
         renova: assinatura.provedor_assinatura_id !== null,
+        cartao: assinatura.cartao_final
+            ? { bandeira: assinatura.cartao_bandeira ?? "", final: assinatura.cartao_final }
+            : null,
         cancelada_em: assinatura.cancelada_em?.toISOString() ?? null,
         preco_personalizado: assinatura.preco_personalizado_centavos !== null,
         cortesia: assinatura.cortesia,

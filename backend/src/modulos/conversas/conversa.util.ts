@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 
 import { DirecaoMensagem, StatusMidia, TipoMensagem } from "@fechadin/shared";
-import { and, asc, count, desc, eq, gt, inArray, isNull, ne, notInArray } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, inArray, isNull, notInArray } from "drizzle-orm";
 
 import { redis } from "../../config/redis";
 import { db } from "../../db/conexao";
@@ -66,7 +66,7 @@ export const listarAnteriores = async (
                     mensagens.id,
                     pendentes.map(({ id }) => id),
                 ),
-                ne(mensagens.texto, ConversaTextoUtil.RECEBIDO),
+                notInArray(mensagens.texto, [ConversaTextoUtil.RECEBIDO, ConversaTextoUtil.RECEBIDO_AJUSTE]),
                 gt(mensagens.criado_em, new Date(Date.now() - VALIDADE_ANTERIORES_MS)),
             ),
         )

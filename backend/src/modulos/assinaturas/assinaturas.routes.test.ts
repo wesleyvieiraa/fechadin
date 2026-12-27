@@ -12,12 +12,18 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { criarApp } from "../../app";
 import { env } from "../../config/env";
+import { redis } from "../../config/redis";
 import { db } from "../../db/conexao";
 import { assinaturas, empresas, eventosWebhook, faturas, usuarios } from "../../db/schema";
 import { semearFuncionalidades, semearPlanos } from "../../db/seeds/planos.seed";
 import { filaPagamentos } from "../../filas/filas";
 import { PROCESSADORES_AGENDADOS, PROCESSADORES_PAGAMENTOS } from "../../filas/workers";
-import { assinaturasFalsas, simulacao, simularEvento } from "../../integracoes/pagamentos/pagamentos.falso";
+import {
+    assinaturasFalsas,
+    CARTAO_RECUSADO,
+    simulacao,
+    simularEvento,
+} from "../../integracoes/pagamentos/pagamentos.falso";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import { processarFilaSaida } from "../../utils/testes/processar-fila-saida";
@@ -28,6 +34,16 @@ import * as AtrasoUtil from "./atraso.util";
 const SENHA = "senha-de-teste";
 const DOCUMENTO = "529.982.247-25";
 const HOJE = extrairDiaBrasilia(new Date());
+const CARTAO = {
+    numero: "4539 6560 4839 2220",
+    nome: "JOAO DA SILVA",
+    validade: "12/90",
+    codigo_seguranca: "123",
+    documento: DOCUMENTO,
+    telefone: "(42) 99999-1234",
+    cep: "84010-000",
+    numero_endereco: "10",
+};
 const ORCAMENTO = {
     cliente: { nome: "Ana Paula", telefone: "", email: "", documento: "" },
     itens: [{ descricao: "Pintura", quantidade: 1, unidade: "", valor_unitario_centavos: 10_000 }],
@@ -42,7 +58,7 @@ let planos: { gratis: string; essencial: string; profissional: string };
 let token: string;
 let empresaId: string;
 
-const chamar = (method: "GET" | "POST" | "PATCH", url: string, payload?: object, sessao = token) => {
+const chamar = (method: "GET" | "POST" | "PATCH" | "DELETE", url: string, payload?: object, sessao = token) => {
     return app.inject({
         method,
         url: `/web${url}`,
@@ -106,6 +122,18 @@ const pagar = async (tipo: TipoFatura = TipoFatura.ASSINATURA) => {
 const verificar = (agora?: Date) => db.transaction((transacao) => AtrasoUtil.verificar(transacao, empresaId, agora));
 
 const daquiA = (dias: number) => new Date(obterFimDoDiaBrasilia(somarDias(HOJE, dias)).getTime() - 60_000);
+
+const buscarAssinatura = async () => {
+    const [assinatura] = await db.select().from(assinaturas).where(eq(assinaturas.empresa_id, empresaId));
+
+    return assinatura!;
+};
+const buscarRecorrencia = async () => assinaturasFalsas.get((await buscarAssinatura()).provedor_assinatura_id!)!;
+const pagarNoCartao = async (tipo: TipoFatura, cartao: object = CARTAO, sessao = token) => {
+    const { id } = await buscarPendente(tipo);
+
+    return chamar("POST", `/assinatura/faturas/${id}/pagar-com-cartao`, cartao, sessao);
+};
 
 /** Assinante com a primeira fatura paga hoje. */
 const assinar = async (planoId: string, ciclo = "mensal") => {
@@ -210,6 +238,132 @@ describe("contratar", () => {
         await db.update(usuarios).set({ papel: "membro" }).where(eq(usuarios.empresa_id, empresaId));
 
         expect((await chamar("GET", "/assinatura")).statusCode).toBe(403);
+    });
+});
+
+describe("pagamento na plataforma", () => {
+    const vencer = () => mudar({ teste_termina_em: daquiA(-1) });
+
+    beforeEach(async () => {
+        await redis.del(`limite:cartao:${empresaId}`);
+        await vencer();
+        await contratar(planos.essencial);
+    });
+
+    it("mostra o Pix só da fatura em aberto da própria empresa", async () => {
+        const { id, provedor_cobranca_id } = await buscarPendente(TipoFatura.ASSINATURA);
+        const maria = await entrar("maria@empresa.test");
+        const url = `/assinatura/faturas/${id}/pix`;
+
+        expect((await chamar("GET", url)).json()).toMatchObject({
+            codigo: `pix-copia-e-cola-${provedor_cobranca_id}`,
+            imagem: expect.stringMatching(/^data:image\/png;base64,/),
+        });
+        expect((await chamar("GET", url, undefined, maria.token)).statusCode).toBe(404);
+
+        await pagar();
+
+        expect((await chamar("GET", url)).statusCode).toBe(422);
+    });
+
+    it("cobra no cartão, libera o plano na hora e usa o cartão nas próximas", async () => {
+        const resposta = await pagarNoCartao(TipoFatura.ASSINATURA);
+
+        expect(resposta.json()).toEqual({ situacao: "paga", cartao_salvo: true });
+        expect(await buscar()).toMatchObject({
+            status: "ativa",
+            cartao: { bandeira: "VISA", final: "2220" },
+            faturas_pendentes: [],
+        });
+
+        const { provedor_cartao_token } = await buscarAssinatura();
+        const { cartao_token } = await buscarRecorrencia();
+
+        expect(cartao_token).toMatch(/^tok_/);
+        expect(provedor_cartao_token).not.toContain(cartao_token);
+        expect(JSON.stringify(await buscarAssinatura())).not.toContain("4539");
+    });
+
+    it("não muda nada com o cartão recusado, inválido ou de outra empresa", async () => {
+        const maria = await entrar("maria@empresa.test");
+
+        expect((await pagarNoCartao(TipoFatura.ASSINATURA, { ...CARTAO, numero: CARTAO_RECUSADO })).json()).toEqual({
+            errors: ["O cartão não foi aceito. Confira os dados ou use outro cartão."],
+        });
+        expect((await pagarNoCartao(TipoFatura.ASSINATURA, { ...CARTAO, validade: "01/20" })).statusCode).toBe(422);
+        expect((await pagarNoCartao(TipoFatura.ASSINATURA, CARTAO, maria.token)).statusCode).toBe(404);
+        expect(await buscar()).toMatchObject({ status: "em_teste", cartao: null, faturas_pendentes: [{}] });
+    });
+
+    it("paga avulso com o cartão salvo e não salva o cartão digitado num avulso", async () => {
+        await pagar();
+        await chamar("POST", "/assinatura/comprar-pacote");
+
+        const { id } = await buscarPendente(TipoFatura.PACOTE_EXTRA);
+        const urlSalvo = `/assinatura/faturas/${id}/pagar-com-cartao-salvo`;
+
+        expect((await chamar("POST", urlSalvo)).statusCode).toBe(422);
+        expect((await pagarNoCartao(TipoFatura.PACOTE_EXTRA)).json()).toEqual({
+            situacao: "paga",
+            cartao_salvo: false,
+        });
+        expect(await buscar()).toMatchObject({ cota_extra: 20, cartao: null });
+
+        expect((await chamar("POST", "/assinatura/cartao", CARTAO)).json()).toMatchObject({
+            cartao: { final: "2220" },
+        });
+        await chamar("POST", "/assinatura/comprar-pacote");
+
+        const segunda = await buscarPendente(TipoFatura.PACOTE_EXTRA);
+        const paga = await chamar("POST", `/assinatura/faturas/${segunda.id}/pagar-com-cartao-salvo`);
+
+        expect(paga.json()).toEqual({ situacao: "paga", cartao_salvo: false });
+        expect(await buscar()).toMatchObject({ cota_extra: 40 });
+    });
+
+    it("mantém o cartão quando a recorrência é refeita e volta ao manual ao remover", async () => {
+        await pagarNoCartao(TipoFatura.ASSINATURA);
+
+        const { cartao_token } = await buscarRecorrencia();
+
+        await chamar("POST", "/assinatura/cancelar");
+        await chamar("POST", "/assinatura/reativar");
+
+        expect(await buscarRecorrencia()).toMatchObject({ ativa: true, cartao_token });
+        expect((await chamar("DELETE", "/assinatura/cartao")).json()).toMatchObject({ cartao: null, renova: true });
+        expect(await buscarRecorrencia()).toMatchObject({ ativa: true, cartao_token: null });
+    });
+
+    it("com fatura vencendo, só aceita o cartão pagando; sem assinatura, não aceita", async () => {
+        expect((await chamar("POST", "/assinatura/cartao", CARTAO)).statusCode).toBe(422);
+
+        await chamar("POST", "/assinatura/cancelar");
+
+        expect((await chamar("POST", "/assinatura/cartao", CARTAO)).statusCode).toBe(422);
+    });
+
+    it("espera o dia do débito antes de avisar atraso e esquece o cartão ao assinar de novo", async () => {
+        await pagarNoCartao(TipoFatura.ASSINATURA);
+        await mudar({ periodo_termina_em: daquiA(-1) });
+
+        expect(await verificar()).toBeNull();
+        expect(await verificar(daquiA(1))).toBe("em_atraso");
+
+        await contratar(planos.profissional);
+
+        expect(await buscar()).toMatchObject({ cartao: null });
+        expect(await buscarRecorrencia()).toMatchObject({ cartao_token: null });
+    });
+
+    it("limita as tentativas de cartão por empresa", async () => {
+        const recusado = { ...CARTAO, numero: CARTAO_RECUSADO };
+        const status: number[] = [];
+
+        for (let i = 0; i < 9; i++) {
+            status.push((await pagarNoCartao(TipoFatura.ASSINATURA, recusado)).statusCode);
+        }
+
+        expect(status).toEqual([...Array<number>(8).fill(422), 429]);
     });
 });
 

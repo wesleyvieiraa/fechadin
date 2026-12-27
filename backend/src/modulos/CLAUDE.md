@@ -98,16 +98,16 @@ webhook → recebimento.util (grava) → midia.extrair + conversa.processar → 
 ```
 
 - `conversas` tem uma linha por empresa, com a `etapa`, os `rascunhos` em montagem (até 5, cada um com o `orcamento_id` que altera, ou `null` quando é novo) e os `orcamento_ids` gerados por último. `montagem.util.ts` decide a resposta e grava tudo (conversa, resposta, mensagens respondidas) numa transação; os jobs só enfileiram.
-- `rascunho.util.ts` (um orçamento) e `rascunho-conversa.util.ts` (a lista) são puros: convertem o que a IA devolveu, aplicam as operações de edição e cópia, calculam e dizem o que falta. Os textos ficam em `conversa-texto.util.ts` e os comandos ("pronto", "1", "cancelar") em `comando.util.ts`.
+- `rascunho.util.ts` (um orçamento) e `rascunho-conversa.util.ts` (a lista) são puros: convertem o que a IA devolveu, aplicam as operações de edição e cópia, calculam e dizem o que falta. Os textos ficam em `conversa-texto.util.ts` e os comandos ("pronto", "sim", "cancelar") em `comando.util.ts`, que aceita o sim e o não de vários jeitos ("quero", "pode gerar, por favor"). Nenhum texto pede para responder com um número.
 - A edição recebe os rascunhos, os últimos gerados e as últimas 12 mensagens do dia, dos dois lados (`ConversaUtil.listarAnteriores`); a extração só recebe essas mensagens quando responde a uma pergunta.
-- `recado` e `pergunta` são os únicos textos da IA que a pessoa lê. Passam por `ConversaTextoUtil.prepararFala`, que descarta o que traz link; itens, valores e totais vêm sempre do código. Com `pergunta`, a etapa é `aguardando_resposta`: "1" e "sim" vão para a IA em vez de confirmar.
-- Com vários em montagem, "1" gera todos; "só o 2" (`ComandoUtil.identificarEscolha`) gera um.
+- `recado` e `pergunta` são os únicos textos da IA que a pessoa lê. Passam por `ConversaTextoUtil.prepararFala`, que descarta o que traz link; itens, valores e totais vêm sempre do código. Com `pergunta`, a etapa é `aguardando_resposta`: "1" e "sim" vão para a IA em vez de confirmar. `recado` que termina em "?" vale como `pergunta`. Quando nada mudou, a resposta não repete o resumo.
+- Com vários em montagem, "sim" gera todos; "só o 2" (`ComandoUtil.identificarEscolha`) gera um.
 - Gerar vários é tudo ou nada: uma transação só, com a cota conferida antes (`FuncionalidadeUtil.garantirCotaPara`).
 - Erro que a pessoa resolve é `ErroApi` e vira resposta; qualquer outro manda o aviso de falha e deixa as mensagens pendentes para o próximo "pronto".
 - **Número sem conta** não grava nada em `conversas`: `cadastro.continuar` (`cadastro/cadastro-whatsapp.util.ts`) pergunta uma coisa por vez, com o andamento cifrado no Redis. O texto com a senha provisória sai cifrado no job e nunca vai para `mensagens`.
 - **Configuração inicial:** `conversas.configuracao` guarda a pergunta em aberto. `configuracao-resposta.util.ts` é puro e devolve `null` no que parece outro assunto, que segue para o orçamento; `configuracao-conversa.util.ts` grava com as mesmas funções do assistente da plataforma. Não usa IA.
 - `usuarios.senha_provisoria`: `autenticarUsuario` recusa com 403 toda escrita até a troca, menos na rota com `config: { aceita_senha_provisoria: true }`.
-- **Modelo do PDF:** a extração e a edição devolvem `modelo` (mudanças e resposta à proposta). `modelo-conversa.util.ts` é puro e converte o texto da IA; `montagem.util.ts` guarda a proposta em `conversas.pendencia_modelo` com a etapa `aguardando_modelo`, em que "1" e "não" valem para ela; `modelo-pendencia.util.ts` salva com as mesmas funções da plataforma e conta o limite do dia no Redis. Todo desfecho que não traz `pendencia_modelo` a apaga.
+- **Modelo do PDF:** a extração e a edição devolvem `modelo` (mudanças e resposta à proposta). `modelo-conversa.util.ts` é puro e converte o texto da IA; `montagem.util.ts` guarda a proposta em `conversas.pendencia_modelo` com a etapa `aguardando_modelo`, em que "sim" e "não" valem para ela (a oferta de refazer o último PDF fica de pé até ser aceita, recusada ou dar lugar a outro pedido; a IA a vê em `oferta_refazer`); `modelo-pendencia.util.ts` salva com as mesmas funções da plataforma e conta o limite do dia no Redis. Todo desfecho que não traz `pendencia_modelo` a apaga.
 - Imagem recebida com transparência tem duas cópias: o JPEG de `midias.chave` e o PNG de `midias.chave_transparente`, usado no logo.
 - Formato novo de arquivo entra em `midias/documento.util.ts`. Os leitores usam `pdftotext`, `pdftoppm`, `pdfimages`, `ffmpeg` e `ffprobe`, que precisam estar no PATH do worker.
 
@@ -170,6 +170,7 @@ Quem cria orçamento chama `FuncionalidadeUtil.consumirCota` (confere e gasta o 
 | `assinatura.util.ts`          | Trava e grava a assinatura; prazos, versões de plano e passagem para o gratuito          |
 | `renovacao.util.ts`           | Cobrança recorrente no provedor: iniciar, ajustar e encerrar                             |
 | `contratacao.util.ts`         | Contratar, cancelar, reativar e comprar pacote extra                                     |
+| `pagamento-fatura.util.ts`    | Pix e cartão na plataforma: paga a fatura, salva, troca e remove o cartão                |
 | `troca-plano.util.ts`         | Cálculo da diferença (puro), simulação e troca                                           |
 | `pagamento.util.ts`           | Efeito de cada aviso do provedor: libera o período, troca o plano, soma a cota, estorna  |
 | `gestao-assinatura.util.ts`   | Ações do suporte: preço personalizado, cortesia, troca de plano, cota e bloqueio         |
@@ -187,6 +188,8 @@ Quem cria orçamento chama `FuncionalidadeUtil.consumirCota` (confere e gasta o 
 - Preço cobrado da empresa: `AssinaturaUtil.buscarVersaoDaEmpresa`, que aplica o personalizado. Ao mudar a versão em vigor, use `montarVersaoEmVigor`, que tira o personalizado quando o plano muda.
 - O prazo do acesso é `cortesia_termina_em` na cortesia, `periodo_termina_em` ou, sem pagamento, `teste_termina_em`. Não compare datas fora de `obterFimAcesso`, `temAcessoVigente` e `temPeriodoPago`.
 - Toda mudança começa por `AssinaturaUtil.travar` e chama o provedor dentro da transação: com ele fora do ar, nada é gravado.
+- Cobrar no cartão não se desfaz: `PagamentoFaturaUtil.pagar` cobra numa transação e aplica o efeito em outra. Se a segunda falhar, a tela mostra o pagamento feito e o webhook aplica o resto.
+- O cartão salvo (`provedor_cartao_token`, cifrado) segue na recorrência refeita por `RenovacaoUtil.iniciar`; para esquecê-lo, use `AssinaturaUtil.SEM_CARTAO`.
 - O webhook grava o aviso em `eventos_webhook` e enfileira sempre, até o repetido; `PagamentoUtil.registrar` aceita só os avanços de `PROXIMOS_STATUS`, então repetição e ordem trocada não têm efeito.
 
 ## Transações

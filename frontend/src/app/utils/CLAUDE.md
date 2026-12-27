@@ -11,6 +11,7 @@ O que é compartilhado globalmente pelo front e **não** é dado de domínio. Da
 | Configuração do app (URL da API, chaves públicas, limites de upload)                         | `utils/Constants.ts`      |
 | Alertas e confirmações                                                                       | `utils/alerts.ts`         |
 | Tema claro/escuro (o `index.html` repete a regra antes da primeira pintura)                  | `utils/tema.ts`           |
+| Instalação do PWA: `iniciar` (no `main.tsx`), forma disponível e diálogo do navegador        | `utils/instalacao.ts`     |
 | Rascunho de formulário no navegador, por usuário, com validade de 7 dias                     | `utils/rascunho.ts`       |
 | Entregar um arquivo gerado como download                                                     | `utils/baixar-arquivo.ts` |
 | Formatação só de tela (tempo decorrido, iniciais, máscaras de input)                         | `utils/Utils.ts`          |

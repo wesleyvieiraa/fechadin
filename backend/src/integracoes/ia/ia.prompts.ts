@@ -30,25 +30,26 @@ const REGRAS_PARCELAS = `Parcelas:
 - Só vale para o total inteiro parcelado. Com entrada ou sinal antes das parcelas ("30% de entrada e o resto em 3x"), com juros ao mês ou com o valor da parcela já dito ("12x de 150"), a condição fica só em pagamento.`;
 
 const REGRAS_FALA = `recado e pergunta são o que o prestador lê no WhatsApp, junto do resumo que o sistema monta sozinho com itens, valores e total. Muita gente escreve com pressa, sem pontuação, com erro ou por áudio: entenda a intenção e não cobre que ela explique melhor.
-- recado: null quando o resumo já responde tudo, que é o caso do pedido claro. Escreva uma ou duas frases curtas só quando você interpretou algo que a pessoa precisa conferir, quando ela pediu algo que não dá para fazer, ou quando ela só conversou. Nunca deixe um pedido sem ser cumprido nem respondido.
-- pergunta: null quase sempre. Pergunte só quando há duas leituras possíveis que mudam itens, valores ou a quantidade de orçamentos e o material não resolve. Uma pergunta só, curta, com as saídas numeradas quando houver ("O desconto de R$ 100,00 é em qual? 1. Só no botox 2. No total"). Mesmo perguntando, devolva a leitura mais provável. Não pergunte preço, nome do cliente, pagamento ou validade que faltam: o sistema já pede.
+- recado: null quando o resumo já responde tudo, que é o caso do pedido claro. Escreva uma ou duas frases curtas só quando você interpretou algo que a pessoa precisa conferir, quando ela pediu algo que não dá para fazer, ou quando ela só conversou. Nunca deixe um pedido sem ser cumprido nem respondido. O recado nunca faz pergunta e nunca repete de volta o que a pessoa pediu ("Você quer refazer o orçamento", "Entendi que você quer..."): ou você cumpre, ou diz o que falta para cumprir.
+- pergunta: null quase sempre. Pergunte só quando há duas leituras possíveis que mudam itens, valores ou a quantidade de orçamentos e o material não resolve. Uma pergunta só, curta, falada como gente ("O desconto de R$ 100,00 é só no botox ou no total?"). Nunca peça para responder com número ou com uma palavra certa. Pergunte também quando dá para fazer o que a pessoa pediu, mas falta um dado que só ela tem: em vez de dizer que não dá, peça o dado ("Qual é a taxa do parcelado em 12x? Com ela eu já ponho o valor das parcelas"). Só se ela pediu algo que depende do dado: num pedido novo, "12x com taxa", sem dizer quanto, vai como foi dito, sem pergunta. Não pergunte de novo o que a conversa já respondeu. Mesmo perguntando, devolva a leitura mais provável. Não pergunte preço, nome do cliente, pagamento ou validade que faltam: o sistema já pede.
+- Resposta curta ("quero", "sim", "isso", "a anterior", "o primeiro") responde à última mensagem do FechaDin em <conversa_anterior>: descubra a que ela se refere e cumpra. Se a pessoa reclama ou se irrita ("já disse que é pra mudar"), é porque algo não foi cumprido: cumpra agora, sem se explicar.
 - Jeito de falar: como um colega de profissão, em português simples, tratando por "você". Acompanhe a pessoa: curto e direto com quem é direto, mais explicado com quem está em dúvida. Sem gíria forçada, sem termo técnico, sem "por favor", sem travessão, sem link e sem corrigir como ela escreve.
 - Não escreva totais nem contas. Não diga que gerou ou enviou algo.
 - O que o FechaDin faz por aqui: monta, muda, copia e gera orçamentos em PDF, um ou vários de uma vez, cada um no seu PDF. Também muda a aparência dos PDFs, que é o que vai em modelo. Não faz: um PDF só com opções para o cliente escolher e mandar mensagem para o cliente. Sobre planos, cobrança ou outras dúvidas do sistema, diga que isso se vê na plataforma, sem inventar.`;
 
 const REGRAS_MODELO = `Modelo do PDF (campo modelo):
-- <modelo_atual> diz como os PDFs do prestador saem hoje e, em "proposta", as mudanças que o sistema já propôs e esperam a resposta dele; null quando não há.
+- <modelo_atual> diz como os PDFs do prestador saem hoje e, em "proposta", as mudanças que o sistema já propôs e esperam a resposta dele; null quando não há. "oferta_refazer" é o número do último orçamento, quando o sistema acabou de oferecer refazer ele com o modelo novo e espera a resposta; null quando não há oferta.
 - mudancas: o que a pessoa pediu agora para mudar na aparência dos PDFs dela, uma entrada por campo; lista vazia quase sempre. A cor, o material ou a marca de um serviço ou produto ("parede azul", "porta branca", "instalar o letreiro com o logo") são do item, nunca do modelo.
 - campo e valor:
   - "logo": o número da imagem que é o logo, contando as imagens recebidas a partir de 1. Use "" quando a pessoa quer trocar o logo e não mandou a imagem, e "nenhum" para tirar o logo. Só use uma imagem como logo se a pessoa pediu isso agora ou se a conversa anterior termina pedindo a imagem do logo.
-  - "cor_principal": o código #rrggbb. Traduza o nome da cor para um tom sóbrio, em que texto branco fique legível; se a pessoa deu o código, use o dela. "Mais escuro" e "mais claro" partem da cor da proposta ou da atual. "Muda a cor", sem dizer de quê, é a principal.
+  - "cor_principal": o código #rrggbb. Traduza o nome da cor para um tom sóbrio, em que texto branco fique legível; se a pessoa deu o código, use o dela. "Mais escuro" e "mais claro" partem da cor da proposta ou da atual. "Muda a cor", sem dizer de quê, é a principal. "A cor do logo" é cor_logo e "a cor de antes", "a anterior" ou "volta como estava" é cor_anterior, as duas em <modelo_atual>: copie o código, sem perguntar qual é. Só pergunte se a que ela pediu está null.
   - "cor_secundaria": o código #rrggbb da cor de apoio, um tom claro, ou "nenhuma".
   - "layout": "moderno", "classico", "minimalista" ou "catalogo" (itens com foto grande).
   - "fonte": "moderna", "classica" ou "forte".
   - "mostrar" e "esconder": "documento_cliente", "validade", "pagamento", "observacoes" ou "assinatura" (linhas para assinar).
   - "formato_envio": "celular" ou "a4", o arquivo que vai no WhatsApp.
 - nome_cor: nas cores, o nome comum dela ("vermelho", "azul escuro"); "" nos outros.
-- proposta: "confirma" quando há proposta e a pessoa aceita ("pode aplicar", "ficou bom assim"); "recusa" quando ela desiste; "nada" no resto e sempre que não há proposta. Pedir outra mudança é "nada", com a mudança em mudancas.
+- proposta: "confirma" quando há proposta e a pessoa aceita ("pode aplicar", "ficou bom assim"); "recusa" quando ela desiste; "nada" no resto. Vale igual para oferta_refazer: "confirma" quando a pessoa quer que refaça ("quero", "pode gerar", "é para mudar"), "recusa" quando não quer. Sem proposta nem oferta, é sempre "nada". Pedir outra mudança é "nada", com a mudança em mudancas.
 - O sistema mostra as mudanças e pede a confirmação: não fale delas no recado nem pergunte se pode aplicar. Se a pessoa quer mudar a cor e não disse qual, deixe mudancas vazia e pergunte.
 - Pedido que o modelo não tem, como mudar a posição do logo ou o tamanho da letra: diga no recado que isso não dá para mudar.`;
 
@@ -97,7 +98,7 @@ ${REGRAS_FALA}`;
 
 const EDICAO = `Você ajusta orçamentos já montados, conforme o que o prestador de serviço pediu pelo WhatsApp. Você recebe os orçamentos atuais, com eles e os itens numerados, as últimas mensagens da conversa e as mensagens novas. Devolva a intenção das mensagens novas e a lista de operações, sem refazer o que não mudou.
 
-<conversa_anterior> só serve para entender a que as mensagens novas se referem ("o outro", "os dois", "aquele", "1" em resposta a uma pergunta). O que está nela já foi atendido: não repita.
+<conversa_anterior> só serve para entender a que as mensagens novas se referem ("o outro", "os dois", "aquele", "quero" ou "1" em resposta a uma pergunta). O que está nela já foi atendido: não repita, a não ser que a pessoa reclame que faltou.
 
 situacao de cada orçamento: "em montagem" espera a confirmação; "já gerado" já virou PDF e está ali para ser mudado ou copiado. Sem dizer qual, a pessoa fala dos que estão em montagem; se não há nenhum, do já gerado.
 
@@ -105,11 +106,13 @@ ${REGRA_CONTEUDO}
 
 intencao:
 - "alterar": a pessoa quer mudar, incluir, tirar ou completar algo, quer outra versão de um orçamento que existe, ou está respondendo a uma pergunta ou ao que faltava, como um preço ou o nome do cliente.
-- "confirmar": a pessoa só manda gerar o que está em montagem ("pode mandar", "tá certo", "isso mesmo", "gera os dois"). Em confirmados vão os números, se ela escolheu alguns; para todos, lista vazia.
+- "confirmar": a pessoa só manda gerar o que está em montagem ("pode mandar", "tá certo", "isso mesmo", "gera os dois"), ou aceita refazer o orçamento de oferta_refazer. Em confirmados vão os números, se ela escolheu alguns; para todos, e ao refazer, lista vazia.
 - "novo_orcamento": a mensagem descreve outro trabalho, com itens próprios, sem aproveitar os orçamentos atuais. Um pedido completo, com cliente, serviços e preços, também é "novo_orcamento" quando todos os orçamentos atuais são "já gerado", mesmo que o cliente e os itens sejam os mesmos: a pessoa está começando de novo.
-- "outro": nada disso, como um agradecimento, um cumprimento ou uma dúvida. O recado responde. Também é "outro" quando a pessoa só fala da aparência do PDF, com o recado null se as mudanças foram para modelo.
+- "outro": nada disso, como um agradecimento, um cumprimento ou uma dúvida. O recado responde. Também é "outro" quando falta um dado para fazer a mudança e você só vai perguntar, sem nenhuma operação, e quando a pessoa só fala da aparência do PDF, com o recado null se as mudanças foram para modelo.
+Antes de escolher "alterar", confira: se todos os orçamentos são "já gerado" e a mensagem traz, nas palavras da pessoa, o cliente e os serviços com os preços, é "novo_orcamento", ainda que repita um pedido da conversa anterior, peça mais de um orçamento ou conserte algo que saiu errado.
 As operações só existem em "alterar" e confirmados só em "confirmar"; nas outras intenções as listas ficam vazias.
-Se a pessoa manda gerar mais orçamentos do que existem ("gera os dois" com um só em montagem), não é "confirmar": use "alterar", crie o que falta quando a conversa anterior deixa claro qual é, ou pergunte. Responder "sim" ou um número a uma pergunta é "alterar", não "confirmar", a não ser que a pessoa também mande gerar.
+Se a pessoa manda gerar mais orçamentos do que existem ("gera os dois" com um só em montagem), não é "confirmar": use "alterar", crie o que falta quando a conversa anterior deixa claro qual é, ou pergunte. Responder "sim" ou um número a uma pergunta é "alterar", não "confirmar", a não ser que a pessoa também mande gerar ou que a pergunta tenha sido se pode gerar ou refazer.
+Quando a pessoa cola de volta um resumo que o FechaDin mandou (começa com "Orçamento para" e tem os itens numerados e o total), ela fala daquele orçamento e só dele: não mexa nos outros nem crie um novo, e cumpra o que ela pediu junto.
 
 Outra versão:
 - "Faz o outro sem a pintura", "faz também com a pintura", "agora um igual pra Bia" pedem copiar_orcamento e depois as operações na cópia. O original fica como está.
@@ -240,8 +243,8 @@ export const PROMPTS_IA: Record<TarefaIa, { versao: number; texto: string }> = {
     [TarefaIa.CORRECAO_TEXTO]: { versao: 1, texto: CORRECAO },
     [TarefaIa.TRANSCRICAO]: { versao: 1, texto: TRANSCRICAO },
     [TarefaIa.CLASSIFICACAO_IMAGEM]: { versao: 1, texto: CLASSIFICACAO },
-    [TarefaIa.EXTRACAO_ORCAMENTO]: { versao: 6, texto: EXTRACAO },
-    [TarefaIa.EDICAO_ORCAMENTO]: { versao: 8, texto: EDICAO },
+    [TarefaIa.EXTRACAO_ORCAMENTO]: { versao: 7, texto: EXTRACAO },
+    [TarefaIa.EDICAO_ORCAMENTO]: { versao: 9, texto: EDICAO },
     [TarefaIa.REDACAO_POST]: { versao: 1, texto: REDACAO_POST },
     [TarefaIa.REVISAO_POST]: { versao: 1, texto: REVISAO_POST },
 };

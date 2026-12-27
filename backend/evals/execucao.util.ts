@@ -39,6 +39,8 @@ const MODELO_PADRAO: EntradaIaUtil.ModeloDescrito = {
     campos_visiveis: CAMPOS_VISIVEIS_PADRAO,
     formato_envio: FormatoPdf.CELULAR,
     tem_logo: false,
+    cor_logo: null,
+    cor_anterior: null,
 };
 
 export type Cambio = Awaited<ReturnType<typeof CambioUtil.buscarAtual>>;
@@ -125,8 +127,9 @@ export const montarTexto = (caso: Caso): string => {
     }));
 
     const modelo = EntradaIaUtil.montarModelo(
-        MODELO_PADRAO,
+        { ...MODELO_PADRAO, ...caso.modelo_atual },
         caso.proposta_modelo && { dados: caso.proposta_modelo, nomes_cores: {} },
+        caso.oferta_refazer,
     );
 
     if (caso.tarefa === "extracao_orcamento") {

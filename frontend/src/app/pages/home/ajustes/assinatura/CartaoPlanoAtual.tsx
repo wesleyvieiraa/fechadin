@@ -9,6 +9,7 @@ import styles from "../../../../styles/CartaoPlanoAtual.module.css";
 import { extrairMensagemErro } from "../../../../utils/alerts";
 import * as AssinaturaUtils from "./AssinaturaUtils";
 import BarraUso from "./BarraUso";
+import CartaoCobranca from "./CartaoCobranca";
 
 type PropsCartaoPlanoAtual = {
     assinatura: Assinatura;
@@ -46,6 +47,8 @@ export default function CartaoPlanoAtual({ assinatura, proximaFatura, agora, aoC
                     {AssinaturaUtils.formatarVencimento(proximaFatura.vencimento)}.
                 </p>
             ) : null}
+
+            {assinatura.renova && !cortesia ? <CartaoCobranca assinatura={assinatura} agora={agora} /> : null}
 
             {AssinaturaUtils.montarUsos(assinatura).map((uso) => (
                 <BarraUso key={uso.rotulo} {...uso} />

@@ -1,0 +1,118 @@
+.corpo,
+.formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.formas {
+    display: flex;
+    padding: 4px;
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-fundo);
+}
+
+.formas button {
+    flex: 1;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+    transition:
+        color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.formas button:hover {
+    color: var(--cor-texto);
+}
+
+.formas button:active {
+    background-color: var(--cor-borda);
+}
+
+.formas button[aria-pressed="true"] {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-folha);
+}
+
+.pix {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espaco-3);
+    text-align: center;
+}
+
+/* O leitor do banco precisa do fundo branco, também no tema escuro. */
+.qrCode {
+    padding: var(--espaco-2);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: #fff;
+}
+
+.codigo {
+    align-self: stretch;
+    max-height: 72px;
+    padding: var(--espaco-3);
+    overflow-y: auto;
+    border-radius: var(--raio-campo);
+    font-size: 13px;
+    text-align: left;
+    overflow-wrap: anywhere;
+    background-color: var(--cor-fundo);
+    user-select: all;
+}
+
+.copiar {
+    align-self: stretch;
+}
+
+.espera {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.linhaDupla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--espaco-4) var(--espaco-3);
+}
+
+.subtitulo {
+    margin-top: var(--espaco-1);
+    font-size: 17px;
+}
+
+.nota {
+    display: flex;
+    gap: var(--espaco-2);
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.nota svg {
+    flex-shrink: 0;
+    margin-top: 3px;
+}
+
+.salvo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2);
+    padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.boleto {
+    align-self: center;
+}

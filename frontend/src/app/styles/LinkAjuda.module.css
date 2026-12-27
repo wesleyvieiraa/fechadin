@@ -1,0 +1,45 @@
+.link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espaco-2);
+    min-height: 44px;
+    padding: 0 var(--espaco-3);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    transition: background-color var(--duracao-media) ease;
+}
+
+.link svg {
+    flex-shrink: 0;
+    transition: transform var(--duracao-media) var(--curva-saida);
+}
+
+.link:hover {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie-suave);
+}
+
+.link:active {
+    background-color: var(--cor-selecionado);
+}
+
+.link:active svg {
+    transform: scale(0.88);
+}
+
+.aviso {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--cor-destaque);
+}
+
+@media (min-width: 768px) {
+    .link {
+        display: none;
+    }
+}

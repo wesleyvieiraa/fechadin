@@ -25,6 +25,7 @@ Componentes reutilizáveis da plataforma. O visual segue o `frontend/DESIGN.md`.
 | `CampoCor`            | Cores prontas, cor do logo e seletor livre; `rotulo`, `cores`, `rotuloSemCor` (opção que guarda `null`), `disabled`           |
 | `CampoLogo`           | Envia e tira o logo na hora; `aoMudar` recebe a cor sugerida                                                                  |
 | `BotaoTema`           | Alterna tema claro e escuro (`utils/tema.ts`)                                                                                 |
+| `BotaoInstalar`       | Instala o PWA; só o ícone no celular. Some sem ter o que instalar; `ModalInstalar` traz os passos do iPhone e do Safari       |
 | `Aviso`               | Mensagem em bloco; `variante`: `neutro`, `sucesso`, `alerta`, `erro`                                                          |
 | `Carregando`          | Espera de página                                                                                                              |
 | `ErroCarregamento`    | Cartão de falha ao buscar dados, com "Tentar novamente"; `titulo` e `mensagem` opcionais                                      |

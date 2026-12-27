@@ -9,6 +9,7 @@ const chavesAssinatura = {
     detalhe: () => [...chavesAssinatura.todos, "detalhe"] as const,
     planos: () => [...chavesAssinatura.todos, "planos"] as const,
     faturas: (filtros: FiltrosFaturas) => [...chavesAssinatura.todos, "faturas", filtros] as const,
+    pix: (faturaId: string) => [...chavesAssinatura.todos, "pix", faturaId] as const,
     troca: (dados: DadosEscolhaPlano) => [...chavesAssinatura.todos, "troca", dados] as const,
 };
 
@@ -51,6 +52,16 @@ export const useSimulacaoTroca = (dados: DadosEscolhaPlano) => {
     });
 };
 
+/** O código muda quando a cobrança muda: não reaproveita o de outra abertura. */
+export const usePixFatura = (faturaId: string) => {
+    return useQuery({
+        queryKey: chavesAssinatura.pix(faturaId),
+        queryFn: () => AssinaturaCrud.getPix(faturaId),
+        gcTime: 0,
+        retry: false,
+    });
+};
+
 /** Termina depois que a tela já está com os dados novos. */
 const useMudanca = <Dados, Retorno>(mutationFn: (dados: Dados) => Promise<Retorno>) => {
     const queryClient = useQueryClient();
@@ -64,6 +75,12 @@ export const useConsultarCupom = () => useMutation({ mutationFn: AssinaturaCrud.
 export const useContratarPlano = () => useMudanca(AssinaturaCrud.contratar);
 
 export const useTrocarPlano = () => useMudanca(AssinaturaCrud.trocar);
+
+export const usePagarComCartao = () => useMudanca(AssinaturaCrud.pagarComCartao);
+
+export const useSalvarCartao = () => useMudanca(AssinaturaCrud.salvarCartao);
+
+export const useRemoverCartao = () => useMudanca(() => AssinaturaCrud.destroyCartao());
 
 export const useCancelarAssinatura = () => useMudanca(() => AssinaturaCrud.cancelar());
 

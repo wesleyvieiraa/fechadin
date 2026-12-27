@@ -28,7 +28,7 @@ const PASSOS = [
     {
         titulo: "Confira o resumo",
         texto: "Em segundos chega o resumo com cliente, itens, preços e total. Se faltar um valor, ele pergunta em vez de inventar. Os totais são calculados pelo sistema.",
-        exemplo: '"Confere? Responda 1 para gerar ou diga o que mudar."',
+        exemplo: '"Posso gerar o PDF? Se quiser mudar algo, é só me falar."',
     },
     {
         titulo: "Receba o PDF e o link",

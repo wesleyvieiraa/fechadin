@@ -1,11 +1,14 @@
 import type {
     Assinatura,
+    DadosCartao,
     DadosConsultaCupom,
     DadosContratacao,
     DadosEscolhaPlano,
     Fatura,
     FiltrosFaturas,
+    PagamentoCartao,
     PaginaResultado,
+    PixFatura,
     PlanoPublico,
     PreviaCupom,
     SimulacaoTroca,
@@ -42,6 +45,32 @@ export const getSimulacaoTroca = async (dados: DadosEscolhaPlano) => {
 
 export const consultarCupom = async (dados: DadosConsultaCupom) => {
     const resposta = await api.post<PreviaCupom>("/assinatura/consultar-cupom", dados);
+
+    return resposta.data;
+};
+
+export const getPix = async (faturaId: string) => {
+    const resposta = await api.get<PixFatura>(`/assinatura/faturas/${faturaId}/pix`);
+
+    return resposta.data;
+};
+
+/** Sem `cartao`, cobra no que está salvo. */
+export const pagarComCartao = async ({ fatura_id, cartao }: { fatura_id: string; cartao: DadosCartao | null }) => {
+    const url = `/assinatura/faturas/${fatura_id}/${cartao ? "pagar-com-cartao" : "pagar-com-cartao-salvo"}`;
+    const resposta = await api.post<PagamentoCartao>(url, cartao ?? undefined);
+
+    return resposta.data;
+};
+
+export const salvarCartao = async (cartao: DadosCartao) => {
+    const resposta = await api.post<Assinatura>("/assinatura/cartao", cartao);
+
+    return resposta.data;
+};
+
+export const destroyCartao = async () => {
+    const resposta = await api.delete<Assinatura>("/assinatura/cartao");
 
     return resposta.data;
 };

@@ -70,6 +70,11 @@ export const assinaturas = pgTable(
         provedor_cliente_id: text(),
         /** Cobrança recorrente em vigor; vazio quando nada será cobrado de novo. */
         provedor_assinatura_id: text(),
+        /** Token do cartão no provedor, cifrado; o número nunca é gravado. */
+        provedor_cartao_token: text(),
+        cartao_bandeira: text(),
+        /** Últimos quatro dígitos. */
+        cartao_final: text(),
         ...colunasTempo,
     },
     (tabela) => [

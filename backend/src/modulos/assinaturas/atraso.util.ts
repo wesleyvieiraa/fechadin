@@ -68,6 +68,19 @@ const encerrarFaturasVencidas = async (
     return AssinaturaUtil.atualizar(transacao, encerrada.id, AssinaturaUtil.SEM_MUDANCA);
 };
 
+/** O débito no cartão sai durante o dia do vencimento: até ele terminar, não há atraso. */
+const esperaDebito = (
+    { provedor_cartao_token, provedor_assinatura_id }: AssinaturaUtil.AssinaturaEmpresa,
+    fimAcesso: Date,
+    hoje: string,
+): boolean => {
+    return (
+        provedor_cartao_token !== null &&
+        provedor_assinatura_id !== null &&
+        RenovacaoUtil.obterProximoVencimento(fimAcesso) === hoje
+    );
+};
+
 /** Aplica a mudança marcada, o atraso, o bloqueio ou o fim do cancelamento; devolve o aviso a mandar. */
 export const verificar = async (
     transacao: Transacao,
@@ -99,6 +112,10 @@ export const verificar = async (
     if (assinatura.cancelada_em || assinatura.cortesia) {
         await AssinaturaUtil.mudarParaGratuito(transacao, assinatura);
 
+        return null;
+    }
+
+    if (esperaDebito(assinatura, fimAcesso, extrairDiaBrasilia(agora))) {
         return null;
     }
 

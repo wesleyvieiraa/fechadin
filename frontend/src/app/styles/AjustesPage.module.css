@@ -7,6 +7,13 @@
     margin: 0 auto;
 }
 
+.cabecalho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
 .pagina h1 {
     font-size: 26px;
 }

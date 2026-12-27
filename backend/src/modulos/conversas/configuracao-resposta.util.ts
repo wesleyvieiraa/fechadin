@@ -56,6 +56,8 @@ const CORES: Record<string, string> = {
 
 const MINUSCULAS_CIDADE = ["de", "da", "do", "das", "dos", "e"];
 
+const aceitaSugestao = (texto: string) => ComandoUtil.identificar(texto) === "confirmar";
+
 const invalidar = (motivo: string): Resposta => ({ tipo: "invalida", motivo });
 
 const interpretarCor: Interpretador = (texto, limpo, { cor_sugerida }) => {
@@ -67,7 +69,7 @@ const interpretarCor: Interpretador = (texto, limpo, { cor_sugerida }) => {
         return { tipo: "valor", valor };
     }
 
-    if (limpo === "1" && cor_sugerida) {
+    if (cor_sugerida && aceitaSugestao(texto)) {
         return { tipo: "sugestao" };
     }
 
@@ -86,8 +88,8 @@ const interpretarDocumento: Interpretador = (_texto, limpo) => {
     return /^\d{9,16}$/.test(documento) && !/[a-z]{3}/.test(limpo) ? invalidar("Confira o CPF ou CNPJ.") : null;
 };
 
-const interpretarTelefone: Interpretador = (texto, limpo) => {
-    if (limpo === "1") {
+const interpretarTelefone: Interpretador = (texto) => {
+    if (aceitaSugestao(texto)) {
         return { tipo: "sugestao" };
     }
 
@@ -101,8 +103,8 @@ const interpretarTelefone: Interpretador = (texto, limpo) => {
     return data ? { tipo: "valor", valor: data } : invalidar("Informe o telefone com DDD.");
 };
 
-const interpretarEmail: Interpretador = (texto, limpo) => {
-    if (limpo === "1") {
+const interpretarEmail: Interpretador = (texto) => {
+    if (aceitaSugestao(texto)) {
         return { tipo: "sugestao" };
     }
 

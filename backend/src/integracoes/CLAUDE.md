@@ -72,7 +72,11 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 
 ## Pagamentos (`ProvedorPagamento`)
 
-`salvarCliente`, `criarAssinatura`, `atualizarAssinatura` e `cancelarAssinatura` (devolvem ou encerram também as cobranças em aberto), `criarCobranca`, `cancelarCobranca` e `webhook` (`conferir` o token e `interpretar` o aviso, que devolve `EventoPagamento` ou `null`). `referencia` é sempre o `empresa_id`. `pagamentos.fabrica.ts` escolhe o adapter por `PAGAMENTO_GATEWAY`; o `simulado` (`pagamentos.falso.ts`) serve aos testes. Falha do provedor vira `ErroPagamento` (502), com o detalhe só no log. Localhost usa o sandbox do Asaas com chave separada. O banco do sistema decide o que a empresa pode fazer; o Asaas só cobra.
+`salvarCliente`, `criarAssinatura`, `atualizarAssinatura` e `cancelarAssinatura` (devolvem ou encerram também as cobranças em aberto), `tokenizarCartao`, `definirCartaoAssinatura`, `removerCartaoAssinatura`, `criarCobranca`, `pagarComCartao`, `buscarPix`, `cancelarCobranca` e `webhook` (`conferir` o token e `interpretar` o aviso, que devolve `EventoPagamento` ou `null`). `referencia` é sempre o `empresa_id`. `pagamentos.fabrica.ts` escolhe o adapter por `PAGAMENTO_GATEWAY`; o `simulado` (`pagamentos.falso.ts`) serve aos testes. Falha do provedor vira `ErroPagamento` (502), com o detalhe só no log. Localhost usa o sandbox do Asaas com chave separada. O banco do sistema decide o que a empresa pode fazer; o Asaas só cobra.
+
+- **Cartão:** o número só existe na requisição que o troca por um token. Não o ponha em log, fila, rascunho nem mensagem de erro. Cartão recusado é `ErroCartao` (422); o Asaas responde o mesmo 400 para cartão negado e cobrança já paga, então `pagarComCartao` confere o estado da cobrança antes de dizer que recusou.
+- O Asaas só aceita o cartão em assinatura que já é do tipo `CREDIT_CARD`: `definirCartaoAssinatura` muda o tipo antes e volta atrás se o cartão falhar.
+- **Pix:** o QR Code só sai com uma chave Pix cadastrada na conta do Asaas, no sandbox também; sem ela, a API responde 400.
 
 ## Armazenamento (`ArmazenamentoUtil`)
 

@@ -46,7 +46,7 @@ export const conversas = pgTable(
         orcamento_ids: uuid().array().notNull().default([]),
         /** Configuração inicial em andamento; vazio antes de começar e depois de terminar. */
         configuracao: jsonb().$type<ConfiguracaoConversa>(),
-        /** O que "1" confirma na etapa `aguardando_modelo`; vazio nas outras. */
+        /** O que o "sim" confirma na etapa `aguardando_modelo`; numa pergunta aberta, a oferta que continua valendo. */
         pendencia_modelo: jsonb().$type<PendenciaModelo>(),
         ultima_mensagem_em: timestamp({ withTimezone: true }),
         ...colunasTempo,

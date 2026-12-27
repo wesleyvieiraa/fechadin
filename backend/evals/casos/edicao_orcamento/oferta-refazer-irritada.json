@@ -1,0 +1,66 @@
+{
+    "id": "oferta-refazer-irritada",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "Quem repete o pedido, irritado, aceita a oferta de refazer.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "12x com taxa",
+            "validade_dias": 15,
+            "observacoes": "",
+            "ja_gerado": true
+        }
+    ],
+    "oferta_refazer": 2,
+    "modelo_atual": {
+        "cor_principal": "#8b1e1e",
+        "cor_logo": "#b08d57",
+        "cor_anterior": "#2f3e46",
+        "tem_logo": true
+    },
+    "historico": [
+        {
+            "autor": "fechadin",
+            "texto": "Pronto, salvei. Seus próximos orçamentos já saem assim.\n\nQuer que eu refaça o orçamento Nº 0002 com o modelo novo? O link anterior deixa de valer."
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "EU JÁ DISSE QUE É PARA MUDAR!",
+            "midias": []
+        },
+        {
+            "texto": "Pode gerar, por favor!",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "confirmar",
+        "orcamentos": [],
+        "modelo": {
+            "proposta": "confirma"
+        }
+    }
+}

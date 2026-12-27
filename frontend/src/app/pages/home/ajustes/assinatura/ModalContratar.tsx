@@ -107,7 +107,7 @@ export default function ModalContratar({ assinatura, plano, ciclo, aoFechar }: P
                 <p>
                     {emTeste
                         ? `Seu teste continua até ${formatarDia(acesso_ate)}. A primeira fatura vence no dia seguinte.`
-                        : "A fatura sai agora, com Pix, boleto ou cartão. O plano começa quando o pagamento cair."}
+                        : "A fatura sai agora, com Pix, cartão ou boleto. O plano começa quando o pagamento cair."}
                 </p>
                 <CampoTexto
                     controle={formulario.control}

@@ -22,6 +22,7 @@ const criarAssinatura = (mudancas: Partial<Assinatura> = {}): Assinatura => ({
     bloqueio_em: null,
     renova: true,
     cancelada_em: null,
+    cartao: null,
     cortesia: false,
     bloqueio_manual: false,
     mudanca: null,
@@ -110,10 +111,32 @@ describe("separarFaturas", () => {
         const proxima = criarFatura({ vencimento: "2026-12-20" });
         const pacote = criarFatura({ tipo: "pacote_extra", vencimento: "2027-12-16" });
 
-        expect(AssinaturaUtils.separarFaturas([proxima, pacote, distante], AGORA)).toEqual({
+        expect(AssinaturaUtils.separarFaturas([proxima, pacote, distante], AGORA, null)).toEqual({
             a_pagar: [proxima, pacote],
             proxima: distante,
         });
+    });
+
+    it("com cartão salvo, espera o dia do débito passar", () => {
+        const cartao = { bandeira: "VISA", final: "2220" };
+        const hoje = criarFatura({ vencimento: "2026-12-16" });
+        const vencida = criarFatura({ vencimento: "2026-12-15" });
+
+        expect(AssinaturaUtils.separarFaturas([hoje], AGORA, cartao)).toEqual({ a_pagar: [], proxima: hoje });
+        expect(AssinaturaUtils.separarFaturas([vencida], AGORA, cartao)).toEqual({
+            a_pagar: [vencida],
+            proxima: null,
+        });
+    });
+});
+
+describe("descreverCartao", () => {
+    it.each([
+        ["VISA", "Visa final 2220"],
+        ["UNKNOWN", "cartão final 2220"],
+        ["", "cartão final 2220"],
+    ])("%s", (bandeira, texto) => {
+        expect(AssinaturaUtils.descreverCartao({ bandeira, final: "2220" })).toBe(texto);
     });
 });
 

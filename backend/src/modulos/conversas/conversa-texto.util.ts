@@ -16,6 +16,9 @@ const LIMITE_FALA = 400;
 
 export const RECEBIDO = "Recebi! Montando seu orçamento...";
 
+/** No lugar do anterior quando já há orçamento gerado: a mensagem pode ser só um ajuste ou uma dúvida. */
+export const RECEBIDO_AJUSTE = "Recebi! Só um instante.";
+
 export const AJUDA =
     "Me conte o serviço que eu monto o orçamento: cliente, itens, medidas e valores. Pode ser texto, áudio, foto, PDF ou link. Quando terminar, mande *pronto*.";
 
@@ -28,6 +31,9 @@ export const FALHA =
 export const FALHA_PDF = `Tive um problema para gerar o PDF. Seu orçamento está salvo: abra em ${env.APP_URL} e peça o PDF de novo.`;
 
 export const RASCUNHO_DESCARTADO = "Certo, descartei. Quando quiser, mande outro orçamento.";
+
+export const O_QUE_MUDAR =
+    "Tudo bem, ainda não gerei. O que você quer mudar? Se não precisar mais, mande *cancelar* que eu descarto.";
 
 export const DISPONIVEL = "Certo! Para mudar algo ou fazer outro orçamento, é só dizer.";
 
@@ -176,15 +182,18 @@ const montarResumoVarios = (abertos: RascunhoConversa[]): string[] => {
     ];
 };
 
+/** Termina o que foi dito sem repetir o resumo, que a pessoa já recebeu. */
+export const PEDIR_CONFIRMACAO = "Posso gerar o PDF? Se quiser mudar algo, é só me falar.";
+
 const montarConfirmacao = (abertos: RascunhoConversa[]): string => {
     if (abertos.length === 1) {
-        return "Confere? Responda *1* para gerar ou diga o que mudar.";
+        return PEDIR_CONFIRMACAO;
     }
 
     const novos = abertos.filter(({ orcamento_id }) => orcamento_id === null).length;
     const cota = novos > 1 ? `Cada um sai no seu PDF e os ${novos} contam no seu plano.\n` : "";
 
-    return `${cota}Confere? Responda *1* para gerar os ${abertos.length} ou diga o que mudar. Para gerar só um, mande por exemplo *só o ${abertos.length}*.`;
+    return `${cota}Posso gerar os ${abertos.length}? Se quiser só um ou mudar algo, é só me falar.`;
 };
 
 /** Resumo dos rascunhos completos. Termina na `pergunta`, quando há uma, ou no pedido de confirmação. */
@@ -202,7 +211,7 @@ export const montarRestantes = (abertos: RascunhoConversa[]): string => {
         return `- ${nomear(aberto, i)}: ${total}`;
     });
 
-    return `Ainda não gerei:\n${nomes.join("\n")}\n\nResponda *1* para gerar ou *cancelar* para descartar.`;
+    return `Ainda não gerei:\n${nomes.join("\n")}\n\nQuer que eu gere também? Se não precisar mais, mande *cancelar*.`;
 };
 
 type DadosLegenda = { numero: number; cliente_nome: string; total_centavos: number; link: string | null };

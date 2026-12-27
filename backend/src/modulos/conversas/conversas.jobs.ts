@@ -20,6 +20,8 @@ import type { Recebida } from "./recebimento.util";
 export const JOB_PROCESSAR_CONVERSA = "conversa.processar";
 export const JOB_MONTAR_ORCAMENTO = "orcamento.montar";
 
+/** Silêncio esperado depois de uma resposta curta, no lugar do agrupamento, quando ele é maior. */
+const ESPERA_RESPOSTA_SEGUNDOS = 8;
 const ESPERA_MS = 3000;
 /** Cerca de 5 minutos; depois disso a conversa segue sem as mídias que faltam. */
 const MAXIMO_ESPERAS = 100;
@@ -53,14 +55,15 @@ export const enfileirarRecebida = async (recebida: Recebida) => {
         return enfileirarContinuarCadastro(wa_id, message_id, texto);
     }
 
-    const { mensagem_id, midia_ids, imediata } = recebida;
+    const { mensagem_id, midia_ids, imediata, resposta_curta } = recebida;
     const { agrupamento_segundos } = await ConfiguracaoUtil.buscar(db);
+    const espera = resposta_curta ? Math.min(ESPERA_RESPOSTA_SEGUNDOS, agrupamento_segundos) : agrupamento_segundos;
 
     for (const midiaId of midia_ids) {
         await MidiasJobs.enfileirarExtracao(midiaId);
     }
 
-    await enfileirarConversa({ mensagem_id, imediata, esperas: 0 }, imediata ? 0 : agrupamento_segundos * 1000);
+    await enfileirarConversa({ mensagem_id, imediata, esperas: 0 }, imediata ? 0 : espera * 1000);
 };
 
 /** Passa a conversa para a fila `ia` quando não chegou mensagem depois e as mídias já foram lidas. */
@@ -106,7 +109,7 @@ const responder = async (conversa: typeof conversas.$inferSelect) => {
         await MensagemUtil.gravarSaida(db, {
             conversa_id: conversa.id,
             chave_envio: `${ultima.id}-recebido`,
-            texto: ConversaTextoUtil.RECEBIDO,
+            texto: conversa.orcamento_ids.length > 0 ? ConversaTextoUtil.RECEBIDO_AJUSTE : ConversaTextoUtil.RECEBIDO,
         });
         await despacharSaidas(conversa.id, conversa.empresa_id);
     }

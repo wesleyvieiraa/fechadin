@@ -36,7 +36,7 @@ const STATUS_SEM_ACESSO: StatusAssinatura[] = [StatusAssinatura.BLOQUEADA, Statu
 export type Recebida =
     | { sem_acesso: MotivoSemAcesso; wa_id: string }
     | { cadastro: { wa_id: string; message_id: string; texto: string } }
-    | { mensagem_id: string; midia_ids: string[]; imediata: boolean };
+    | { mensagem_id: string; midia_ids: string[]; imediata: boolean; resposta_curta: boolean };
 
 /** Lança 400 quando o corpo não é JSON. */
 export const converterJson = (corpo: Buffer): unknown => {
@@ -151,6 +151,7 @@ const buscarExistente = async (empresaId: string, messageId: string): Promise<Re
         mensagem_id: mensagem.id,
         midia_ids: pendentes.map(({ id }) => id),
         imediata: ehImediata(mensagem.texto, pendentes.length > 0 ? "outra" : null, mensagem),
+        resposta_curta: pendentes.length === 0 && ComandoUtil.ehRespostaCurta(mensagem.texto, mensagem.etapa),
     };
 };
 
@@ -231,6 +232,7 @@ export const receber = async (recebida: MensagemRecebida): Promise<Recebida | nu
             mensagem_id: mensagem.id,
             midia_ids: novasMidias.map(({ id }) => id!),
             imediata: ehImediata(texto, identificarMidia(recebida), conversa),
+            resposta_curta: novasMidias.length === 0 && ComandoUtil.ehRespostaCurta(texto, conversa.etapa),
         };
     });
 };

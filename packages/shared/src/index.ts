@@ -1,5 +1,6 @@
 export * from "./assinatura";
 export * from "./blog";
+export * from "./cartao";
 export * from "./cores";
 export * from "./cota";
 export * from "./cupom";
@@ -57,6 +58,7 @@ export * from "./esquemas/auditoria";
 export * from "./esquemas/autenticacao";
 export * from "./esquemas/blog";
 export * from "./esquemas/cadastro";
+export * from "./esquemas/cartao";
 export * from "./esquemas/gerador-orcamento";
 export * from "./esquemas/cliente";
 export * from "./esquemas/configuracao";

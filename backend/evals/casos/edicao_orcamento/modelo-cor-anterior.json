@@ -1,0 +1,60 @@
+{
+    "id": "modelo-cor-anterior",
+    "tarefa": "edicao_orcamento",
+    "ramo": "estética",
+    "objetivo": "\"Cor anterior\" usa a cor informada em modelo_atual, sem perguntar.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Joana Reis",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Botox",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 85000
+                },
+                {
+                    "descricao": "Limpeza de pele",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 18000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "12x com taxa",
+            "validade_dias": 15,
+            "observacoes": "",
+            "ja_gerado": true
+        }
+    ],
+    "modelo_atual": {
+        "cor_principal": "#8b1e1e",
+        "cor_logo": "#b08d57",
+        "cor_anterior": "#2f3e46",
+        "tem_logo": true
+    },
+    "mensagens": [
+        {
+            "texto": "volta pra cor anterior",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "outro",
+        "orcamentos": [],
+        "modelo": {
+            "mudancas": [
+                {
+                    "campo": "cor_principal",
+                    "valor": "#2f3e46"
+                }
+            ]
+        }
+    }
+}

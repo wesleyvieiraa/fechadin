@@ -20,6 +20,7 @@ import PassoMarca from "../../assistente/PassoMarca";
 import * as AjustesUtils from "./AjustesUtils";
 import AssinaturaAjustes from "./assinatura/AssinaturaAjustes";
 import EditorModelo from "./EditorModelo";
+import LinkAjuda from "./LinkAjuda";
 import PrivacidadeAjustes from "./PrivacidadeAjustes";
 import SecaoAjustes from "./SecaoAjustes";
 
@@ -58,7 +59,10 @@ export default function AjustesPage({ usuario }: { usuario: UsuarioLogado }) {
                 index
                 element={
                     <div className={styles.pagina}>
-                        <h1 className="ds-entrada">Ajustes</h1>
+                        <div className={`${styles.cabecalho} ds-entrada`}>
+                            <h1>Ajustes</h1>
+                            <LinkAjuda />
+                        </div>
                         <EditorModelo empresa={empresa} template={template} />
                         <SecaoAjustes
                             titulo="Dados da empresa"

@@ -44,12 +44,10 @@
     transition: background-color var(--duracao-media) ease;
 }
 
+/* No celular, a ajuda abre pelos ajustes. */
 .ajuda {
-    position: relative;
-    display: inline-flex;
+    display: none;
     align-items: center;
-    justify-content: center;
-    min-width: 44px;
     min-height: 44px;
     border-radius: var(--raio-item);
     font-weight: 600;
@@ -62,23 +60,19 @@
     color: var(--cor-primaria);
 }
 
-.rotuloAjuda {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-}
-
-.aviso {
-    position: absolute;
-    top: 8px;
-    right: 8px;
+.aviso,
+.avisoAjustes {
     width: 10px;
     height: 10px;
     border: 2px solid var(--cor-superficie);
     border-radius: 50%;
     background-color: var(--cor-destaque);
+}
+
+.avisoAjustes {
+    position: absolute;
+    top: 6px;
+    left: calc(50% + 8px);
 }
 
 .sair svg,
@@ -126,6 +120,7 @@
 }
 
 .item {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -209,22 +204,18 @@
     }
 
     .ajuda {
+        display: inline-flex;
         flex: 1 0 100%;
-        justify-content: flex-start;
         gap: 10px;
         padding: 0 var(--espaco-3);
     }
 
-    .rotuloAjuda {
-        position: static;
-        width: auto;
-        height: auto;
-        clip-path: none;
+    .aviso {
+        margin-left: auto;
     }
 
-    .aviso {
-        position: static;
-        margin-left: auto;
+    .avisoAjustes {
+        display: none;
     }
 
     .ajuda.ativo {

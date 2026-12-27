@@ -27,6 +27,8 @@ const CASO_EXTRACAO: CasoExtracao = {
     objetivo: "teste",
     historico: [],
     proposta_modelo: null,
+    oferta_refazer: null,
+    modelo_atual: {},
     mensagens: [{ texto: "Pintura de 35 m² a 28,90 para a Ana, 10% de desconto", midias: [] }],
     esperado: {
         tem_pedido: true,
@@ -152,6 +154,8 @@ describe("compararEdicao", () => {
         objetivo: "teste",
         historico: [],
         proposta_modelo: null,
+        oferta_refazer: null,
+        modelo_atual: {},
         mensagens: [{ texto: "muda a pintura pra 30", midias: [] }],
         orcamentos_atuais: [
             {

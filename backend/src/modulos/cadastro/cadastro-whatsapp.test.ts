@@ -251,7 +251,7 @@ describe("configuração inicial na conversa", () => {
 
         await receber({ texto: "", midia: { tipo: "imagem", mime: "image/png", conteudo: logo.toString("base64") } });
 
-        expect((await processarConversa()).textos.join()).toMatch(/Logo guardado[^]*responda \*1\* para usar/);
+        expect((await processarConversa()).textos.join()).toMatch(/Logo guardado[^]*no seu logo, posso usar essa\?/);
         expect(await conversar("1")).toContain("CPF ou CNPJ");
         expect(await conversar("111.111.111-11")).toContain("Confira o CPF ou CNPJ.");
         expect(await conversar("529.982.247-25")).toContain("Qual telefone");

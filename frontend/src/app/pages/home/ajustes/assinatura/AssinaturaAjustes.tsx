@@ -1,3 +1,4 @@
+import type { Fatura } from "@fechadin/shared";
 import { useState } from "react";
 
 import Carregando from "../../../../components/Carregando";
@@ -11,6 +12,7 @@ import EscolhaPlanos from "./EscolhaPlanos";
 import FaturasAPagar from "./FaturasAPagar";
 import ListaFaturas from "./ListaFaturas";
 import ModalCancelar from "./ModalCancelar";
+import ModalPagar from "./ModalPagar";
 import PacoteExtra from "./PacoteExtra";
 
 /** Plano em uso, o que está em aberto, a troca de plano e as faturas. */
@@ -18,6 +20,7 @@ export default function AssinaturaAjustes() {
     const consultaAssinatura = useAssinatura();
     const consultaPlanos = usePlanos();
     const [cancelando, setCancelando] = useState(false);
+    const [faturaAberta, setFaturaAberta] = useState<Fatura | null>(null);
 
     const { data: assinatura } = consultaAssinatura;
     const { data: planos } = consultaPlanos;
@@ -37,14 +40,18 @@ export default function AssinaturaAjustes() {
 
     const agora = new Date();
     const modo = AssinaturaUtils.obterModo(assinatura, agora);
-    const { a_pagar: faturasAPagar, proxima } = AssinaturaUtils.separarFaturas(assinatura.faturas_pendentes, agora);
+    const { a_pagar: faturasAPagar, proxima } = AssinaturaUtils.separarFaturas(
+        assinatura.faturas_pendentes,
+        agora,
+        assinatura.cartao,
+    );
     const temPeriodoPago = !assinatura.cortesia && modo !== AssinaturaUtils.ModoEscolha.CONTRATAR;
 
     return (
         <div className={styles.pagina}>
             <TopoPagina titulo="Plano e faturas" voltar={{ para: "/ajustes", rotulo: "Voltar para os ajustes" }} />
 
-            <FaturasAPagar faturas={faturasAPagar} agora={agora} />
+            <FaturasAPagar faturas={faturasAPagar} agora={agora} aoPagar={setFaturaAberta} />
             <CartaoPlanoAtual
                 assinatura={assinatura}
                 proximaFatura={proxima}
@@ -57,8 +64,11 @@ export default function AssinaturaAjustes() {
             )}
             {temPeriodoPago && assinatura.plano.orcamentos_por_mes !== null ? <PacoteExtra /> : null}
 
-            <ListaFaturas agora={agora} />
+            <ListaFaturas agora={agora} aoPagar={setFaturaAberta} />
 
+            {faturaAberta ? (
+                <ModalPagar assinatura={assinatura} fatura={faturaAberta} aoFechar={() => setFaturaAberta(null)} />
+            ) : null}
             {cancelando ? (
                 <ModalCancelar assinatura={assinatura} agora={agora} aoFechar={() => setCancelando(false)} />
             ) : null}

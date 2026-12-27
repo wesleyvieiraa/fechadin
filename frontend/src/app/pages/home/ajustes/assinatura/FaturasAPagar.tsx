@@ -1,23 +1,25 @@
 import { type Fatura, formatarCentavos } from "@fechadin/shared";
-import { ExternalLink } from "lucide-react";
 
-import LinkBotao from "../../../../components/LinkBotao";
+import Botao from "../../../../components/Botao";
 import styles from "../../../../styles/FaturasAPagar.module.css";
 import * as AssinaturaUtils from "./AssinaturaUtils";
 
-/** Um quadro por fatura, com o botão que abre a página de pagamento; sem nenhuma, não aparece. */
-export default function FaturasAPagar({ faturas, agora }: { faturas: Fatura[]; agora: Date }) {
-    return faturas.map(({ id, descricao, valor_centavos, vencimento, url_pagamento }) => (
-        <section key={id} className={`${styles.fatura} ds-entrada`} aria-label={`Fatura em aberto: ${descricao}`}>
+type PropsFaturasAPagar = { faturas: Fatura[]; agora: Date; aoPagar: (fatura: Fatura) => void };
+
+/** Um quadro por fatura, com o botão que abre o pagamento; sem nenhuma, não aparece. */
+export default function FaturasAPagar({ faturas, agora, aoPagar }: PropsFaturasAPagar) {
+    return faturas.map((fatura) => (
+        <section
+            key={fatura.id}
+            className={`${styles.fatura} ds-entrada`}
+            aria-label={`Fatura em aberto: ${fatura.descricao}`}
+        >
             <div className={styles.texto}>
-                <span>{descricao}</span>
-                <strong>{formatarCentavos(valor_centavos)}</strong>
-                <span>{AssinaturaUtils.descreverVencimento(vencimento, agora)}. Pix, boleto ou cartão.</span>
+                <span>{fatura.descricao}</span>
+                <strong>{formatarCentavos(fatura.valor_centavos)}</strong>
+                <span>{AssinaturaUtils.descreverVencimento(fatura.vencimento, agora)}. Pix, cartão ou boleto.</span>
             </div>
-            <LinkBotao urlExterna={url_pagamento}>
-                Pagar agora
-                <ExternalLink size={18} aria-hidden="true" />
-            </LinkBotao>
+            <Botao onClick={() => aoPagar(fatura)}>Pagar agora</Botao>
         </section>
     ));
 }

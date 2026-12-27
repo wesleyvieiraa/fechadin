@@ -16,6 +16,28 @@ export type Fatura = {
     url_pagamento: string;
 };
 
+/** Cartão salvo no provedor; aqui fica só o que serve para reconhecê-lo. */
+export type CartaoSalvo = {
+    /** Nome que o provedor informa, como "VISA". */
+    bandeira: string;
+    /** Últimos quatro dígitos. */
+    final: string;
+};
+
+export type PixFatura = {
+    /** Código do Pix copia e cola. */
+    codigo: string;
+    /** QR Code em PNG, como data URL. */
+    imagem: string;
+};
+
+/** `em_analise` quando o provedor ainda vai confirmar a compra. */
+export type PagamentoCartao = {
+    situacao: "paga" | "em_analise";
+    /** O cartão ficou salvo para as próximas faturas. */
+    cartao_salvo: boolean;
+};
+
 /** Plano que entra no lugar do atual. */
 export type MudancaPlano = {
     plano_id: string;
@@ -40,6 +62,8 @@ export type Assinatura = {
     /** Há cobrança recorrente contratada. */
     renova: boolean;
     cancelada_em: string | null;
+    /** Cartão que paga as próximas faturas sozinho; `null` quando cada uma é paga à mão. */
+    cartao: CartaoSalvo | null;
     /** Plano pago sem cobrança, dado pelo suporte; com prazo, ele fica em `acesso_ate`. */
     cortesia: boolean;
     /** Bloqueada pelo suporte: pagar não libera. */

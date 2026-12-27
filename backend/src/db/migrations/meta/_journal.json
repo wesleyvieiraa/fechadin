@@ -267,6 +267,27 @@
       "when": 1798324751685,
       "tag": "0037_formato_envio_padrao_a4",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798409844873,
+      "tag": "0038_cor_anterior_do_modelo",
+      "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798410053922,
+      "tag": "0039_cartao_assinatura",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1798410291998,
+      "tag": "0040_ia_prompts_conversa_natural",
+      "breakpoints": true
     }
   ]
 }

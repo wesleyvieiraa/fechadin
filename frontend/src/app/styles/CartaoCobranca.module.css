@@ -1,0 +1,31 @@
+.cobranca {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: var(--espaco-1) var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+}
+
+.acoes {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    margin: 0 calc(var(--espaco-3) * -1);
+}
+
+.cobranca > :nth-child(4) {
+    grid-column: 1 / -1;
+}
+
+@media (min-width: 768px) {
+    .cobranca {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+
+    .acoes {
+        grid-column: auto;
+        margin: 0;
+    }
+}

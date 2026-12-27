@@ -13,9 +13,10 @@ import { db, type Transacao } from "../../db/conexao";
 import { conversas, empresaConfiguracoes, mensagens } from "../../db/schema";
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
 import * as IaUsoUtil from "../../integracoes/ia/ia-uso.util";
-import type { RespostaModelo } from "../../integracoes/ia/ia.tarefas";
+import type { RespostaModelo, SaidaIa } from "../../integracoes/ia/ia.tarefas";
 import * as IaUtil from "../../integracoes/ia/ia.util";
 import { ErroApi } from "../../utils/erros";
+import * as LogoUtil from "../empresas/logo.util";
 import * as OrcamentoArquivoUtil from "../orcamentos/orcamento-arquivo.util";
 import * as OrcamentoUtil from "../orcamentos/orcamento.util";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
@@ -42,12 +43,16 @@ const MAXIMO_TEXTO_LOGO = 100;
 
 const FALA_DE_LOGO = /\blogo(?:tipo|marca)?\b/i;
 
+const FALA_DE_ORCAMENTO = /or[cç]amento/i;
+
 /** Nelas a mensagem costuma responder à última do sistema. */
 const ETAPAS_COM_HISTORICO: EtapaConversa[] = [EtapaConversa.AGUARDANDO_RESPOSTA, EtapaConversa.AGUARDANDO_MODELO];
 
 const ETAPAS_CONFIRMAVEIS: EtapaConversa[] = [EtapaConversa.AGUARDANDO_CONFIRMACAO, EtapaConversa.AGUARDANDO_RESPOSTA];
 
 type Conversa = typeof conversas.$inferSelect;
+
+type RespostaEdicao = SaidaIa<typeof TarefaIa.EDICAO_ORCAMENTO>;
 
 /** A pendência do modelo que não vem aqui é apagada. */
 type Estado = Pick<Conversa, "etapa" | "rascunhos"> & Partial<Pick<Conversa, "pendencia_modelo">>;
@@ -66,14 +71,19 @@ type Falas = { avisos: string[]; pergunta: string | null };
 
 const ESTADO_LIVRE: Estado = { etapa: EtapaConversa.LIVRE, rascunhos: [] };
 
-/** O recado da IA abre a resposta, antes dos avisos do código. */
+/**
+ * O recado da IA abre a resposta, antes dos avisos do código. Recado que termina em pergunta vale como a pergunta,
+ * para a resposta da pessoa ser lida como resposta a ela.
+ */
 const montarFalas = (saida: { recado: string | null; pergunta: string | null }, avisos: string[]): Falas => {
     const recado = ConversaTextoUtil.prepararFala(saida.recado);
+    const pergunta = ConversaTextoUtil.prepararFala(saida.pergunta);
 
-    return {
-        avisos: recado ? [recado, ...avisos] : avisos,
-        pergunta: ConversaTextoUtil.prepararFala(saida.pergunta),
-    };
+    if (!pergunta && recado?.endsWith("?")) {
+        return { avisos, pergunta: recado };
+    }
+
+    return { avisos: recado ? [recado, ...avisos] : avisos, pergunta };
 };
 
 /** Põe em cada item a foto que mostra ele; sem resposta da IA, os rascunhos seguem sem fotos. */
@@ -160,16 +170,60 @@ const orientar = (
     };
 };
 
+/** Resposta ao que não mudou nenhum orçamento: com algo a dizer, não repete o resumo que a pessoa já recebeu. */
+const responderSemMudanca = (conversa: Conversa, falas: Falas): DesfechoOrcamento => {
+    const desfecho = orientar(conversa, falas, null);
+    const partes = [...falas.avisos, falas.pergunta].filter(Boolean);
+    const completos = definirEtapa(conversa.rascunhos) === EtapaConversa.AGUARDANDO_CONFIRMACAO;
+
+    if (conversa.rascunhos.length === 0 || !completos || partes.length === 0) {
+        return desfecho;
+    }
+
+    const final = falas.pergunta ? [] : [ConversaTextoUtil.PEDIR_CONFIRMACAO];
+
+    return { ...desfecho, resposta: [...partes, ...final].join("\n\n") };
+};
+
 const obterProposta = ({ pendencia_modelo }: Conversa): AlteracaoModelo | null => {
     return pendencia_modelo?.tipo === "aplicar" ? pendencia_modelo.alteracao : null;
 };
 
+/** `null` também quando o arquivo do logo não pôde ser lido. */
+const buscarCorLogo = async (logoChave: string | null): Promise<string | null> => {
+    return (
+        logoChave &&
+        ArmazenamentoUtil.ler(logoChave)
+            .then(LogoUtil.extrairCor)
+            .catch(() => null)
+    );
+};
+
+const buscarOfertaRefazer = async ({ empresa_id, pendencia_modelo }: Conversa): Promise<number | null> => {
+    if (pendencia_modelo?.tipo !== "refazer") {
+        return null;
+    }
+
+    const conteudo = await OrcamentoUtil.buscarConteudoAtual(empresa_id, pendencia_modelo.orcamento_id);
+
+    return conteudo?.numero ?? null;
+};
+
 const descreverModelo = async (conversa: Conversa): Promise<string> => {
     const vigente = await TemplateUtil.buscarVigente(conversa.empresa_id);
+    const { cor_principal_anterior } = vigente;
+    const [corLogo, ofertaRefazer] = await Promise.all([
+        buscarCorLogo(vigente.logo_chave),
+        buscarOfertaRefazer(conversa),
+    ]);
     const { layout, cor_principal, cor_secundaria, fonte, campos_visiveis, formato_envio, logo_chave } = vigente;
     const atual = { layout, cor_principal, cor_secundaria, fonte, campos_visiveis, formato_envio };
 
-    return EntradaIaUtil.montarModelo({ ...atual, tem_logo: logo_chave !== null }, obterProposta(conversa));
+    return EntradaIaUtil.montarModelo(
+        { ...atual, tem_logo: logo_chave !== null, cor_logo: corLogo, cor_anterior: cor_principal_anterior },
+        obterProposta(conversa),
+        ofertaRefazer,
+    );
 };
 
 /** Abre a resposta com `fala` e segue com os orçamentos em montagem, quando há algum. */
@@ -227,7 +281,7 @@ const buscarRefazivel = async ({ empresa_id, orcamento_ids }: Conversa) => {
 
 /**
  * Salva a proposta e volta aos orçamentos em montagem ou, sem eles, oferece refazer o último gerado. A que não pode
- * ser salva é descartada com o motivo, para o próximo "1" não repetir o erro.
+ * ser salva é descartada com o motivo, para o próximo "sim" não repetir o erro.
  */
 const aplicarModelo = async (
     conversa: Conversa,
@@ -389,6 +443,34 @@ const selecionarConfirmados = ({ rascunhos }: Conversa, numeros: number[]): numb
     return existentes.every((i) => RascunhoUtil.estaCompleto(rascunhos[i]!.rascunho)) ? existentes : [];
 };
 
+/** Resposta à oferta de refazer dada em texto livre; a que não decide nada deixa a oferta de pé. */
+const responderOferta = async (
+    conversa: Conversa,
+    saida: RespostaEdicao,
+    falas: Falas,
+): Promise<Desfecho | Confirmacao | null> => {
+    const { empresa_id, pendencia_modelo: pendencia } = conversa;
+
+    if (pendencia?.tipo !== "refazer" || saida.modelo.mudancas.length > 0 || saida.operacoes.length > 0) {
+        return null;
+    }
+
+    if (saida.intencao === "confirmar" || saida.modelo.proposta === "confirma") {
+        const anterior = await carregarOrcamento(empresa_id, pendencia.orcamento_id);
+
+        return anterior && { gerar: [0], rascunhos: [anterior] };
+    }
+
+    if (saida.modelo.proposta === "recusa") {
+        return null;
+    }
+
+    const desfecho = responderSemMudanca(conversa, falas);
+    const etapa = falas.pergunta ? EtapaConversa.AGUARDANDO_RESPOSTA : EtapaConversa.AGUARDANDO_MODELO;
+
+    return { ...desfecho, estado: { ...desfecho.estado, etapa, pendencia_modelo: pendencia } };
+};
+
 const editar = async (
     conversa: Conversa,
     pendentes: MensagemPendente[],
@@ -432,16 +514,14 @@ const editar = async (
         }
     }
 
-    if (saida.intencao === "confirmar" && semModelo && conversa.pendencia_modelo?.tipo === "refazer") {
-        const anterior = await carregarOrcamento(empresa_id, conversa.pendencia_modelo.orcamento_id);
+    const respostaOferta = await responderOferta(conversa, saida, montarFalas(saida, ilegiveis));
 
-        if (anterior) {
-            return { gerar: [0], rascunhos: [anterior] };
-        }
+    if (respostaOferta) {
+        return respostaOferta;
     }
 
     if (saida.intencao !== "alterar" || saida.operacoes.length === 0) {
-        const orientacao = orientar(conversa, montarFalas(saida, ilegiveis), null);
+        const orientacao = responderSemMudanca(conversa, montarFalas(saida, ilegiveis));
 
         return incluirModelo(conversa, orientacao, saida.modelo, imagens, false);
     }
@@ -483,7 +563,7 @@ const editar = async (
     return incluirModelo(conversa, apresentacao, saida.modelo, imagens, true);
 };
 
-/** Responde ao "1", "não" ou "pronto" com uma pendência do modelo; `null` quando a mensagem precisa ser lida. */
+/** Responde ao "sim", "não" ou "pronto" com uma pendência do modelo; `null` quando a mensagem precisa ser lida. */
 const responderPendencia = async (
     conversa: Conversa,
     pendentes: MensagemPendente[],
@@ -544,7 +624,8 @@ const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promi
     }
 
     const semFalas: Falas = { avisos: [], pergunta: null };
-    const ajuda = orcamento_ids.length > 0 ? ConversaTextoUtil.DISPONIVEL : ConversaTextoUtil.AJUDA;
+    const pedeOrcamento = pendentes.some(({ texto }) => FALA_DE_ORCAMENTO.test(texto));
+    const ajuda = orcamento_ids.length > 0 && !pedeOrcamento ? ConversaTextoUtil.DISPONIVEL : ConversaTextoUtil.AJUDA;
     const escolhido = identificarEscolhido(conversa, pendentes);
 
     if (comandos.at(-1) === "cancelar") {
@@ -555,6 +636,12 @@ const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promi
 
     if (escolhido !== null) {
         return { gerar: [escolhido - 1] };
+    }
+
+    const soRecusou = pendentes.every(({ texto, midias }) => midias.length === 0 && ComandoUtil.ehRecusa(texto));
+
+    if (soRecusou && etapa === EtapaConversa.AGUARDANDO_CONFIRMACAO) {
+        return { resposta: ConversaTextoUtil.O_QUE_MUDAR };
     }
 
     const confirmou = comandos.includes("confirmar");

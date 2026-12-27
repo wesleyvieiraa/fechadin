@@ -22,6 +22,8 @@ export const templates = pgTable(
         layout: layoutTemplateEnum().notNull().default(LayoutTemplate.MODERNO),
         /** `#rrggbb` em minúsculas. */
         cor_principal: text(),
+        /** A que valia antes da última troca de `cor_principal`; `null` quando ela nunca mudou. */
+        cor_principal_anterior: text(),
         /** `#rrggbb` em minúsculas; `null` usa os tons neutros do modelo. */
         cor_secundaria: text(),
         fonte: fonteTemplateEnum().notNull().default(FonteTemplate.MODERNA),

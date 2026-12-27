@@ -1,0 +1,1 @@
+ALTER TABLE "templates" ADD COLUMN "cor_principal_anterior" text;

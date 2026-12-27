@@ -3,6 +3,38 @@ import { EtapaConversa } from "@fechadin/shared";
 const PRONTO = ["pronto", "pronta", "e isso", "so isso", "terminei"];
 const CONFIRMACOES = [
     "1",
+    "quero",
+    "claro",
+    "com certeza",
+    "pode",
+    "pode ser",
+    "pode aplicar",
+    "aplica",
+    "aplicar",
+    "bora",
+    "vai",
+    "faz",
+    "manda ver",
+    "fechou",
+    "fechado",
+    "show",
+    "top",
+    "otimo",
+    "ficou bom",
+    "ficou otimo",
+    "gostei",
+    "exato",
+    "correto",
+    "combinado",
+    "tudo certo",
+    "esta certo",
+    "certinho",
+    "ta bom",
+    "ta otimo",
+    "confirma",
+    "confirmar",
+    "👌",
+    "✅",
     "sim",
     "s",
     "ok",
@@ -30,7 +62,46 @@ const CONFIRMACOES = [
 ];
 const CANCELAMENTOS = ["cancelar", "cancela", "descartar"];
 
-const RECUSAS = ["nao", "n", "nao quero", "nao precisa", "deixa assim", "deixa como esta", "deixa como estava"];
+const RECUSAS = [
+    "nao",
+    "n",
+    "nao quero",
+    "nao precisa",
+    "melhor nao",
+    "agora nao",
+    "ainda nao",
+    "nao pode",
+    "deixa",
+    "deixa quieto",
+    "deixa assim",
+    "deixa como esta",
+    "deixa como estava",
+];
+
+/** Palavras que acompanham um "sim" ou um "não" sem mudar o que ele quer dizer. */
+const ACOMPANHAMENTOS = [
+    "por favor",
+    "por gentileza",
+    "pfv",
+    "pf",
+    "obrigado",
+    "obrigada",
+    "eu ja disse que",
+    "ja disse que",
+    "entao",
+    "ai",
+    "ja",
+    "agora",
+    "pra mim",
+    "para mim",
+    "pronto",
+    "o orcamento",
+    "orcamento",
+    "o pdf",
+    "pdf",
+    "esse",
+    "ele",
+];
 
 export type Comando = "pronto" | "confirmar" | "cancelar";
 
@@ -49,6 +120,26 @@ export const limpar = (texto: string) => {
         .trim();
 };
 
+/** Mensagem formada só por `frases`, ao menos uma, e pelos acompanhamentos. As maiores casam antes. */
+const montarPadrao = (frases: string[]): RegExp => {
+    const juntar = (lista: string[]) => [...lista].sort((frase, outra) => outra.length - frase.length).join("|");
+    const extras = juntar(ACOMPANHAMENTOS);
+
+    return new RegExp(`^(?:(?:${extras}) )*(?:${juntar(frases)})(?: (?:${juntar([...frases, ...ACOMPANHAMENTOS])}))*$`);
+};
+
+const PADRAO_CONFIRMACAO = montarPadrao(CONFIRMACOES);
+const PADRAO_RECUSA = montarPadrao(RECUSAS);
+
+/** Tira também os sinais que sobram do `limpar` e o tom de pele dos emojis. */
+const simplificar = (texto: string) => {
+    return limpar(texto)
+        .replace(/[?;:\n-]/g, " ")
+        .replace(/\p{Emoji_Modifier}|\uFE0F/gu, "")
+        .replace(/\s+/g, " ")
+        .trim();
+};
+
 /** Comando escrito na mensagem inteira, sem diferenciar maiúscula, acento e pontuação; `null` em outro texto. */
 export const identificar = (texto: string): Comando | null => {
     const limpo = limpar(texto);
@@ -57,7 +148,7 @@ export const identificar = (texto: string): Comando | null => {
         return "pronto";
     }
 
-    if (CONFIRMACOES.includes(limpo)) {
+    if (PADRAO_CONFIRMACAO.test(simplificar(texto))) {
         return "confirmar";
     }
 
@@ -78,7 +169,15 @@ export const identificarEscolha = (texto: string): number | null => {
 
 /** Diz se a mensagem inteira é uma recusa ao que foi proposto. */
 export const ehRecusa = (texto: string): boolean => {
-    return RECUSAS.includes(limpar(texto)) || identificar(texto) === "cancelar";
+    return PADRAO_RECUSA.test(simplificar(texto)) || identificar(texto) === "cancelar";
+};
+
+/** Acima disto, a mensagem pode ser o começo de um pedido, mandado em partes. */
+const MAXIMO_RESPOSTA_CURTA = 100;
+
+/** Diz se a mensagem, sem arquivo nem link, é curta e chegou enquanto o sistema esperava uma resposta. */
+export const ehRespostaCurta = (texto: string, etapa: EtapaConversa): boolean => {
+    return etapa !== EtapaConversa.LIVRE && texto.length > 0 && texto.length <= MAXIMO_RESPOSTA_CURTA;
 };
 
 /** Diz se a resposta pode sair sem esperar outras mensagens. */

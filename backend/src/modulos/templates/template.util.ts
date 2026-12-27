@@ -9,7 +9,7 @@ import {
     LayoutTemplate,
     type TemplateEmpresa,
 } from "@fechadin/shared";
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 
 import { db } from "../../db/conexao";
 import { templates } from "../../db/schema";
@@ -38,6 +38,7 @@ export const buscarVigente = async (empresaId: string) => {
     return {
         layout,
         cor_principal: template?.cor_principal ?? COR_PADRAO_MARCA,
+        cor_principal_anterior: template?.cor_principal_anterior ?? null,
         cor_secundaria,
         fonte,
         campos_visiveis,
@@ -49,15 +50,43 @@ export const buscarVigente = async (empresaId: string) => {
 };
 
 export const buscar = async (empresaId: string): Promise<TemplateEmpresa> => {
-    const { logo_chave, ...template } = await buscarVigente(empresaId);
+    const { logo_chave, ...vigente } = await buscarVigente(empresaId);
+    const { layout, cor_principal, cor_secundaria, fonte, campos_visiveis } = vigente;
+    const { formato_envio, personalizavel, com_marca_dagua } = vigente;
+    const aparencia = { layout, cor_principal, cor_secundaria, fonte, campos_visiveis };
 
-    return { ...template, logo_url: logo_chave && (await ArmazenamentoUtil.assinarUrl(logo_chave)) };
+    return {
+        ...aparencia,
+        formato_envio,
+        personalizavel,
+        com_marca_dagua,
+        logo_url: logo_chave && (await ArmazenamentoUtil.assinarUrl(logo_chave)),
+    };
 };
+
+/** Cor nova para o `set` de um update em `templates`; a que valia vira a anterior só quando a cor muda. */
+export const trocarCor = (corNova: string) => ({
+    cor_principal: corNova,
+    cor_principal_anterior: sql<string | null>`case
+        when coalesce(${templates.cor_principal}, ${COR_PADRAO_MARCA}) = ${corNova}
+        then ${templates.cor_principal_anterior}
+        else coalesce(${templates.cor_principal}, ${COR_PADRAO_MARCA})
+    end`,
+});
 
 /** Grava só os campos recebidos; vale para os PDFs gerados daqui em diante. */
 export const salvar = async (empresaId: string, dados: Partial<DadosTemplate>) => {
+    const { cor_principal } = dados;
+
     await db
         .insert(templates)
-        .values({ empresa_id: empresaId, ...dados })
-        .onConflictDoUpdate({ target: templates.empresa_id, set: { ...dados, atualizado_em: new Date() } });
+        .values({
+            empresa_id: empresaId,
+            ...dados,
+            ...(cor_principal && { cor_principal_anterior: COR_PADRAO_MARCA }),
+        })
+        .onConflictDoUpdate({
+            target: templates.empresa_id,
+            set: { ...dados, ...(cor_principal && trocarCor(cor_principal)), atualizado_em: new Date() },
+        });
 };

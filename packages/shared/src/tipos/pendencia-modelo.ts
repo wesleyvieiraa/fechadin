@@ -9,7 +9,7 @@ export type AlteracaoModelo = {
     nomes_cores: { cor_principal?: string; cor_secundaria?: string };
 };
 
-/** O que "1" confirma na etapa `aguardando_modelo` da conversa. */
+/** O que o "sim" confirma na etapa `aguardando_modelo` da conversa. */
 export type PendenciaModelo =
     | { tipo: "aplicar"; alteracao: AlteracaoModelo }
     /** Gerar de novo o último orçamento com o modelo recém-salvo. */

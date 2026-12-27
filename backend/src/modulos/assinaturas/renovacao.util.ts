@@ -2,7 +2,9 @@ import { type CicloAssinatura, extrairDiaBrasilia, somarDias, StatusFatura, Tipo
 
 import type { Db, Transacao } from "../../db/conexao";
 import type { CobrancaProvedor } from "../../integracoes/pagamentos/pagamentos";
+import { ErroCartao } from "../../integracoes/pagamentos/pagamentos";
 import { provedorPagamento } from "../../integracoes/pagamentos/pagamentos.fabrica";
+import { decifrar } from "../../utils/seguranca";
 import type { AssinaturaEmpresa, VersaoPlano } from "./assinatura.util";
 import * as AssinaturaUtil from "./assinatura.util";
 import * as CupomAssinaturaUtil from "./cupom-assinatura.util";
@@ -56,24 +58,39 @@ export const encerrar = async (transacao: Transacao, assinatura: AssinaturaEmpre
     return AssinaturaUtil.atualizar(transacao, assinatura.id, { provedor_assinatura_id: null });
 };
 
-/** Começa a cobrança recorrente, no lugar da anterior, e grava a primeira fatura. */
+/**
+ * Começa a cobrança recorrente, no lugar da anterior, e grava a primeira fatura. Segue no cartão salvo; se ele não
+ * for mais aceito, é esquecido e a fatura fica para ser paga à mão.
+ */
 export const iniciar = async (
     transacao: Transacao,
     original: AssinaturaEmpresa,
     { primeiro_vencimento, ...plano }: PlanoCobrado & { primeiro_vencimento: string },
 ) => {
     const assinatura = await encerrar(transacao, original);
-    const { id, cobrancas } = await provedorPagamento.criarAssinatura({
+    const dados = {
         ...(await montarCobranca(transacao, assinatura, plano)),
         cliente_id: assinatura.provedor_cliente_id!,
         referencia: assinatura.empresa_id,
         ciclo: plano.ciclo,
         primeiro_vencimento,
+        cartao_token: assinatura.provedor_cartao_token && decifrar(assinatura.provedor_cartao_token),
+    };
+    let semCartao = false;
+    const { id, cobrancas } = await provedorPagamento.criarAssinatura(dados).catch((erro: unknown) => {
+        if (!(erro instanceof ErroCartao)) {
+            throw erro;
+        }
+
+        semCartao = true;
+
+        return provedorPagamento.criarAssinatura({ ...dados, cartao_token: null });
     });
 
     await gravarCobrancas(transacao, assinatura.empresa_id, cobrancas, plano);
 
     return AssinaturaUtil.atualizar(transacao, assinatura.id, {
+        ...(semCartao ? AssinaturaUtil.SEM_CARTAO : {}),
         provedor: provedorPagamento.nome,
         provedor_assinatura_id: id,
     });

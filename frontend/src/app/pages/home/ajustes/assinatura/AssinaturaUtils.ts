@@ -1,7 +1,13 @@
 import type { CicloAssinatura } from "@fechadin/shared";
 import {
+    aplicarMascaraCep,
+    aplicarMascaraDocumento,
+    aplicarMascaraTelefone,
     type Assinatura,
+    type CartaoSalvo,
     contarDias,
+    type DadosCartao,
+    type DadosEmpresa,
     type DadosEscolhaPlano,
     extrairDiaBrasilia,
     type Fatura,
@@ -131,9 +137,12 @@ export const montarUsos = ({ plano, uso }: Assinatura): Uso[] => [
         : [{ rotulo: "Orçamentos neste mês", usado: uso.mes, limite: plano.orcamentos_por_mes }]),
 ];
 
-/** Faturas que pedem pagamento agora e a próxima da recorrência, que ainda pode esperar. */
-export const separarFaturas = (faturas: Fatura[], agora: Date) => {
-    const limite = somarDias(extrairDiaBrasilia(agora), DIAS_ANTECEDENCIA);
+/**
+ * Faturas que pedem pagamento agora e a próxima da recorrência, que ainda pode esperar. Com cartão salvo, a
+ * recorrente só pede pagamento depois do dia do débito.
+ */
+export const separarFaturas = (faturas: Fatura[], agora: Date, cartao: CartaoSalvo | null) => {
+    const limite = somarDias(extrairDiaBrasilia(agora), cartao ? -1 : DIAS_ANTECEDENCIA);
     const pedePagamento = ({ tipo, vencimento }: Fatura) => tipo !== TipoFatura.ASSINATURA || vencimento <= limite;
 
     return {
@@ -141,6 +150,33 @@ export const separarFaturas = (faturas: Fatura[], agora: Date) => {
         proxima: faturas.find((fatura) => !pedePagamento(fatura)) ?? null,
     };
 };
+
+/** Fatura do plano que já venceu ou vence hoje: o cartão novo entra pagando ela. */
+export const temFaturaVencendo = ({ faturas_pendentes }: Assinatura, agora: Date): boolean => {
+    return faturas_pendentes.some(
+        ({ tipo, vencimento }) => tipo === TipoFatura.ASSINATURA && vencimento <= extrairDiaBrasilia(agora),
+    );
+};
+
+/** "Visa final 2220"; sem a bandeira, "cartão final 2220". */
+export const descreverCartao = ({ bandeira, final }: CartaoSalvo): string => {
+    const conhecida = bandeira && bandeira !== "UNKNOWN";
+    const nome = conhecida ? `${bandeira.charAt(0)}${bandeira.slice(1).toLowerCase()}` : "cartão";
+
+    return `${nome} final ${final}`;
+};
+
+/** Formulário do cartão com o que a empresa já informou. */
+export const montarCartao = (documento: string | null, empresa: DadosEmpresa | undefined): DadosCartao => ({
+    numero: "",
+    nome: "",
+    validade: "",
+    codigo_seguranca: "",
+    documento: aplicarMascaraDocumento(documento ?? ""),
+    telefone: aplicarMascaraTelefone(empresa?.telefone ?? ""),
+    cep: aplicarMascaraCep(empresa?.cep ?? ""),
+    numero_endereco: empresa?.numero ?? "",
+});
 
 /** "Vence hoje", "Venceu em 12/12/2026". */
 export const descreverVencimento = (vencimento: string, agora: Date): string => {

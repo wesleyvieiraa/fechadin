@@ -9,7 +9,7 @@ import {
 } from "@fechadin/shared";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
 
-import { db, type Transacao } from "../../db/conexao";
+import { type Db, db, type Transacao } from "../../db/conexao";
 import { faturas } from "../../db/schema";
 import type { CobrancaProvedor } from "../../integracoes/pagamentos/pagamentos";
 import { provedorPagamento } from "../../integracoes/pagamentos/pagamentos.fabrica";
@@ -71,6 +71,30 @@ export const salvar = async (
         .returning();
 
     return fatura!;
+};
+
+/** Lança 404 para a fatura de outra empresa e 422 para a que não está em aberto. */
+export const buscarPendente = async (transacao: Db | Transacao, empresaId: string, faturaId: string) => {
+    const [fatura] = await transacao
+        .select()
+        .from(faturas)
+        .where(
+            and(
+                eq(faturas.id, faturaId),
+                eq(faturas.empresa_id, empresaId),
+                eq(faturas.provedor, provedorPagamento.nome),
+            ),
+        );
+
+    if (!fatura) {
+        throw new ErroApi(404, "Fatura não encontrada.");
+    }
+
+    if (fatura.status !== StatusFatura.PENDENTE) {
+        throw new ErroApi(422, "Essa fatura não está em aberto.");
+    }
+
+    return fatura;
 };
 
 /** Atualiza a fatura com o que o provedor informou, sem mudar a finalidade. */
