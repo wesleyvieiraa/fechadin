@@ -189,6 +189,7 @@ Quem cria orçamento chama `FuncionalidadeUtil.consumirCota` (confere e gasta o 
 - O prazo do acesso é `cortesia_termina_em` na cortesia, `periodo_termina_em` ou, sem pagamento, `teste_termina_em`. Não compare datas fora de `obterFimAcesso`, `temAcessoVigente` e `temPeriodoPago`.
 - Toda mudança começa por `AssinaturaUtil.travar` e chama o provedor dentro da transação: com ele fora do ar, nada é gravado.
 - Cobrar no cartão não se desfaz: `PagamentoFaturaUtil.pagar` cobra numa transação e aplica o efeito em outra. Se a segunda falhar, a tela mostra o pagamento feito e o webhook aplica o resto.
+- O endereço de quem paga fica em `assinaturas.endereco_cobranca` e no provedor, gravado por `ContratacaoUtil.contratar`; o de `empresas` só é sugerido na tela, porque sai nos orçamentos.
 - O cartão salvo (`provedor_cartao_token`, cifrado) segue na recorrência refeita por `RenovacaoUtil.iniciar`; para esquecê-lo, use `AssinaturaUtil.SEM_CARTAO`.
 - O webhook grava o aviso em `eventos_webhook` e enfileira sempre, até o repetido; `PagamentoUtil.registrar` aceita só os avanços de `PROXIMOS_STATUS`, então repetição e ordem trocada não têm efeito.
 

@@ -50,6 +50,49 @@
     font-variant-numeric: tabular-nums;
 }
 
+.endereco {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.endereco legend {
+    margin-bottom: var(--espaco-3);
+    padding: 0;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.opcoes {
+    composes: formas from "./ModalPagar.module.css";
+}
+
+.enderecoCadastrado {
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    font-style: normal;
+    overflow-wrap: anywhere;
+}
+
+.linhaDupla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: var(--espaco-3);
+}
+
+.linhaCidade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    align-items: start;
+    gap: var(--espaco-3);
+}
+
 .cupom {
     display: flex;
     flex-direction: column;

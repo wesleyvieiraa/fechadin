@@ -1,5 +1,6 @@
 import {
     CicloAssinatura,
+    type EnderecoCobranca,
     StatusAssinatura,
     StatusFatura,
     TipoDesconto,
@@ -68,6 +69,8 @@ export const assinaturas = pgTable(
         mudanca_em: timestamp({ withTimezone: true }),
         provedor: text(),
         provedor_cliente_id: text(),
+        /** Informado por quem paga na contratação; não aparece nos orçamentos. */
+        endereco_cobranca: jsonb().$type<EnderecoCobranca>(),
         /** Cobrança recorrente em vigor; vazio quando nada será cobrado de novo. */
         provedor_assinatura_id: text(),
         /** Token do cartão no provedor, cifrado; o número nunca é gravado. */

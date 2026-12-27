@@ -1,0 +1,1 @@
+ALTER TABLE "assinaturas" ADD COLUMN "endereco_cobranca" jsonb;

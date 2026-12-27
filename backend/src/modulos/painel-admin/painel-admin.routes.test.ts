@@ -10,6 +10,7 @@ import { semearFuncionalidades, semearPlanos } from "../../db/seeds/planos.seed"
 import { assinaturasFalsas, simularEvento } from "../../integracoes/pagamentos/pagamentos.falso";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { criarSessaoAdmin } from "../../utils/testes/criar-sessao-admin";
+import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import * as AtrasoUtil from "../assinaturas/atraso.util";
 import * as ContratacaoUtil from "../assinaturas/contratacao.util";
@@ -54,6 +55,7 @@ const assinar = async (empresaId: string, ciclo: "mensal" | "anual" = "mensal") 
     await mudar(empresaId, { teste_termina_em: ontem() });
     await db.transaction((transacao) =>
         ContratacaoUtil.contratar(transacao, empresaId, {
+            ...ENDERECO_COBRANCA,
             plano_id: planoEssencial,
             ciclo,
             documento: DOCUMENTO,

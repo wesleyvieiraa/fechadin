@@ -9,6 +9,8 @@ import {
     type DadosCartao,
     type DadosEmpresa,
     type DadosEscolhaPlano,
+    type EnderecoCobranca,
+    esquemaEnderecoCobranca,
     extrairDiaBrasilia,
     type Fatura,
     formatarDia,
@@ -164,6 +166,22 @@ export const descreverCartao = ({ bandeira, final }: CartaoSalvo): string => {
     const nome = conhecida ? `${bandeira.charAt(0)}${bandeira.slice(1).toLowerCase()}` : "cartão";
 
     return `${nome} final ${final}`;
+};
+
+/** Campos do endereço no formulário; vazios sem nada informado. */
+export const montarCamposEndereco = (endereco: Assinatura["endereco_cobranca"] | null) => ({
+    cep: aplicarMascaraCep(endereco?.cep ?? ""),
+    logradouro: endereco?.logradouro ?? "",
+    numero: endereco?.numero ?? "",
+    complemento: endereco?.complemento ?? "",
+    bairro: endereco?.bairro ?? "",
+    cidade: endereco?.cidade ?? "",
+    uf: endereco?.uf ?? undefined,
+});
+
+/** Endereço já informado, se servir para a cobrança sem pedir mais nada. */
+export const obterEnderecoCompleto = ({ endereco_cobranca }: Assinatura): EnderecoCobranca | null => {
+    return esquemaEnderecoCobranca.safeParse(montarCamposEndereco(endereco_cobranca)).data ?? null;
 };
 
 /** Formulário do cartão com o que a empresa já informou. */

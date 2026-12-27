@@ -3,7 +3,7 @@ import { z } from "zod";
 import { validarDocumento } from "../documentos";
 import { CicloAssinatura } from "../enums/ciclo-assinatura";
 import { esquemaCupomOpcional } from "./cupom";
-import { esquemaMarcaEmpresa } from "./dados-empresa";
+import { esquemaContatoEmpresa, esquemaMarcaEmpresa } from "./dados-empresa";
 import { esquemaFiltrosListagem } from "./listagem";
 
 export const esquemaEscolhaPlano = z.object({
@@ -13,8 +13,24 @@ export const esquemaEscolhaPlano = z.object({
 
 export type DadosEscolhaPlano = z.infer<typeof esquemaEscolhaPlano>;
 
-/** Documento de quem paga, sem pontuação e obrigatório; cupom vazio mantém o que já está na assinatura. */
+const { cep, logradouro, numero, complemento, bairro, cidade, uf } = esquemaContatoEmpresa.shape;
+
+/** Endereço completo de quem paga; só o complemento pode ficar vazio. */
+export const esquemaEnderecoCobranca = z.object({
+    cep: cep.refine(Boolean, "Informe o CEP."),
+    logradouro: logradouro.min(1, "Informe a rua ou avenida."),
+    numero: numero.min(1, "Informe o número."),
+    complemento,
+    bairro: bairro.min(1, "Informe o bairro."),
+    cidade,
+    uf,
+});
+
+export type EnderecoCobranca = z.infer<typeof esquemaEnderecoCobranca>;
+
+/** Documento e endereço de quem paga, obrigatórios; cupom vazio mantém o que já está na assinatura. */
 export const esquemaContratacao = esquemaEscolhaPlano.extend({
+    ...esquemaEnderecoCobranca.shape,
     documento: esquemaMarcaEmpresa.shape.documento.refine(validarDocumento, "Informe o CPF ou CNPJ."),
     cupom: esquemaCupomOpcional,
 });

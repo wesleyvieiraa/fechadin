@@ -36,7 +36,14 @@ export type EmpresaDetalhada = Empresa & {
     documento: string | null;
     assinatura: Omit<
         Assinatura,
-        "plano" | "preco_personalizado" | "mudanca" | "faturas_pendentes" | "documento" | "cupom_sugerido" | "cartao"
+        | "plano"
+        | "preco_personalizado"
+        | "mudanca"
+        | "faturas_pendentes"
+        | "documento"
+        | "endereco_cobranca"
+        | "cupom_sugerido"
+        | "cartao"
     > & {
         plano: { id: string; nome: string; gratuito: boolean } & CondicoesPlano;
         mudanca: Omit<MudancaPlano, "preco_centavos"> | null;

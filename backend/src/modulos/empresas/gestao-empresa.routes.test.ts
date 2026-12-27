@@ -11,6 +11,7 @@ import { semearFuncionalidades, semearPlanos } from "../../db/seeds/planos.seed"
 import { assinaturasFalsas, simulacao, simularEvento } from "../../integracoes/pagamentos/pagamentos.falso";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { criarSessaoAdmin } from "../../utils/testes/criar-sessao-admin";
+import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import { processarFilaSaida } from "../../utils/testes/processar-fila-saida";
 import * as AtrasoUtil from "../assinaturas/atraso.util";
@@ -88,6 +89,7 @@ const buscarPendente = async () => {
 
 const contratar = (planoId: string) => {
     return web("POST", "/assinatura/contratar", {
+        ...ENDERECO_COBRANCA,
         plano_id: planoId,
         ciclo: "mensal",
         documento: "529.982.247-25",

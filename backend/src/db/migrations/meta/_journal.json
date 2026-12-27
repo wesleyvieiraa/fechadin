@@ -288,6 +288,13 @@
       "when": 1798410291998,
       "tag": "0040_ia_prompts_conversa_natural",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1798413068275,
+      "tag": "0041_endereco_cobranca",
+      "breakpoints": true
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { extrairDiaBrasilia, StatusFatura } from "@fechadin/shared";
+import { type EnderecoCobranca, extrairDiaBrasilia, StatusFatura } from "@fechadin/shared";
 import { z } from "zod";
 
 import { type CobrancaProvedor, ErroCartao, ErroPagamento, type ProvedorPagamento } from "./pagamentos";
@@ -72,12 +72,21 @@ export const simularEvento = (cobrancaId: string, status: StatusFatura, dia = ex
     cobranca: atualizar(cobrancaId, { status, pago_em: status === StatusFatura.PAGA ? dia : null }),
 });
 
+/** Endereço de cobrança por cliente. */
+export const enderecosFalsos = new Map<string, EnderecoCobranca>();
+
 const esquemaEvento = z.object({ evento_id: z.string(), cobranca: z.custom<CobrancaProvedor>(Boolean) });
 
 export const provedorPagamentoFalso: ProvedorPagamento = {
     nome: "simulado",
     valor_minimo_centavos: 500,
-    salvarCliente: async ({ id }) => id ?? gerarId("cus"),
+    salvarCliente: async ({ id, endereco }) => {
+        const clienteId = id ?? gerarId("cus");
+
+        enderecosFalsos.set(clienteId, endereco);
+
+        return clienteId;
+    },
     criarAssinatura: async ({ referencia, valor_centavos, ciclo, primeiro_vencimento, cartao_token }) => {
         const id = gerarId("sub");
 

@@ -21,10 +21,12 @@ import { PROCESSADORES_AGENDADOS, PROCESSADORES_PAGAMENTOS } from "../../filas/w
 import {
     assinaturasFalsas,
     CARTAO_RECUSADO,
+    enderecosFalsos,
     simulacao,
     simularEvento,
 } from "../../integracoes/pagamentos/pagamentos.falso";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
+import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import { processarFilaSaida } from "../../utils/testes/processar-fila-saida";
 import * as PlanoUtil from "../planos/plano.util";
@@ -79,7 +81,13 @@ const mudar = (mudancas: Partial<typeof assinaturas.$inferInsert>) => {
     return db.update(assinaturas).set(mudancas).where(eq(assinaturas.empresa_id, empresaId));
 };
 const contratar = (planoId: string, ciclo = "mensal") => {
-    return chamar("POST", "/assinatura/contratar", { plano_id: planoId, ciclo, documento: DOCUMENTO, cupom: "" });
+    return chamar("POST", "/assinatura/contratar", {
+        ...ENDERECO_COBRANCA,
+        plano_id: planoId,
+        ciclo,
+        documento: DOCUMENTO,
+        cupom: "",
+    });
 };
 const trocar = (planoId: string, ciclo = "mensal") =>
     chamar("POST", "/assinatura/trocar", { plano_id: planoId, ciclo });
@@ -209,7 +217,13 @@ describe("contratar", () => {
     });
 
     it("recusa plano gratuito, documento vazio ou inválido e quem já está em dia", async () => {
-        const semDocumento = { plano_id: planos.essencial, ciclo: "mensal", documento: "", cupom: "" };
+        const semDocumento = {
+            ...ENDERECO_COBRANCA,
+            plano_id: planos.essencial,
+            ciclo: "mensal",
+            documento: "",
+            cupom: "",
+        };
 
         expect((await contratar(planos.gratis)).statusCode).toBe(422);
         expect((await chamar("POST", "/assinatura/contratar", semDocumento)).statusCode).toBe(422);
@@ -217,6 +231,38 @@ describe("contratar", () => {
         await assinar(planos.essencial);
 
         expect((await contratar(planos.profissional)).statusCode).toBe(422);
+    });
+
+    it("exige o endereço completo, manda ao provedor e não muda o cadastro da empresa", async () => {
+        const dados = { plano_id: planos.essencial, ciclo: "mensal", documento: DOCUMENTO, cupom: "" };
+
+        for (const campo of ["cep", "logradouro", "numero", "bairro", "cidade", "uf"]) {
+            const incompleto = { ...ENDERECO_COBRANCA, ...dados, [campo]: "" };
+
+            expect((await chamar("POST", "/assinatura/contratar", incompleto)).statusCode, campo).toBe(422);
+        }
+
+        await db.update(empresas).set({ cep: "01310100", cidade: "São Paulo" }).where(eq(empresas.id, empresaId));
+
+        expect((await buscar()).endereco_cobranca).toMatchObject({ cep: "01310100", logradouro: null });
+
+        const contratada = await chamar("POST", "/assinatura/contratar", {
+            ...ENDERECO_COBRANCA,
+            ...dados,
+            cep: "84010-000",
+        });
+
+        expect(contratada.json().endereco_cobranca).toEqual(ENDERECO_COBRANCA);
+
+        const [assinatura] = await db.select().from(assinaturas).where(eq(assinaturas.empresa_id, empresaId));
+        const [empresa] = await db.select().from(empresas).where(eq(empresas.id, empresaId));
+
+        expect(enderecosFalsos.get(assinatura!.provedor_cliente_id!)).toEqual(ENDERECO_COBRANCA);
+        expect(empresa).toMatchObject({ cep: "01310100", cidade: "São Paulo", logradouro: null });
+
+        const maria = await entrar("maria@empresa.test");
+
+        expect((await chamar("GET", "/assinatura", undefined, maria.token)).json().endereco_cobranca.cep).toBeNull();
     });
 
     it("não muda nada com o provedor fora do ar", async () => {

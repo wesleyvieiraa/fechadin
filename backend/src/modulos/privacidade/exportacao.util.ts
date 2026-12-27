@@ -67,6 +67,7 @@ const buscarCadastro = async (empresaId: string) => {
             plano: planos.nome,
             status: assinaturas.status,
             ciclo: assinaturas.ciclo,
+            endereco_cobranca: assinaturas.endereco_cobranca,
             teste_termina_em: assinaturas.teste_termina_em,
             periodo_termina_em: assinaturas.periodo_termina_em,
             cancelada_em: assinaturas.cancelada_em,

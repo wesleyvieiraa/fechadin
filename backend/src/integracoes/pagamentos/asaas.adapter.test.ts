@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { criarProvedorAsaas } from "./asaas.adapter";
 
 const COBRANCA = {
@@ -65,6 +66,26 @@ describe("Asaas", () => {
                     url_pagamento: "https://sandbox.asaas.com/i/1",
                 },
             ],
+        });
+    });
+
+    it("manda o endereço de quem paga", async () => {
+        responder({ id: "cus_1" });
+
+        await provedor.salvarCliente({
+            id: null,
+            referencia: "empresa-1",
+            nome: "Ana",
+            documento: "52998224725",
+            endereco: ENDERECO_COBRANCA,
+        });
+
+        expect(JSON.parse(buscar.mock.calls[0]![1]!.body as string)).toMatchObject({
+            postalCode: "84010000",
+            address: "Rua das Flores",
+            addressNumber: "10",
+            complement: "",
+            province: "Centro",
         });
     });
 
@@ -152,7 +173,13 @@ describe("Asaas", () => {
         responder({ errors: [{ code: "invalid_cpf", description: "CPF 123 inválido" }] }, 400);
 
         await expect(
-            provedor.salvarCliente({ id: null, referencia: "x", nome: "Ana", documento: "1" }),
+            provedor.salvarCliente({
+                id: null,
+                referencia: "x",
+                nome: "Ana",
+                documento: "1",
+                endereco: ENDERECO_COBRANCA,
+            }),
         ).rejects.toMatchObject({ status: 502, cause: "Asaas respondeu 400 invalid_cpf em POST." });
 
         responder({}, 404);

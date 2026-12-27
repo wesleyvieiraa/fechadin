@@ -30,6 +30,15 @@ const criarAssinatura = (mudancas: Partial<Assinatura> = {}): Assinatura => ({
     cota_extra: 0,
     faturas_pendentes: [],
     documento: null,
+    endereco_cobranca: {
+        cep: null,
+        logradouro: null,
+        numero: null,
+        complemento: null,
+        bairro: null,
+        cidade: null,
+        uf: null,
+    },
     cupom: null,
     cupom_sugerido: null,
     ...mudancas,
@@ -147,5 +156,28 @@ describe("descreverVencimento", () => {
         ["2026-12-10", "Venceu em 10/12/2026"],
     ])("%s", (vencimento, texto) => {
         expect(AssinaturaUtils.descreverVencimento(vencimento, AGORA)).toBe(texto);
+    });
+});
+
+describe("endereço de quem paga", () => {
+    const endereco = {
+        cep: "84010000",
+        logradouro: "Rua das Flores",
+        numero: "10",
+        complemento: null,
+        bairro: "Centro",
+        cidade: "Ponta Grossa",
+        uf: "PR",
+    } as const;
+
+    it("reaproveita só o endereço completo", () => {
+        const completo = AssinaturaUtils.obterEnderecoCompleto(criarAssinatura({ endereco_cobranca: endereco }));
+
+        expect(completo).toEqual({ ...endereco, complemento: "" });
+        expect(
+            AssinaturaUtils.obterEnderecoCompleto(
+                criarAssinatura({ endereco_cobranca: { ...endereco, numero: null } }),
+            ),
+        ).toBeNull();
     });
 });

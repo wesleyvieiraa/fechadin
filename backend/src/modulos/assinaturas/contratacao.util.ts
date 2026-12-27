@@ -32,13 +32,14 @@ const obterTravada = async (transacao: Transacao, empresaId: string) => {
 /**
  * Contrata um plano pago. Dentro do teste, o plano vale já e a primeira fatura vence no dia seguinte ao fim
  * dele; fora do teste, a fatura vence hoje e o plano entra com o pagamento. Contratar de novo antes de pagar
- * substitui a escolha anterior. Fora do teste, o cartão salvo é esquecido, para nada ser cobrado sem confirmação. Com `cupom`, o desconto entra já na primeira fatura; sem ele, fica o cupom que a
- * assinatura já tinha.
+ * substitui a escolha anterior. Fora do teste, o cartão salvo é esquecido, para nada ser cobrado sem
+ * confirmação. Com `cupom`, o desconto entra já na primeira fatura; sem ele, fica o cupom que a assinatura
+ * já tinha. O endereço fica só na assinatura e no provedor, sem mudar o cadastro da empresa.
  */
 export const contratar = async (
     transacao: Transacao,
     empresaId: string,
-    { plano_id, ciclo, documento, cupom }: DadosContratacao,
+    { plano_id, ciclo, documento, cupom, ...endereco }: DadosContratacao,
 ) => {
     const assinatura = await obterTravada(transacao, empresaId);
 
@@ -60,12 +61,14 @@ export const contratar = async (
         referencia: empresaId,
         nome: empresa!.nome,
         documento,
+        endereco,
     });
 
     const emTeste = assinatura.status === StatusAssinatura.EM_TESTE && AssinaturaUtil.temAcessoVigente(assinatura);
     const comCliente = await AssinaturaUtil.atualizar(transacao, assinatura.id, {
         ...AssinaturaUtil.SEM_MUDANCA,
         provedor_cliente_id: clienteId,
+        endereco_cobranca: endereco,
         ...(emTeste
             ? { ...(await AssinaturaUtil.montarVersaoEmVigor(transacao, assinatura, versao.id)), ciclo }
             : { ...AssinaturaUtil.SEM_CARTAO, proxima_plano_versao_id: versao.id, proximo_ciclo: ciclo }),

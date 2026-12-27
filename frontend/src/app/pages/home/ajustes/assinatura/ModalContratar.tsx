@@ -3,6 +3,7 @@ import {
     type Assinatura,
     calcularPrecoCiclo,
     type CicloAssinatura,
+    type DadosContratacao,
     esquemaContratacao,
     formatarCentavos,
     formatarDia,
@@ -12,7 +13,7 @@ import {
 } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useId, useState } from "react";
-import { useForm, useWatch } from "react-hook-form";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import Aviso from "../../../../components/Aviso";
 import Botao from "../../../../components/Botao";
@@ -22,6 +23,7 @@ import { useConsultarCupom, useContratarPlano } from "../../../../queries/assina
 import styles from "../../../../styles/ModalAssinatura.module.css";
 import { extrairMensagemErro } from "../../../../utils/alerts";
 import * as AssinaturaUtils from "./AssinaturaUtils";
+import EscolhaEnderecoCobranca from "./EscolhaEnderecoCobranca";
 
 type PropsModalContratar = {
     assinatura: Assinatura;
@@ -38,12 +40,13 @@ export default function ModalContratar({ assinatura, plano, ciclo, aoFechar }: P
     const [comCupom, setComCupom] = useState(Boolean(cupom_sugerido));
     const emTeste = status === StatusAssinatura.EM_TESTE && acesso_ate && new Date(acesso_ate) > new Date();
 
-    const formulario = useForm({
+    const formulario = useForm<DadosContratacao>({
         resolver: zodResolver(esquemaContratacao),
         defaultValues: {
             plano_id: plano.id,
             ciclo,
             documento: aplicarMascaraDocumento(documento ?? ""),
+            ...AssinaturaUtils.montarCamposEndereco(assinatura.endereco_cobranca),
             cupom: cupom_sugerido ?? "",
         },
     });
@@ -113,11 +116,14 @@ export default function ModalContratar({ assinatura, plano, ciclo, aoFechar }: P
                     controle={formulario.control}
                     nome="documento"
                     rotulo="CPF ou CNPJ de quem paga"
-                    textoApoio="Só para emitir a cobrança. Não aparece nos seus orçamentos."
+                    textoApoio="O documento e o endereço são só para a cobrança. Não aparecem nos seus orçamentos."
                     formatar={aplicarMascaraDocumento}
                     inputMode="numeric"
                     autoComplete="off"
                 />
+                <FormProvider {...formulario}>
+                    <EscolhaEnderecoCobranca assinatura={assinatura} />
+                </FormProvider>
                 {cupom ? (
                     <Aviso variante="sucesso">
                         Seu cupom {cupom.codigo} continua valendo: {cupom.descricao}, se ele aceitar este plano.

@@ -1,6 +1,7 @@
 import type { CicloAssinatura } from "../enums/ciclo-assinatura";
 import type { StatusFatura, TipoFatura } from "../enums/fatura";
 import type { StatusAssinatura } from "../enums/status-assinatura";
+import type { EnderecoCobranca } from "../esquemas/assinatura";
 import type { CupomAssinatura } from "./cupom";
 import type { PlanoPublico } from "./plano";
 
@@ -74,6 +75,8 @@ export type Assinatura = {
     faturas_pendentes: Fatura[];
     /** CPF ou CNPJ da empresa, sugerido para a cobrança. */
     documento: string | null;
+    /** Endereço da última contratação ou, sem ele, o da empresa, que pode estar incompleto. */
+    endereco_cobranca: { [Campo in keyof EnderecoCobranca]: EnderecoCobranca[Campo] | null };
     /** Desconto aplicado na assinatura; `null` sem cupom. */
     cupom: CupomAssinatura | null;
     /** Código trazido pelo link do cadastro, para preencher a contratação. */

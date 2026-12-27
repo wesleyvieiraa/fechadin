@@ -3,9 +3,7 @@ import {
     aplicarMascaraTelefone,
     type DadosContatoEmpresa,
     type DadosEmpresa,
-    type EnderecoCep,
     esquemaContatoEmpresa,
-    extrairDigitos,
     UFS,
 } from "@fechadin/shared";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,8 +11,8 @@ import { useForm } from "react-hook-form";
 
 import CampoSelecao from "../../components/CampoSelecao";
 import CampoTexto from "../../components/CampoTexto";
-import { useBuscarCep } from "../../queries/endereco.queries";
 import { useSalvarContato } from "../../queries/empresa.queries";
+import { useEnderecoPorCep } from "../../hooks/useEnderecoPorCep";
 import { useRascunho } from "../../hooks/useRascunho";
 import styles from "../../styles/Assistente.module.css";
 import { extrairMensagemErro } from "../../utils/alerts";
@@ -22,7 +20,6 @@ import * as RascunhoUtil from "../../utils/rascunho";
 import * as AssistenteUtils from "./AssistenteUtils";
 import MolduraPasso from "./MolduraPasso";
 
-const TAMANHO_CEP = 8;
 const OPCOES_UF = UFS.map((uf) => ({ valor: uf, rotulo: uf }));
 
 type PropsPassoContato = {
@@ -35,7 +32,6 @@ type PropsPassoContato = {
 
 export default function PassoContato({ empresa, emailConta, usuarioId, aoAvancar, emAjustes }: PropsPassoContato) {
     const salvarContato = useSalvarContato();
-    const buscarCep = useBuscarCep();
 
     const formulario = useForm<DadosContatoEmpresa>({
         resolver: zodResolver(esquemaContatoEmpresa),
@@ -43,6 +39,12 @@ export default function PassoContato({ empresa, emailConta, usuarioId, aoAvancar
             ...AssistenteUtils.montarContato(empresa, emailConta),
             ...RascunhoUtil.ler<DadosContatoEmpresa>(usuarioId, "contato"),
         },
+    });
+
+    const { mudarCep, buscando, mensagemErro } = useEnderecoPorCep({
+        lerCep: () => formulario.getValues("cep"),
+        preencher: (campo, valor) => formulario.setValue(campo, valor, { shouldDirty: true, shouldValidate: true }),
+        focar: (campo) => formulario.setFocus(campo),
     });
 
     const limparRascunho = useRascunho(formulario, usuarioId, "contato");
@@ -53,31 +55,6 @@ export default function PassoContato({ empresa, emailConta, usuarioId, aoAvancar
     };
 
     const enviar = formulario.handleSubmit((dados) => salvarContato.mutate(dados, { onSuccess: concluir }));
-
-    /** Rua e bairro vazios (CEP único da cidade) não apagam o que já foi digitado. */
-    const preencherEndereco = (cep: string, endereco: EnderecoCep) => {
-        if (formulario.getValues("cep") !== cep) {
-            return;
-        }
-
-        for (const campo of ["logradouro", "bairro", "cidade", "uf"] as const) {
-            if (endereco[campo]) {
-                formulario.setValue(campo, endereco[campo], { shouldDirty: true, shouldValidate: true });
-            }
-        }
-
-        formulario.setFocus(endereco.logradouro ? "numero" : "logradouro");
-    };
-
-    const mudarCep = (cep: string) => {
-        const digitos = extrairDigitos(cep);
-
-        buscarCep.reset();
-
-        if (digitos.length === TAMANHO_CEP) {
-            buscarCep.mutate(digitos, { onSuccess: (endereco) => preencherEndereco(cep, endereco) });
-        }
-    };
 
     return (
         <MolduraPasso
@@ -111,14 +88,10 @@ export default function PassoContato({ empresa, emailConta, usuarioId, aoAvancar
                 controle={formulario.control}
                 nome="cep"
                 rotulo="CEP (opcional)"
-                textoApoio={
-                    buscarCep.isError
-                        ? extrairMensagemErro(buscarCep.error)
-                        : "Com o CEP, a gente preenche o endereço para você."
-                }
+                textoApoio={mensagemErro ?? "Com o CEP, a gente preenche o endereço para você."}
                 formatar={aplicarMascaraCep}
                 aoMudar={mudarCep}
-                ocupado={buscarCep.isPending}
+                ocupado={buscando}
                 inputMode="numeric"
                 autoComplete="postal-code"
             />

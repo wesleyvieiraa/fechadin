@@ -156,10 +156,16 @@ export const criarProvedorAsaas = ({ url, chave, token_webhook }: ConfiguracaoAs
     return {
         nome: "asaas",
         valor_minimo_centavos: 500,
-        salvarCliente: async ({ id, referencia, nome, documento }) => {
+        salvarCliente: async ({ id, referencia, nome, documento, endereco }) => {
             const cliente = await chamar(esquemaRegistro, id ? "PUT" : "POST", id ? `/customers/${id}` : "/customers", {
                 name: nome,
                 cpfCnpj: documento,
+                // A cidade e o estado o Asaas tira do CEP.
+                postalCode: endereco.cep,
+                address: endereco.logradouro,
+                addressNumber: endereco.numero,
+                complement: endereco.complemento,
+                province: endereco.bairro,
                 externalReference: referencia,
                 notificationDisabled: true,
             });

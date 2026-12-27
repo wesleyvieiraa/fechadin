@@ -1,6 +1,6 @@
 import type { IncomingHttpHeaders } from "node:http";
 
-import type { CicloAssinatura, DadosCartao, PixFatura, StatusFatura } from "@fechadin/shared";
+import type { CicloAssinatura, DadosCartao, EnderecoCobranca, PixFatura, StatusFatura } from "@fechadin/shared";
 
 import { ErroApi } from "../../utils/erros";
 
@@ -26,6 +26,7 @@ type DadosCliente = {
     referencia: string;
     nome: string;
     documento: string;
+    endereco: EnderecoCobranca;
 };
 
 type DadosAssinatura = {

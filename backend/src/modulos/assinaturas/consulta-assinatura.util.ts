@@ -45,7 +45,20 @@ const montarMudanca = async (assinatura: AssinaturaUtil.AssinaturaEmpresa): Prom
 export const buscar = async (empresaId: string): Promise<Assinatura> => {
     const agora = new Date();
     const [registro] = await db
-        .select({ assinatura: assinaturas, documento: empresas.documento, cupom_cadastro: empresas.cupom_cadastro })
+        .select({
+            assinatura: assinaturas,
+            documento: empresas.documento,
+            cupom_cadastro: empresas.cupom_cadastro,
+            endereco_empresa: {
+                cep: empresas.cep,
+                logradouro: empresas.logradouro,
+                numero: empresas.numero,
+                complemento: empresas.complemento,
+                bairro: empresas.bairro,
+                cidade: empresas.cidade,
+                uf: empresas.uf,
+            },
+        })
         .from(assinaturas)
         .innerJoin(empresas, eq(empresas.id, assinaturas.empresa_id))
         .where(eq(assinaturas.empresa_id, empresaId));
@@ -54,7 +67,7 @@ export const buscar = async (empresaId: string): Promise<Assinatura> => {
         throw new Error("Empresa sem assinatura.");
     }
 
-    const { assinatura, documento, cupom_cadastro } = registro;
+    const { assinatura, documento, cupom_cadastro, endereco_empresa } = registro;
     const [versao, condicoes, mudanca, hoje, mes, pendentes, cupom] = await Promise.all([
         AssinaturaUtil.buscarVersaoDaEmpresa(db, assinatura),
         FuncionalidadeUtil.buscarCondicoes(db, empresaId),
@@ -97,6 +110,7 @@ export const buscar = async (empresaId: string): Promise<Assinatura> => {
         cota_extra: assinatura.cota_extra,
         faturas_pendentes: pendentes,
         documento,
+        endereco_cobranca: assinatura.endereco_cobranca ?? endereco_empresa,
         cupom,
         cupom_sugerido: cupom ? null : cupom_cadastro,
     };

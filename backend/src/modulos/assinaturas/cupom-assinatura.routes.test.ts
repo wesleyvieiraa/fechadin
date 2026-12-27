@@ -21,6 +21,7 @@ import { PROCESSADORES_PAGAMENTOS } from "../../filas/workers";
 import { assinaturasFalsas, simulacao, simularEvento } from "../../integracoes/pagamentos/pagamentos.falso";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { criarSessaoAdmin } from "../../utils/testes/criar-sessao-admin";
+import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { limparDados } from "../../utils/testes/limpar-dados";
 import * as PlanoUtil from "../planos/plano.util";
 
@@ -83,7 +84,13 @@ const vencerTeste = () => {
 };
 
 const contratar = (cupom: string, planoId = essencial.id, ciclo = "mensal") => {
-    return chamar("POST", "/assinatura/contratar", { plano_id: planoId, ciclo, documento: DOCUMENTO, cupom });
+    return chamar("POST", "/assinatura/contratar", {
+        ...ENDERECO_COBRANCA,
+        plano_id: planoId,
+        ciclo,
+        documento: DOCUMENTO,
+        cupom,
+    });
 };
 
 const consultar = (codigo: string, planoId = essencial.id, ciclo = "mensal") => {
