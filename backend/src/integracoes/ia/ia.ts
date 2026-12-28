@@ -25,6 +25,13 @@ export type PedidoTranscricao = {
     tempo_limite_ms: number;
 };
 
+export type PedidoEmbedding = {
+    modelo: string;
+    textos: string[];
+    dimensoes: number;
+    tempo_limite_ms: number;
+};
+
 export type ConsumoIa = {
     /** Fora do cache. */
     tokens_entrada: number;
@@ -46,6 +53,8 @@ export type ProvedorIa = {
     gerarObjeto: <Esquema extends z.ZodType>(pedido: PedidoIa<Esquema>) => Promise<RespostaIa<z.infer<Esquema>>>;
     /** Ausente no provedor que não transcreve áudio. */
     transcrever?: (pedido: PedidoTranscricao) => Promise<RespostaIa<string>>;
+    /** Um vetor por texto, na mesma ordem. Ausente no provedor que não gera embeddings. */
+    gerarEmbeddings?: (pedido: PedidoEmbedding) => Promise<RespostaIa<number[][]>>;
 };
 
 export const CONSUMO_ZERO: ConsumoIa = {

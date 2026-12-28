@@ -9,6 +9,12 @@ export const entradasIa: string[] = [];
 /** Modelo de cada chamada, na ordem. */
 export const modelosChamados: string[] = [];
 
+/** Vetor de cada texto nos testes: os parecidos recebem vetores parecidos; `null` simula o provedor fora do ar. */
+export const embeddingsFalsos: { gerar: ((texto: string) => number[]) | null } = { gerar: null };
+
+/** Textos que pediram embedding, na ordem. */
+export const textosIndexados: string[] = [];
+
 const CONSUMO = { ...CONSUMO_ZERO, tokens_entrada: 1000, tokens_saida: 200, tokens_cache: 500 };
 
 const obterResposta = (modelo: string): unknown => {
@@ -31,6 +37,8 @@ export const limparIaFalsa = () => {
     respostasIa.length = 0;
     entradasIa.length = 0;
     modelosChamados.length = 0;
+    textosIndexados.length = 0;
+    embeddingsFalsos.gerar = null;
 };
 
 export const provedorIaFalso: ProvedorIa = {
@@ -54,4 +62,23 @@ export const provedorIaFalso: ProvedorIa = {
         consumo: { ...CONSUMO_ZERO, segundos_audio: 30 },
         requisicao_id: null,
     }),
+    gerarEmbeddings: async ({ textos, dimensoes }) => {
+        const { gerar } = embeddingsFalsos;
+
+        if (!gerar) {
+            throw new ErroIa("indisponivel", { codigo: "503" });
+        }
+
+        textosIndexados.push(...textos);
+
+        return {
+            saida: textos.map((texto) => {
+                const vetor = gerar(texto);
+
+                return Array.from({ length: dimensoes }, (_, i) => vetor[i] ?? 0);
+            }),
+            consumo: { ...CONSUMO_ZERO, tokens_entrada: 10 },
+            requisicao_id: null,
+        };
+    },
 };

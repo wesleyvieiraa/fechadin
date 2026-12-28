@@ -1,0 +1,68 @@
+.campo {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.campo legend {
+    margin-bottom: var(--espaco-3);
+    padding: 0;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.opcoes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+    gap: var(--espaco-2);
+}
+
+.opcao {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: 64px;
+    padding: 10px 14px;
+    border: 2px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-superficie);
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition:
+        border-color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.opcao:hover {
+    border-color: var(--cor-borda-campo);
+    background-color: var(--cor-superficie-suave);
+}
+
+.opcao:has(input:checked) {
+    border-color: var(--cor-primaria);
+    background-color: var(--cor-selecionado);
+}
+
+.opcao:has(input:focus-visible) {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.opcao input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.opcao span {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}

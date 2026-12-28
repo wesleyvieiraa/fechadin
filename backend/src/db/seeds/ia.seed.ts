@@ -14,6 +14,7 @@ const SONNET = "claude-sonnet-5-5";
 const LUNA = "gpt-6-luna";
 const TRANSCRICAO = "gpt-transcribe";
 const TRANSCRICAO_RESERVA = "whisper-1";
+const EMBEDDING = "text-embedding-3-small";
 
 const PRECOS_ZERO: PrecosIa = { entrada: 0, saida: 0, cache: 0, escrita_cache: 0, minuto: 0 };
 
@@ -35,6 +36,7 @@ const MODELOS: Modelo[] = [
     },
     { provedor: OPENAI, modelo: TRANSCRICAO, precos: { ...PRECOS_ZERO, minuto: 0.0045 } },
     { provedor: OPENAI, modelo: TRANSCRICAO_RESERVA, precos: { ...PRECOS_ZERO, minuto: 0.006 } },
+    { provedor: OPENAI, modelo: EMBEDDING, precos: { ...PRECOS_ZERO, entrada: 0.02 } },
 ];
 
 const TAREFAS: Record<TarefaIa, { modelos: string[]; maximo_tokens: number; tempo_limite_ms: number }> = {
@@ -51,6 +53,14 @@ const TAREFAS: Record<TarefaIa, { modelos: string[]; maximo_tokens: number; temp
         tempo_limite_ms: 60_000,
     },
     [TarefaIa.EDICAO_ORCAMENTO]: { modelos: [LUNA, SONNET], maximo_tokens: 8_000, tempo_limite_ms: 40_000 },
+    [TarefaIa.EMBEDDING]: { modelos: [EMBEDDING], maximo_tokens: 0, tempo_limite_ms: 15_000 },
+    [TarefaIa.CORRESPONDENCIA_CATALOGO]: {
+        modelos: [LUNA, HAIKU, SONNET],
+        maximo_tokens: 4_000,
+        tempo_limite_ms: 20_000,
+    },
+    [TarefaIa.RESPOSTA_CATALOGO]: { modelos: [LUNA, SONNET], maximo_tokens: 2_000, tempo_limite_ms: 20_000 },
+    [TarefaIa.IMPORTACAO_CATALOGO]: { modelos: [LUNA, SONNET], maximo_tokens: 16_000, tempo_limite_ms: 60_000 },
     [TarefaIa.REDACAO_POST]: { modelos: [SONNET, LUNA], maximo_tokens: 16_000, tempo_limite_ms: 180_000 },
     [TarefaIa.REVISAO_POST]: { modelos: [SONNET, LUNA], maximo_tokens: 16_000, tempo_limite_ms: 180_000 },
 };

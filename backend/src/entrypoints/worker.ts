@@ -4,6 +4,7 @@ import { registrarAgendados } from "../filas/agendados";
 import { iniciarWorkers } from "../filas/workers";
 import { smtpConfigurado } from "../integracoes/email/email.fabrica";
 import * as MonitoramentoUtil from "../integracoes/monitoramento/monitoramento.util";
+import * as RegistroGatewayUtil from "../integracoes/pagamentos/registro-gateway.util";
 import { provedorPdf } from "../integracoes/pdf/pdf.fabrica";
 import * as AlertaFilasUtil from "../modulos/sistema/alerta-filas.util";
 
@@ -56,6 +57,7 @@ const encerrar = async () => {
     clearInterval(temporizadorFilas);
     await Promise.all(workers.map((worker) => worker.close()));
     await provedorPdf.encerrar();
+    await RegistroGatewayUtil.aguardarPendentes();
     await MonitoramentoUtil.encerrar();
     await redis.quit();
 

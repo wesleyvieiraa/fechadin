@@ -1,7 +1,9 @@
 import type {
     FiltrosFalhas,
+    FiltrosGateway,
     FiltrosWebhooks,
     ListaFalhas,
+    ListaGateway,
     ListaWebhooks,
     NomeFila,
     ResumoFila,
@@ -27,6 +29,12 @@ export const reprocessarFalha = async (fila: NomeFila, jobId: string) => {
 
 export const listWebhooks = async (filtros: FiltrosWebhooks) => {
     const resposta = await api.post<ListaWebhooks>("/sistema/webhooks/list", filtros);
+
+    return resposta.data;
+};
+
+export const listGateway = async (filtros: FiltrosGateway) => {
+    const resposta = await api.post<ListaGateway>("/sistema/gateway/list", filtros);
 
     return resposta.data;
 };

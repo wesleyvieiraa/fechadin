@@ -1,0 +1,32 @@
+{
+    "id": "planilha-total-nao-e-preco",
+    "tarefa": "importacao_catalogo",
+    "ramo": "construcao",
+    "objetivo": "Orçamento antigo: o total da linha não é preço.",
+    "planilha": [
+        {
+            "nome": "Orçamento",
+            "linhas": [
+                ["Item", "Qtd", "Un", "Preço unit.", "Total"],
+                ["Assentar piso", "40", "m²", "45", "1800"],
+                ["Rodapé", "30", "m", "12", "360"],
+                ["", "", "", "TOTAL", "2160"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Preço unit."],
+        "itens": [
+            {
+                "nome": ["Assentar piso"],
+                "unidade": "m²",
+                "precos_centavos": [4500]
+            },
+            {
+                "nome": ["Rodapé"],
+                "unidade": "m",
+                "precos_centavos": [1200]
+            }
+        ]
+    }
+}

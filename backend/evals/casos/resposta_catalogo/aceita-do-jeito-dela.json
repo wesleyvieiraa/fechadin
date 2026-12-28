@@ -1,0 +1,52 @@
+{
+    "id": "aceita-do-jeito-dela",
+    "tarefa": "resposta_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Aceita tudo com palavras próprias.",
+    "oferta": [
+        {
+            "nome": "Pintura de parede",
+            "unidade": "m²",
+            "preco_centavos": 2500
+        },
+        {
+            "nome": "Massa corrida",
+            "unidade": "un",
+            "preco_centavos": 8900
+        },
+        {
+            "nome": "Frete",
+            "unidade": "",
+            "preco_centavos": 5000
+        }
+    ],
+    "historico": [
+        {
+            "autor": "fechadin",
+            "texto": "Quer que eu guarde esses preços no seu catálogo para os próximos orçamentos?\n- Pintura de parede: R$ 25,00 por m²\n- Massa corrida: R$ 89,00 por un\n- Frete: R$ 50,00"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "isso aí, deixa salvo que eu uso direto"
+        }
+    ],
+    "esperado": {
+        "decisao": ["guardar"],
+        "itens": [
+            {
+                "item": 1,
+                "preco_centavos": 2500
+            },
+            {
+                "item": 2,
+                "preco_centavos": 8900
+            },
+            {
+                "item": 3,
+                "preco_centavos": 5000
+            }
+        ],
+        "tem_outro_pedido": false
+    }
+}

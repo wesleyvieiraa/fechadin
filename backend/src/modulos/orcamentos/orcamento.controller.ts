@@ -3,6 +3,7 @@ import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../db/conexao";
 import { validarRequest } from "../../utils/validacao";
+import * as CatalogoJobs from "../catalogo/catalogo.jobs";
 import * as OrcamentoUtil from "./orcamento.util";
 import * as OrcamentosJobs from "./orcamentos.jobs";
 import { esquemaParametrosOrcamento } from "./orcamentos.schemas";
@@ -67,6 +68,7 @@ export const enviar = async (request: FastifyRequest, reply: FastifyReply) => {
     const { empresa_id } = request.usuario;
 
     await db.transaction((transacao) => OrcamentoUtil.enviar(transacao, empresa_id, orcamento_id));
+    await CatalogoJobs.enfileirarIndexacao(empresa_id);
 
     return reply.send(await OrcamentoUtil.buscar(empresa_id, orcamento_id));
 };

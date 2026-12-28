@@ -205,3 +205,27 @@ export const transcrever = async (audio: Buffer, duracaoSegundos: number, contex
         return { ...resposta, consumo: { ...consumo, segundos_audio: consumo.segundos_audio || duracaoSegundos } };
     });
 };
+
+export type EmbeddingsIa = { vetores: number[][]; modelo: string };
+
+/** Um vetor por texto, com o modelo que os gerou. Lança `ErroIa` quando nenhum modelo da tarefa responde. */
+export const gerarEmbeddings = async (
+    textos: string[],
+    dimensoes: number,
+    contexto: ContextoIa,
+): Promise<EmbeddingsIa> => {
+    return percorrerModelos(TarefaIa.EMBEDDING, contexto, async ({ provedor, modelo, configuracao }) => {
+        if (!provedor.gerarEmbeddings) {
+            throw new ErroIa("indisponivel", { codigo: "sem_embedding" });
+        }
+
+        const resposta = await provedor.gerarEmbeddings({
+            modelo: modelo.modelo,
+            textos,
+            dimensoes,
+            tempo_limite_ms: configuracao.tempo_limite_ms,
+        });
+
+        return { ...resposta, saida: { vetores: resposta.saida, modelo: modelo.modelo } };
+    });
+};

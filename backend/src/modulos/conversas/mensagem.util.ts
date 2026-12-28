@@ -5,7 +5,7 @@ import {
     FormatoPdf,
     TipoMensagem,
 } from "@fechadin/shared";
-import { and, asc, eq, gt, isNotNull, isNull } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, isNotNull, isNull } from "drizzle-orm";
 
 import { env } from "../../config/env";
 import { db, type Db, type Transacao } from "../../db/conexao";
@@ -18,6 +18,9 @@ import * as ConversaTextoUtil from "./conversa-texto.util";
 
 /** Depois disto, a resposta que não saiu é abandonada. */
 const VALIDADE_SAIDA_MS = 12 * 60 * 60 * 1000;
+
+/** Fim da `chave_envio` da pergunta sobre o catálogo, que só sai depois dos PDFs. */
+export const SUFIXO_OFERTA_CATALOGO = "-oferta-catalogo";
 
 type Saida = { conversa_id: string; chave_envio: string; texto?: string; orcamento_versao_id?: string };
 
@@ -36,11 +39,14 @@ export const gravarSaida = async (transacao: Db | Transacao, { orcamento_versao_
 
 type SaidaPendente = { id: string; orcamento_versao_id: string | null; pdf_pronto: boolean };
 
-/** Respostas da conversa que ainda não saíram, na ordem. */
+const ehOferta = (chaveEnvio: string | null) => chaveEnvio?.endsWith(SUFIXO_OFERTA_CATALOGO) ?? false;
+
+/** Respostas da conversa que ainda não saíram, na ordem. A pergunta do catálogo só entra sem PDF por enviar. */
 export const listarSaidasPendentes = async (conversaId: string): Promise<SaidaPendente[]> => {
     const pendentes = await db
         .select({
             id: mensagens.id,
+            chave_envio: mensagens.chave_envio,
             orcamento_versao_id: mensagens.orcamento_versao_id,
             pdf_chave: orcamentoVersoes.pdf_chave,
         })
@@ -56,7 +62,40 @@ export const listarSaidasPendentes = async (conversaId: string): Promise<SaidaPe
         )
         .orderBy(asc(mensagens.criado_em), asc(mensagens.id));
 
-    return pendentes.map(({ pdf_chave, ...mensagem }) => ({ ...mensagem, pdf_pronto: pdf_chave !== null }));
+    const temDocumento = pendentes.some(({ orcamento_versao_id }) => orcamento_versao_id !== null);
+
+    return pendentes
+        .filter(({ chave_envio }) => !temDocumento || !ehOferta(chave_envio))
+        .map(({ id, orcamento_versao_id, pdf_chave }) => ({
+            id,
+            orcamento_versao_id,
+            pdf_pronto: pdf_chave !== null,
+        }));
+};
+
+/** Perguntas do catálogo da mesma conversa que já podem sair, porque não há mais PDF por enviar. */
+export const listarOfertasLiberadas = async (mensagemId: string): Promise<string[]> => {
+    const pendentes = await db
+        .select({
+            id: mensagens.id,
+            chave_envio: mensagens.chave_envio,
+            orcamento_versao_id: mensagens.orcamento_versao_id,
+        })
+        .from(mensagens)
+        .where(
+            and(
+                inArray(
+                    mensagens.conversa_id,
+                    db.select({ id: mensagens.conversa_id }).from(mensagens).where(eq(mensagens.id, mensagemId)),
+                ),
+                eq(mensagens.direcao, DirecaoMensagem.SAIDA),
+                isNull(mensagens.processada_em),
+                gt(mensagens.criado_em, new Date(Date.now() - VALIDADE_SAIDA_MS)),
+            ),
+        );
+    const temDocumento = pendentes.some(({ orcamento_versao_id }) => orcamento_versao_id !== null);
+
+    return temDocumento ? [] : pendentes.filter(({ chave_envio }) => ehOferta(chave_envio)).map(({ id }) => id);
 };
 
 /** Mensagem que leva o PDF da versão e ainda não saiu; `undefined` para orçamento feito fora da conversa. */
@@ -120,6 +159,8 @@ export const enviar = async (mensagemId: string) => {
     const [mensagem] = await db
         .select({
             texto: mensagens.texto,
+            chave_envio: mensagens.chave_envio,
+            pendencia_catalogo: conversas.pendencia_catalogo,
             orcamento_versao_id: mensagens.orcamento_versao_id,
             processada_em: mensagens.processada_em,
             wa_id: empresas.wa_id,
@@ -133,7 +174,15 @@ export const enviar = async (mensagemId: string) => {
         return;
     }
 
-    const { wa_id, texto, orcamento_versao_id } = mensagem;
+    const { wa_id, texto, chave_envio, pendencia_catalogo, orcamento_versao_id } = mensagem;
+
+    // A conversa já seguiu com outro pedido: perguntar agora confundiria a próxima resposta.
+    if (ehOferta(chave_envio) && pendencia_catalogo?.chave_envio !== chave_envio) {
+        await db.delete(mensagens).where(eq(mensagens.id, mensagemId));
+
+        return;
+    }
+
     const messageId = orcamento_versao_id
         ? await enviarDocumento(wa_id, orcamento_versao_id)
         : await canalMensagem.enviarTexto({ wa_id, texto });

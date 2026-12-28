@@ -5,7 +5,6 @@ import type { PlanoPublico } from "./tipos/plano";
 /** Módulos anunciados que ainda não estão no ar; ao lançar um, tire-o daqui e o selo some. */
 export const FUNCIONALIDADES_EM_BREVE: ChaveFuncionalidade[] = [
     ChaveFuncionalidade.LINK_PAGAMENTO,
-    ChaveFuncionalidade.CATALOGO_IA,
     ChaveFuncionalidade.FOLLOW_UP,
 ];
 

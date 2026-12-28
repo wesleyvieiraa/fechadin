@@ -2,7 +2,13 @@ import { TarefaIa } from "@fechadin/shared";
 import { describe, expect, it } from "vitest";
 
 import type { SaidaIa } from "../src/integracoes/ia/ia.tarefas";
-import type { CasoEdicao, CasoExtracao } from "./caso.schemas";
+import {
+    type CasoCorrespondencia,
+    type CasoEdicao,
+    type CasoExtracao,
+    type CasoResposta,
+    TAREFAS_AVALIADAS,
+} from "./caso.schemas";
 import * as ComparacaoUtil from "./comparacao.util";
 import * as ExecucaoUtil from "./execucao.util";
 
@@ -29,6 +35,7 @@ const CASO_EXTRACAO: CasoExtracao = {
     proposta_modelo: null,
     oferta_refazer: null,
     modelo_atual: {},
+    catalogo_atendido: false,
     mensagens: [{ texto: "Pintura de 35 m² a 28,90 para a Ana, 10% de desconto", midias: [] }],
     esperado: {
         tem_pedido: true,
@@ -156,6 +163,7 @@ describe("compararEdicao", () => {
         proposta_modelo: null,
         oferta_refazer: null,
         modelo_atual: {},
+        catalogo_atendido: false,
         mensagens: [{ texto: "muda a pintura pra 30", midias: [] }],
         orcamentos_atuais: [
             {
@@ -276,6 +284,44 @@ describe("modelo do PDF", () => {
     });
 });
 
+describe("tarefas do catálogo", () => {
+    const saida: SaidaIa<"resposta_catalogo"> = {
+        decisao: "guardar",
+        itens: [
+            { item: 1, preco_reais: 30 },
+            { item: 2, preco_reais: null },
+            { item: 3, preco_reais: null },
+        ],
+        tem_outro_pedido: false,
+        recado: null,
+        pergunta: null,
+    };
+    const listarErrados = async (resposta: SaidaIa<"resposta_catalogo">) => {
+        const [caso] = await ExecucaoUtil.carregarCasos("resposta_catalogo", ["preco-corrigido"]);
+
+        return ComparacaoUtil.compararResposta(resposta, caso as CasoResposta)
+            .filter(({ ok }) => !ok)
+            .map(({ campo }) => campo);
+    };
+
+    it("confere a decisão, os itens com o preço final e o que a IA diz", async () => {
+        expect(await listarErrados(saida)).toEqual([]);
+        expect(await listarErrados({ ...saida, itens: saida.itens.slice(1) })).toEqual(["itens"]);
+        expect(await listarErrados({ ...saida, recado: "Guardei!" })).toEqual(["recado"]);
+        expect(await listarErrados({ ...saida, decisao: "nada" })).toEqual(["decisao", "itens"]);
+    });
+
+    it("item sem correspondência na saída vale como nenhum", async () => {
+        const casos = await ExecucaoUtil.carregarCasos("correspondencia_catalogo", ["medida-diferente"]);
+        const [verificacao] = ComparacaoUtil.compararCorrespondencia(
+            { correspondencias: [] },
+            casos[0] as CasoCorrespondencia,
+        );
+
+        expect(verificacao!.ok).toBe(true);
+    });
+});
+
 describe("conferirTotaisDoCaso", () => {
     it("recusa o caso cujo total não bate com os itens", () => {
         const orcamento = { ...CASO_EXTRACAO.esperado.orcamentos[0]!, total_centavos: 91000 };
@@ -285,14 +331,14 @@ describe("conferirTotaisDoCaso", () => {
 });
 
 describe("casos do repositório", () => {
-    it.each(["extracao_orcamento", "edicao_orcamento"] as const)("%s: todos válidos e coerentes", async (tarefa) => {
+    it.each(TAREFAS_AVALIADAS)("%s: todos válidos e coerentes", async (tarefa) => {
         const casos = await ExecucaoUtil.carregarCasos(tarefa, []);
 
         expect(casos.length).toBeGreaterThan(0);
         expect(new Set(casos.map(({ id }) => id)).size).toBe(casos.length);
 
         for (const caso of casos) {
-            expect(ExecucaoUtil.montarTexto(caso)).toContain("<mensagens>");
+            expect(ExecucaoUtil.montarTexto(caso)).toMatch(/<(mensagens|itens|planilha)>|da foto/);
         }
     });
 });

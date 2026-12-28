@@ -26,7 +26,7 @@ type PropsModalTarefaIa = {
 export default function ModalTarefaIa({ tarefa, modelos, aoFechar }: PropsModalTarefaIa) {
     const salvarTarefa = useSalvarTarefaIa(tarefa.tarefa);
     const opcoes = IaUtils.listarOpcoesModelo(modelos, tarefa.tarefa);
-    const ehTranscricao = tarefa.tarefa === TarefaIa.TRANSCRICAO;
+    const usaSoOpenai = IaUtils.usaSoOpenai(tarefa.tarefa);
 
     const formulario = useForm<DadosTarefaIa>({
         resolver: zodResolver(esquemaTarefaIa),
@@ -78,7 +78,7 @@ export default function ModalTarefaIa({ tarefa, modelos, aoFechar }: PropsModalT
             </fieldset>
 
             <div className={styles.camposDuplos}>
-                {ehTranscricao ? null : (
+                {usaSoOpenai ? null : (
                     <CampoNumero
                         controle={formulario.control}
                         nome="maximo_tokens"
@@ -93,7 +93,14 @@ export default function ModalTarefaIa({ tarefa, modelos, aoFechar }: PropsModalT
                 />
             </div>
 
-            {ehTranscricao ? <p className={styles.notaCampo}>Só a OpenAI transcreve áudio.</p> : null}
+            {tarefa.tarefa === TarefaIa.TRANSCRICAO ? (
+                <p className={styles.notaCampo}>Só a OpenAI transcreve áudio.</p>
+            ) : null}
+            {tarefa.tarefa === TarefaIa.EMBEDDING ? (
+                <p className={styles.notaCampo}>
+                    Só a OpenAI gera embeddings. Trocar o primário refaz a busca de todas as empresas em até uma hora.
+                </p>
+            ) : null}
         </ModalAcao>
     );
 }

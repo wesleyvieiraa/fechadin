@@ -1,5 +1,5 @@
-import type { StatusUsoIa, TarefaIa } from "@fechadin/shared";
-import { and, eq, isNull, ne } from "drizzle-orm";
+import { type StatusUsoIa, TarefaIa } from "@fechadin/shared";
+import { and, eq, isNull, notInArray } from "drizzle-orm";
 
 import { db, type Transacao } from "../../db/conexao";
 import { iaUsos, type PrecosIa } from "../../db/schema";
@@ -64,10 +64,24 @@ export const registrar = async ({ modelo, consumo, requisicao_id, ...tentativa }
     });
 };
 
+/** Gastos que não levam a um orçamento: o embedding é quase todo da indexação do catálogo. */
+const TAREFAS_SEM_ORCAMENTO: TarefaIa[] = [
+    TarefaIa.CORRECAO_TEXTO,
+    TarefaIa.EMBEDDING,
+    TarefaIa.RESPOSTA_CATALOGO,
+    TarefaIa.IMPORTACAO_CATALOGO,
+];
+
 /** Liga ao orçamento recém-criado os gastos da conversa que levaram a ele. */
 export const vincularOrcamento = async (transacao: Transacao, empresaId: string, orcamentoId: string) => {
     await transacao
         .update(iaUsos)
         .set({ orcamento_id: orcamentoId })
-        .where(and(eq(iaUsos.empresa_id, empresaId), isNull(iaUsos.orcamento_id), ne(iaUsos.tarefa, "correcao_texto")));
+        .where(
+            and(
+                eq(iaUsos.empresa_id, empresaId),
+                isNull(iaUsos.orcamento_id),
+                notInArray(iaUsos.tarefa, TAREFAS_SEM_ORCAMENTO),
+            ),
+        );
 };

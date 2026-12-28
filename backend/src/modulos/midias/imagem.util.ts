@@ -1,6 +1,7 @@
 import sharp from "sharp";
 
 const LADO_MAXIMO_PX = 1600;
+const LADO_LEITURA_PX = 2048;
 const LADO_MINIMO_PX = 200;
 const QUALIDADE_JPEG = 82;
 const DISTANCIA_MAXIMA_REPETIDA = 5;
@@ -60,6 +61,16 @@ export const tratar = async (original: Buffer): Promise<ImagemTratada> => {
         hash: await calcularHash(conteudo),
         pequena: Math.min(width, height) < LADO_MINIMO_PX,
     };
+};
+
+/** JPEG para a IA ler texto miúdo: maior que o de `tratar` e sem EXIF. Lança erro quando não é uma imagem. */
+export const prepararLeitura = (original: Buffer): Promise<Buffer> => {
+    return sharp(original)
+        .rotate()
+        .resize(LADO_LEITURA_PX, LADO_LEITURA_PX, { fit: "inside", withoutEnlargement: true })
+        .flatten({ background: "#ffffff" })
+        .jpeg({ quality: QUALIDADE_JPEG })
+        .toBuffer();
 };
 
 export const saoParecidas = (primeiroHash: string, segundoHash: string): boolean => {

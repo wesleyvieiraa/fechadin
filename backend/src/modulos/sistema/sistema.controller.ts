@@ -1,4 +1,10 @@
-import { AcaoAuditoria, EntidadeAuditoria, esquemaFiltrosFalhas, esquemaFiltrosWebhooks } from "@fechadin/shared";
+import {
+    AcaoAuditoria,
+    EntidadeAuditoria,
+    esquemaFiltrosFalhas,
+    esquemaFiltrosGateway,
+    esquemaFiltrosWebhooks,
+} from "@fechadin/shared";
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../db/conexao";
@@ -6,6 +12,7 @@ import { obterIp } from "../../utils/requisicao";
 import { validarRequest } from "../../utils/validacao";
 import * as AuditoriaUtil from "../auditorias/auditoria.util";
 import * as FilaUtil from "./fila.util";
+import * as GatewayLogUtil from "./gateway-log.util";
 import { esquemaParametrosEventoWebhook, esquemaParametrosJob } from "./sistema.schemas";
 import * as WebhookUtil from "./webhook.util";
 
@@ -39,6 +46,12 @@ export const listarWebhooks = async (request: FastifyRequest, reply: FastifyRepl
     const filtros = validarRequest(esquemaFiltrosWebhooks, request.body);
 
     return reply.send(await WebhookUtil.listar(filtros));
+};
+
+export const listarGateway = async (request: FastifyRequest, reply: FastifyReply) => {
+    const filtros = validarRequest(esquemaFiltrosGateway, request.body);
+
+    return reply.send(await GatewayLogUtil.listar(filtros));
 };
 
 export const reprocessarWebhook = async (request: FastifyRequest, reply: FastifyReply) => {

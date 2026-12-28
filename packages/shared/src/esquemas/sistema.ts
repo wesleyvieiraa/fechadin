@@ -26,3 +26,15 @@ export const esquemaFiltrosWebhooks = esquemaFiltrosListagem.extend({
 });
 
 export type FiltrosWebhooks = z.infer<typeof esquemaFiltrosWebhooks>;
+
+export const SITUACOES_GATEWAY = ["todas", "aceitas", "recusadas", "falhas", "avisos"] as const;
+
+export type SituacaoGateway = (typeof SITUACOES_GATEWAY)[number];
+
+/** Registros do provedor de pagamento; a busca procura no cliente, na operação, no caminho e no id da cobrança. */
+export const esquemaFiltrosGateway = esquemaFiltrosListagem.extend({
+    situacao: z.enum(SITUACOES_GATEWAY),
+    ordenar_por: z.enum(["criado_em"]),
+});
+
+export type FiltrosGateway = z.infer<typeof esquemaFiltrosGateway>;

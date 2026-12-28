@@ -1,0 +1,37 @@
+{
+    "id": "foto-grupo-no-titulo",
+    "tarefa": "importacao_catalogo",
+    "ramo": "vidracaria",
+    "objetivo": "O grupo está em cima e a linha só traz a variação.",
+    "foto": {
+        "nome": "Vidraçaria - valores por m²",
+        "linhas": [
+            ["Vidro temperado", ""],
+            ["8 mm", "290,00"],
+            ["10 mm", "360,00"],
+            ["Espelho", ""],
+            ["4 mm", "240,00"],
+            ["6 mm", "a combinar"]
+        ]
+    },
+    "esperado": {
+        "colunas_preco": ["Preço"],
+        "itens": [
+            {
+                "nome": ["temperado", "8"],
+                "unidade": "m²",
+                "precos_centavos": [29000]
+            },
+            {
+                "nome": ["temperado", "10"],
+                "unidade": "m²",
+                "precos_centavos": [36000]
+            },
+            {
+                "nome": ["Espelho", "4"],
+                "unidade": "m²",
+                "precos_centavos": [24000]
+            }
+        ]
+    }
+}

@@ -53,7 +53,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 
 ## IA (`IaUtil`)
 
-`IaUtil.executar(tarefa, { texto, imagens }, { empresa_id, orcamento_id })` e `IaUtil.transcrever(audio, segundos, contexto)` são os únicos caminhos para a IA:
+`IaUtil.executar(tarefa, { texto, imagens }, { empresa_id, orcamento_id })` e `IaUtil.transcrever(audio, segundos, contexto)`, junto com `IaUtil.gerarEmbeddings(textos, contexto)`, são os únicos caminhos para a IA:
 
 1. A configuração da tarefa (`ia_tarefas`, `ia_modelos`, `ia_prompts`) vem do banco, com cache de 60 s no Redis (`ia-configuracao.util.ts`). O `db:seed` cria a inicial.
 2. A cadeia de modelos é percorrida em ordem: falha temporária (429, 5xx, demora) repete após 1 s e 4 s; saída fora do schema repete uma vez com o erro; 400 para na hora; chave recusada, conta sem créditos (`sem_credito`) ou modelo inexistente passa para o próximo. Provedor sem chave é pulado.
@@ -76,6 +76,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 
 - **Cartão:** o número só existe na requisição que o troca por um token. Não o ponha em log, fila, rascunho nem mensagem de erro. Cartão recusado é `ErroCartao` (422); o Asaas responde o mesmo 400 para cartão negado e cobrança já paga, então `pagarComCartao` confere o estado da cobrança antes de dizer que recusou.
 - O Asaas só aceita o cartão em assinatura que já é do tipo `CREDIT_CARD`: `definirCartaoAssinatura` muda o tipo antes e volta atrás se o cartão falhar.
+- **Registro:** toda chamada do adapter passa por `RegistroGatewayUtil.registrar`, que grava em `gateway_logs` em conexão própria, sem esperar e sem lançar erro. `ocultarDados` só deixa passar os campos de `CAMPOS_VISIVEIS`: campo novo do provedor sai como `[oculto]` até entrar na lista. Nunca libere dado de cartão, token ou dado pessoal.
 - **Pix:** o QR Code só sai com uma chave Pix cadastrada na conta do Asaas, no sandbox também; sem ela, a API responde 400.
 
 ## Armazenamento (`ArmazenamentoUtil`)

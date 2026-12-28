@@ -16,11 +16,15 @@ import * as IaUsoUtil from "../../integracoes/ia/ia-uso.util";
 import type { RespostaModelo, SaidaIa } from "../../integracoes/ia/ia.tarefas";
 import * as IaUtil from "../../integracoes/ia/ia.util";
 import { ErroApi } from "../../utils/erros";
+import * as OfertaCatalogoUtil from "../catalogo/oferta-catalogo.util";
+import * as PrecoRascunhoUtil from "../catalogo/preco-rascunho.util";
 import * as LogoUtil from "../empresas/logo.util";
 import * as OrcamentoArquivoUtil from "../orcamentos/orcamento-arquivo.util";
 import * as OrcamentoUtil from "../orcamentos/orcamento.util";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
 import * as TemplateUtil from "../templates/template.util";
+import * as CatalogoConversaUtil from "./catalogo-conversa.util";
+import * as CatalogoTextoUtil from "./catalogo-texto.util";
 import * as ComandoUtil from "./comando.util";
 import * as ConfiguracaoConversaUtil from "./configuracao-conversa.util";
 import * as ConfiguracaoTextoUtil from "./configuracao-texto.util";
@@ -54,8 +58,9 @@ type Conversa = typeof conversas.$inferSelect;
 
 type RespostaEdicao = SaidaIa<typeof TarefaIa.EDICAO_ORCAMENTO>;
 
-/** A pendência do modelo que não vem aqui é apagada. */
-type Estado = Pick<Conversa, "etapa" | "rascunhos"> & Partial<Pick<Conversa, "pendencia_modelo">>;
+/** A pendência, do modelo ou do catálogo, que não vem aqui é apagada. */
+type Estado = Pick<Conversa, "etapa" | "rascunhos"> &
+    Partial<Pick<Conversa, "pendencia_modelo" | "pendencia_catalogo">>;
 
 /** O que é respondido e, quando muda, como a conversa fica. */
 type Desfecho = { resposta: string; estado?: Estado };
@@ -369,6 +374,7 @@ const extrair = async (
     conversa: Conversa,
     pendentes: MensagemPendente[],
     anteriores: EntradaIaUtil.MensagemAnterior[],
+    nota: string,
 ): Promise<Desfecho> => {
     const { empresa_id, etapa } = conversa;
 
@@ -385,7 +391,7 @@ const extrair = async (
     const dados = await IaUtil.executar(
         TarefaIa.EXTRACAO_ORCAMENTO,
         {
-            texto: `${await descreverModelo(conversa)}${historico}${EntradaIaUtil.montarMensagens(pendentes)}`,
+            texto: `${await descreverModelo(conversa)}${historico}${EntradaIaUtil.montarMensagens(pendentes)}${nota}`,
             imagens: await EntradaIaUtil.carregarImagens(imagens),
         },
         { empresa_id },
@@ -398,8 +404,12 @@ const extrair = async (
         return incluirModelo(conversa, orientacao, dados.modelo, imagens, false);
     }
 
-    const comImagens = await associarImagens(empresa_id, rascunhos, imagens);
-    const limitados = RascunhoConversaUtil.limitar([...conversa.rascunhos, ...comImagens], [...ilegiveis, ...avisos]);
+    const comPrecos = await PrecoRascunhoUtil.preencherPrecos(empresa_id, rascunhos);
+    const comImagens = await associarImagens(empresa_id, comPrecos.rascunhos, imagens);
+    const limitados = RascunhoConversaUtil.limitar(
+        [...conversa.rascunhos, ...comImagens],
+        [...ilegiveis, ...avisos, ...comPrecos.avisos],
+    );
 
     const apresentacao = apresentar(limitados.rascunhos, montarFalas(dados, limitados.avisos));
 
@@ -475,6 +485,7 @@ const editar = async (
     conversa: Conversa,
     pendentes: MensagemPendente[],
     gerados: RascunhoConversa[],
+    nota: string,
 ): Promise<Desfecho | Confirmacao> => {
     const { empresa_id, rascunhos: emMontagem } = conversa;
 
@@ -493,6 +504,7 @@ const editar = async (
                     anteriores,
                     pendentes,
                 ),
+                nota,
             ].join(""),
             imagens: await EntradaIaUtil.carregarImagens(imagens),
         },
@@ -500,7 +512,7 @@ const editar = async (
     );
 
     if (saida.intencao === "novo_orcamento") {
-        return extrair(conversa, pendentes, anteriores);
+        return extrair(conversa, pendentes, anteriores, nota);
     }
 
     // Com uma mudança no modelo, ela é confirmada antes de gerar.
@@ -536,7 +548,11 @@ const editar = async (
         }
     }
 
-    const falas = montarFalas(saida, [...ilegiveis, ...avisos]);
+    const comPrecos = await PrecoRascunhoUtil.preencherPrecos(
+        empresa_id,
+        alterados.map((i) => rascunhos[i]!),
+    );
+    const falas = montarFalas(saida, [...ilegiveis, ...avisos, ...comPrecos.avisos]);
 
     if (rascunhos.length === 0) {
         const descartou = emMontagem.length > 0;
@@ -549,11 +565,7 @@ const editar = async (
         return incluirModelo(conversa, orientacao, saida.modelo, imagens, descartou);
     }
 
-    const comImagens = await associarImagens(
-        empresa_id,
-        alterados.map((i) => rascunhos[i]!),
-        imagens,
-    );
+    const comImagens = await associarImagens(empresa_id, comPrecos.rascunhos, imagens);
 
     const apresentacao = apresentar(
         rascunhos.map((aberto, i) => comImagens[alterados.indexOf(i)] ?? aberto),
@@ -611,8 +623,12 @@ const identificarEscolhido = ({ etapa, rascunhos }: Conversa, pendentes: Mensage
     return podeEscolher && numero !== null && numero <= rascunhos.length ? numero : null;
 };
 
-/** Resposta às mensagens, ou o que gerar quando elas confirmam os rascunhos. */
-const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promise<Desfecho | Confirmacao> => {
+/** Resposta às mensagens, ou o que gerar quando elas confirmam os rascunhos. `nota` vai para a IA depois delas. */
+const decidir = async (
+    conversa: Conversa,
+    pendentes: MensagemPendente[],
+    nota: string,
+): Promise<Desfecho | Confirmacao> => {
     const comandos = pendentes.map(({ texto, midias }) => {
         return midias.length > 0 ? null : ComandoUtil.identificar(texto);
     });
@@ -660,8 +676,8 @@ const decidir = async (conversa: Conversa, pendentes: MensagemPendente[]): Promi
     const gerados = await carregarGerados(conversa);
 
     return rascunhos.length > 0 || gerados.length > 0
-        ? editar(conversa, pendentes, gerados)
-        : extrair(conversa, pendentes, await ConversaUtil.listarAnteriores(conversa.id, pendentes));
+        ? editar(conversa, pendentes, gerados, nota)
+        : extrair(conversa, pendentes, await ConversaUtil.listarAnteriores(conversa.id, pendentes), nota);
 };
 
 /** Copia as fotos para junto do orçamento, porque as da conversa são apagadas; a que já foi fica de fora. */
@@ -703,10 +719,11 @@ const salvar = async (
 };
 
 /** Gera os rascunhos escolhidos, todos ou nenhum, e deixa os PDFs para enviar; os outros seguem em montagem. */
-const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes: number[]) => {
+const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes: number[], prefixo: string | null) => {
     const { empresa_id, rascunhos, orcamento_ids } = conversa;
     const escolhidos = posicoes.map((i) => rascunhos[i]!);
     const restantes = rascunhos.filter((_, i) => !posicoes.includes(i));
+    const itensNovos = escolhidos.flatMap(({ orcamento_id, rascunho }) => (orcamento_id ? [] : rascunho.itens));
     const novos = escolhidos.filter(({ orcamento_id }) => orcamento_id === null).length;
     const imagens = await Promise.all(escolhidos.map(({ rascunho }) => fixarImagens(empresa_id, rascunho)));
     const chave = pendentes.at(-1)!.id;
@@ -717,6 +734,14 @@ const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes
         const gerados: string[] = [];
 
         await FuncionalidadeUtil.garantirCotaPara(transacao, empresa_id, novos);
+
+        if (prefixo) {
+            await MensagemUtil.gravarSaida(transacao, {
+                conversa_id: conversa.id,
+                chave_envio: `${chave}-prefixo`,
+                texto: prefixo,
+            });
+        }
 
         for (const [i, escolhido] of escolhidos.entries()) {
             const gerado = await salvar(transacao, empresa_id, escolhido, imagens[i]!);
@@ -729,6 +754,12 @@ const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes
                 orcamento_versao_id: gerado.orcamento_versao_id,
             });
         }
+
+        await OfertaCatalogoUtil.aprenderApelidos(
+            transacao,
+            empresa_id,
+            escolhidos.flatMap(({ rascunho }) => rascunho.itens),
+        );
 
         if (restantes.length > 0) {
             await MensagemUtil.gravarSaida(transacao, {
@@ -746,15 +777,41 @@ const gerar = async (conversa: Conversa, pendentes: MensagemPendente[], posicoes
             });
         }
 
+        // Uma pergunta por vez: a oferta espera o próximo orçamento quando já vai outra.
+        const oferta =
+            restantes.length === 0 && !lembrete
+                ? await OfertaCatalogoUtil.montar(transacao, empresa_id, itensNovos)
+                : [];
+        const pendenciaCatalogo =
+            oferta.length > 0
+                ? {
+                      itens: oferta.slice(0, OfertaCatalogoUtil.MAXIMO_OFERTA),
+                      chave_envio: `${chave}${MensagemUtil.SUFIXO_OFERTA_CATALOGO}`,
+                  }
+                : null;
+
+        if (pendenciaCatalogo) {
+            const { itens, chave_envio } = pendenciaCatalogo;
+
+            await MensagemUtil.gravarSaida(transacao, {
+                conversa_id: conversa.id,
+                chave_envio,
+                texto: CatalogoTextoUtil.montarOferta(itens, oferta.length - itens.length),
+            });
+        }
+
+        const etapaFinal = pendenciaCatalogo ? EtapaConversa.AGUARDANDO_CATALOGO : EtapaConversa.LIVRE;
+
         // Mudar um dos últimos gerados não tira os outros do alcance da conversa.
         const mesmoGrupo = gerados.some((id) => orcamento_ids.includes(id));
 
         await transacao
             .update(conversas)
             .set({
-                etapa: restantes.length > 0 ? definirEtapa(restantes) : EtapaConversa.LIVRE,
+                etapa: restantes.length > 0 ? definirEtapa(restantes) : etapaFinal,
                 rascunhos: restantes,
                 pendencia_modelo: null,
+                pendencia_catalogo: pendenciaCatalogo,
                 configuracao: lembrete?.configuracao ?? conversa.configuracao,
                 orcamento_ids: [...new Set([...gerados, ...(mesmoGrupo ? orcamento_ids : [])])].slice(
                     0,
@@ -778,20 +835,81 @@ export const mereceAviso = (conversa: Conversa, pendentes: MensagemPendente[]): 
     return ehTrabalhoNovo && (temMidia || tamanho >= MINIMO_TEXTO_AVISO);
 };
 
+/** Estado final: a oferta que a pessoa ainda não viu sobrevive ao que não abre outro assunto. */
+const definirEstado = (
+    { pendencia_catalogo }: Conversa,
+    catalogo: CatalogoConversaUtil.DesfechoCatalogo | null,
+    estado: Estado | undefined,
+): Estado | undefined => {
+    if (catalogo?.tipo !== "segue") {
+        return estado;
+    }
+
+    if (!catalogo.manter_oferta) {
+        return estado ?? ESTADO_LIVRE;
+    }
+
+    return estado?.etapa === EtapaConversa.LIVRE
+        ? { ...estado, etapa: EtapaConversa.AGUARDANDO_CATALOGO, pendencia_catalogo }
+        : estado;
+};
+
+const gravarResposta = async (conversa: Conversa, pendentes: MensagemPendente[], { resposta, estado }: Desfecho) => {
+    // Depois do primeiro orçamento, o lembrete só vai junto com um PDF novo.
+    const lembrete =
+        estado?.etapa === EtapaConversa.LIVRE && conversa.orcamento_ids.length === 0
+            ? await ConfiguracaoConversaUtil.montarLembrete(conversa)
+            : null;
+
+    await db.transaction(async (transacao) => {
+        if (estado) {
+            await transacao
+                .update(conversas)
+                .set({
+                    pendencia_modelo: null,
+                    pendencia_catalogo: null,
+                    ...estado,
+                    ...(lembrete && { configuracao: lembrete.configuracao }),
+                })
+                .where(eq(conversas.id, conversa.id));
+        }
+
+        await MensagemUtil.gravarSaida(transacao, {
+            conversa_id: conversa.id,
+            chave_envio: `${pendentes.at(-1)!.id}-resposta`,
+            texto: [resposta, lembrete?.texto].filter(Boolean).join("\n\n"),
+        });
+        await marcarRespondidas(transacao, pendentes);
+    });
+};
+
 /**
  * Responde às mensagens e atualiza a conversa numa transação só. O erro que a pessoa pode resolver vira resposta;
  * qualquer outro é lançado, com as mensagens ainda pendentes.
  */
 export const responder = async (conversa: Conversa, pendentes: MensagemPendente[]) => {
+    const catalogo = await CatalogoConversaUtil.responder(conversa, pendentes);
+
+    if (catalogo?.tipo === "respondida") {
+        const { resposta, pendencia } = catalogo;
+        const estado = pendencia
+            ? { rascunhos: [], etapa: EtapaConversa.AGUARDANDO_CATALOGO, pendencia_catalogo: pendencia }
+            : ESTADO_LIVRE;
+
+        return gravarResposta(conversa, pendentes, { resposta, estado });
+    }
+
+    const atual = catalogo ? { ...conversa, etapa: EtapaConversa.LIVRE } : conversa;
+    const prefixo = catalogo?.prefixo ?? null;
     let desfecho: Desfecho;
 
     try {
-        const decisao = await decidir(conversa, pendentes);
+        const decisao = await decidir(atual, pendentes, catalogo?.nota ?? "");
 
         if ("gerar" in decisao) {
             const rascunhos = decisao.rascunhos ?? conversa.rascunhos;
 
-            return await gerar({ ...conversa, rascunhos }, pendentes, decisao.gerar);
+            return await gerar({ ...atual, rascunhos }, pendentes, decisao.gerar, prefixo);
         }
 
         desfecho = decisao;
@@ -803,26 +921,8 @@ export const responder = async (conversa: Conversa, pendentes: MensagemPendente[
         desfecho = { resposta: erro.mensagens.join(" ") };
     }
 
-    const { resposta, estado } = desfecho;
-    // Depois do primeiro orçamento, o lembrete só vai junto com um PDF novo.
-    const lembrete =
-        estado?.etapa === EtapaConversa.LIVRE && conversa.orcamento_ids.length === 0
-            ? await ConfiguracaoConversaUtil.montarLembrete(conversa)
-            : null;
-
-    await db.transaction(async (transacao) => {
-        if (estado) {
-            await transacao
-                .update(conversas)
-                .set({ pendencia_modelo: null, ...estado, ...(lembrete && { configuracao: lembrete.configuracao }) })
-                .where(eq(conversas.id, conversa.id));
-        }
-
-        await MensagemUtil.gravarSaida(transacao, {
-            conversa_id: conversa.id,
-            chave_envio: `${pendentes.at(-1)!.id}-resposta`,
-            texto: [resposta, lembrete?.texto].filter(Boolean).join("\n\n"),
-        });
-        await marcarRespondidas(transacao, pendentes);
+    await gravarResposta(conversa, pendentes, {
+        resposta: [prefixo, desfecho.resposta].filter(Boolean).join("\n\n"),
+        estado: definirEstado(conversa, catalogo, desfecho.estado),
     });
 };

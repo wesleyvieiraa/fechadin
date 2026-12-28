@@ -3,6 +3,7 @@ import {
     aplicarMascaraTelefone,
     calcularParcelamento,
     CampoOrcamento,
+    ChaveFuncionalidade,
     type ConteudoOrcamento,
     type DadosEmpresa,
     type DadosTemplate,
@@ -142,7 +143,10 @@ export const montarNomeExportacao = (agora: Date): string => `fechadin-dados-${e
 /** Linha que abre uma tela dos ajustes; as partes vazias não aparecem. */
 export type LinhaAjuste = { para: string; rotulo: string; partes: (string | number | null | undefined | false)[] };
 
-export const montarLinhasConta = ({ papel, plano_nome }: UsuarioLogado): LinhaAjuste[] => [
+export const montarLinhasConta = ({ papel, plano_nome, funcionalidades }: UsuarioLogado): LinhaAjuste[] => [
+    ...(funcionalidades.includes(ChaveFuncionalidade.CATALOGO_IA)
+        ? [{ para: "/catalogo", rotulo: "Catálogo", partes: ["Seus serviços, produtos e preços"] }]
+        : []),
     ...(papel === PapelUsuario.DONO
         ? [{ para: "/ajustes/assinatura", rotulo: "Plano e faturas", partes: [`Plano ${plano_nome}`] }]
         : []),

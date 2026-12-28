@@ -8,6 +8,9 @@ import { ErroApi } from "../../utils/erros";
 const MINIMO_TOKENS_RESPOSTA = 256;
 const ORDEM_TAREFAS = Object.values(TarefaIa);
 
+/** Não escrevem resposta: o limite de tokens não se aplica. */
+const TAREFAS_SEM_TEXTO: TarefaIa[] = [TarefaIa.TRANSCRICAO, TarefaIa.EMBEDDING];
+
 const montar = ({ criado_em: _, atualizado_em, ...tarefa }: typeof iaTarefas.$inferSelect): TarefaIaConfigurada => ({
     ...tarefa,
     atualizado_em: atualizado_em.toISOString(),
@@ -62,7 +65,11 @@ const garantirCadeiaValida = async (transacao: Transacao, tarefa: TarefaIa, dado
         throw new ErroApi(422, "Só a OpenAI transcreve áudio: escolha modelos da OpenAI.");
     }
 
-    if (tarefa !== TarefaIa.TRANSCRICAO && dados.maximo_tokens < MINIMO_TOKENS_RESPOSTA) {
+    if (tarefa === TarefaIa.EMBEDDING && modelos.some((modelo) => modelo.provedor !== NomeProvedorIa.OPENAI)) {
+        throw new ErroApi(422, "Só a OpenAI gera embeddings: escolha modelos da OpenAI.");
+    }
+
+    if (!TAREFAS_SEM_TEXTO.includes(tarefa) && dados.maximo_tokens < MINIMO_TOKENS_RESPOSTA) {
         throw new ErroApi(422, `Use pelo menos ${MINIMO_TOKENS_RESPOSTA} tokens na resposta.`);
     }
 };
@@ -76,7 +83,7 @@ export const editar = async (transacao: Transacao, tarefa: TarefaIa, dados: Dado
     await garantirCadeiaValida(transacao, tarefa, dados);
     await transacao
         .update(iaTarefas)
-        .set({ ...dados, maximo_tokens: tarefa === TarefaIa.TRANSCRICAO ? 0 : dados.maximo_tokens })
+        .set({ ...dados, maximo_tokens: TAREFAS_SEM_TEXTO.includes(tarefa) ? 0 : dados.maximo_tokens })
         .where(eq(iaTarefas.tarefa, tarefa));
 
     return { antes, depois: await buscar(transacao, tarefa) };

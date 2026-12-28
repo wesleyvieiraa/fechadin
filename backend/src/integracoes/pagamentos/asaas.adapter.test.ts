@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { criarProvedorAsaas } from "./asaas.adapter";
+import type { ChamadaGateway } from "./registro-gateway.util";
 
 const COBRANCA = {
     id: "pay_1",
@@ -16,7 +17,8 @@ const COBRANCA = {
     deleted: false,
 };
 
-const provedor = criarProvedorAsaas({ url: "https://asaas.test", chave: "chave", token_webhook: "segredo" });
+const registrar = vi.fn<(chamada: ChamadaGateway) => void>();
+const provedor = criarProvedorAsaas({ url: "https://asaas.test", chave: "chave", token_webhook: "segredo" }, registrar);
 const buscar = vi.fn<typeof fetch>();
 
 const responder = (corpo: object, status = 200) => buscar.mockResolvedValueOnce(Response.json(corpo, { status }));
@@ -26,6 +28,7 @@ const interpretar = (mudancas: object) => {
 
 beforeEach(() => {
     buscar.mockReset();
+    registrar.mockReset();
     vi.stubGlobal("fetch", buscar);
 });
 
@@ -185,5 +188,31 @@ describe("Asaas", () => {
         responder({}, 404);
 
         await expect(provedor.cancelarCobranca("pay_1")).resolves.toBeUndefined();
+    });
+
+    it("registra toda chamada, com a cobrança, a recusa e a falta de resposta", async () => {
+        const cobranca = {
+            cliente_id: "cus_1",
+            referencia: "empresa-1",
+            descricao: "Pacote",
+            valor_centavos: 1000,
+            vencimento: "2026-12-19",
+        };
+
+        responder(COBRANCA);
+        await provedor.criarCobranca(cobranca);
+        responder({ errors: [{ code: "invalid_creditCard" }] }, 400);
+        responder(COBRANCA);
+        await expect(provedor.pagarComCartao("pay_1", "tok_1")).rejects.toMatchObject({ status: 422 });
+        buscar.mockRejectedValueOnce(new DOMException("tempo", "TimeoutError"));
+        await expect(provedor.buscarPix("pay_1")).rejects.toMatchObject({ status: 502 });
+
+        expect(registrar.mock.calls.map(([chamada]) => chamada)).toMatchObject([
+            { operacao: "criar_cobranca", provedor_cobranca_id: "pay_1", status_http: 200, erro: null },
+            { operacao: "pagar_com_cartao", status_http: 400, erro: "invalid_creditCard" },
+            { operacao: "consultar_cobranca", metodo: "GET", caminho: "/payments/pay_1", status_http: 200 },
+            { operacao: "gerar_pix", provedor_cobranca_id: "pay_1", status_http: null, erro: "TimeoutError" },
+        ]);
+        expect(JSON.stringify(registrar.mock.calls)).not.toContain('"access_token"');
     });
 });

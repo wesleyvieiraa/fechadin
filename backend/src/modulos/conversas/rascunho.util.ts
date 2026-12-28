@@ -11,6 +11,7 @@ import {
 
 import type { OperacaoIa, SaidaIa } from "../../integracoes/ia/ia.tarefas";
 import { ErroApi } from "../../utils/erros";
+import * as NomeItemUtil from "../catalogo/nome-item.util";
 import type { ImagensItens } from "../orcamentos/orcamento-arquivo.util";
 
 const {
@@ -66,7 +67,7 @@ const VAZIO: RascunhoOrcamento = {
 };
 
 /** Arredonda pelo texto decimal, porque 1.005 * 100 em ponto flutuante dá 100.49999. */
-const converterReais = (reais: number): number => Math.round(Number(`${reais}e2`));
+export const converterReais = (reais: number): number => Math.round(Number(`${reais}e2`));
 
 /** Antes do desconto; só conta o item com preço. */
 const calcularValor = ({
@@ -130,11 +131,33 @@ const converterDesconto = (
     return lerDesconto({ desconto_reais, desconto_percentual });
 };
 
+/** O item mudou e o preço, achado pelo sistema para o anterior, deixou de valer. */
+const perdeuPreco = (
+    { descricao, unidade, valor_unitario_centavos, origem_preco }: ItemRascunho,
+    novo: Pick<ItemRascunho, "descricao" | "unidade">,
+): boolean => {
+    const ehOMesmo =
+        NomeItemUtil.normalizarNome(descricao) === NomeItemUtil.normalizarNome(novo.descricao) &&
+        NomeItemUtil.ehMesmaUnidade(unidade, novo.unidade);
+
+    return Boolean(origem_preco) && origem_preco!.preco_centavos === valor_unitario_centavos && !ehOMesmo;
+};
+
 /** Aplica só os campos preenchidos; um preço inválido vira preço que falta. */
-const aplicarItem = (item: ItemRascunho, dados: Omit<ItemIa, "descricao"> & { descricao: string | null }) => {
+const aplicarItem = (
+    item: ItemRascunho,
+    dados: Omit<ItemIa, "descricao"> & { descricao: string | null },
+): ItemRascunho => {
+    const identidade = {
+        descricao: aceitar(descricao, dados.descricao?.trim().slice(0, 500)) ?? item.descricao,
+        unidade: dados.unidade === null ? item.unidade : (aceitar(unidade, dados.unidade) ?? item.unidade),
+    };
+    const semPreco = dados.valor_unitario_reais === null && perdeuPreco(item, identidade);
     const preco =
         dados.valor_unitario_reais === null
-            ? item.valor_unitario_centavos
+            ? semPreco
+                ? null
+                : item.valor_unitario_centavos
             : aceitar(valor_unitario_centavos, converterReais(dados.valor_unitario_reais));
     const medida = dados.quantidade === null ? null : aceitar(quantidade, Number(dados.quantidade.toFixed(3)));
 
@@ -144,8 +167,8 @@ const aplicarItem = (item: ItemRascunho, dados: Omit<ItemIa, "descricao"> & { de
         ...item,
         ...conta,
         ...converterDesconto(dados, conta),
-        descricao: aceitar(descricao, dados.descricao?.trim().slice(0, 500)) ?? item.descricao,
-        unidade: dados.unidade === null ? item.unidade : (aceitar(unidade, dados.unidade) ?? item.unidade),
+        ...identidade,
+        ...(semPreco && { origem_preco: null }),
     };
 };
 

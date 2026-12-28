@@ -28,7 +28,13 @@ export const enfileirarEnvio = async (mensagemId: string) => {
 };
 
 export const processarEnviarMensagem = async (job: Job<DadosEnviarMensagem>) => {
-    await MensagemUtil.enviar(job.data.mensagem_id).catch(interromperSeDefinitivo);
+    const { mensagem_id } = job.data;
+
+    await MensagemUtil.enviar(mensagem_id).catch(interromperSeDefinitivo);
+
+    for (const id of await MensagemUtil.listarOfertasLiberadas(mensagem_id)) {
+        await enfileirarEnvio(id);
+    }
 };
 
 /** Envia o PDF da versão que acabou de ficar pronto, quando ela nasceu na conversa. */

@@ -2,6 +2,7 @@ import { esquemaAprovacaoOrcamento, esquemaPedidoAlteracao } from "@fechadin/sha
 import type { FastifyReply, FastifyRequest } from "fastify";
 
 import { db } from "../../db/conexao";
+import * as CatalogoJobs from "../catalogo/catalogo.jobs";
 import * as TempoRealUtil from "../../tempo-real/tempo-real.util";
 import { obterVisitante } from "../../utils/requisicao";
 import { validarRequest } from "../../utils/validacao";
@@ -24,6 +25,7 @@ export const visualizar = async (request: FastifyRequest, reply: FastifyReply) =
 
     if (evento) {
         await OrcamentosJobs.enfileirarAviso(evento);
+        await CatalogoJobs.enfileirarIndexacao(evento.empresa_id);
         TempoRealUtil.emitirParaEmpresa(evento.empresa_id, "orcamento.visualizado", {
             orcamento_id: evento.orcamento_id,
         });
@@ -41,6 +43,7 @@ export const aprovar = async (request: FastifyRequest, reply: FastifyReply) => {
     );
 
     await OrcamentosJobs.enfileirarAviso(evento);
+    await CatalogoJobs.enfileirarIndexacao(evento.empresa_id);
     TempoRealUtil.emitirParaEmpresa(evento.empresa_id, "orcamento.aprovado", { orcamento_id: evento.orcamento_id });
 
     return reply.send(await OrcamentoPublicoUtil.buscar(token));

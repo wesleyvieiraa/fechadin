@@ -1,0 +1,31 @@
+{
+    "id": "generico-ambiguo",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "eletrica",
+    "objetivo": "Item genérico com dois candidatos de preços diferentes.",
+    "itens": [
+        {
+            "descricao": "Tomada",
+            "unidade": "un",
+            "candidatos": [
+                {
+                    "nome": "Tomada 10 A",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 2500,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Tomada 20 A",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 3800,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 0
+        }
+    ]
+}

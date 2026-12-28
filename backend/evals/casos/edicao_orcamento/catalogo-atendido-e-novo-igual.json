@@ -1,0 +1,63 @@
+{
+    "id": "catalogo-atendido-e-novo-igual",
+    "tarefa": "edicao_orcamento",
+    "ramo": "jardinagem",
+    "objetivo": "A parte do catálogo já foi atendida: sobra só o orçamento igual.",
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Zé",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Corte de grama",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 15000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "Pix",
+            "validade_dias": 15,
+            "observacoes": "",
+            "ja_gerado": true
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "pode guardar esses preços sim. faz um igualzinho pra dona marta",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["marta"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["grama"],
+                        "quantidade": 1,
+                        "unidade": "",
+                        "valor_unitario_centavos": 15000
+                    }
+                ],
+                "pagamento": ["pix"],
+                "validade_dias": 15,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 15000
+            }
+        ]
+    },
+    "catalogo_atendido": true
+}

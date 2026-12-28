@@ -1,0 +1,69 @@
+{
+    "id": "varios-itens",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "reforma",
+    "objetivo": "Vários itens, com e sem candidato certo.",
+    "itens": [
+        {
+            "descricao": "Assentar piso",
+            "unidade": "m²",
+            "candidatos": [
+                {
+                    "nome": "Assentamento de piso cerâmico",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 4500,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Remoção de piso",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 2000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 1
+        },
+        {
+            "descricao": "Rodapé",
+            "unidade": "metro",
+            "candidatos": [
+                {
+                    "nome": "Rejunte",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 1500,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 0
+        },
+        {
+            "descricao": "Aplicar massa corrida",
+            "unidade": "m²",
+            "candidatos": [
+                {
+                    "nome": "Massa corrida aplicada em parede",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 1800,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Lata de massa corrida",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 8900,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 1
+        }
+    ]
+}

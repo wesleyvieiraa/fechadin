@@ -46,6 +46,7 @@ const ROTAS_PRONTAS = [
     "/ia/custos",
     "/sistema/filas",
     "/sistema/webhooks",
+    "/sistema/gateway",
     "/sistema/falhas",
     "/auditoria",
     "/titulares",

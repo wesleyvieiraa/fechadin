@@ -14,7 +14,7 @@ import { criarApp } from "../../app";
 import { env } from "../../config/env";
 import { redis } from "../../config/redis";
 import { db } from "../../db/conexao";
-import { assinaturas, empresas, eventosWebhook, faturas, usuarios } from "../../db/schema";
+import { assinaturas, empresas, eventosWebhook, faturas, gatewayLogs, usuarios } from "../../db/schema";
 import { semearFuncionalidades, semearPlanos } from "../../db/seeds/planos.seed";
 import { filaPagamentos } from "../../filas/filas";
 import { PROCESSADORES_AGENDADOS, PROCESSADORES_PAGAMENTOS } from "../../filas/workers";
@@ -25,6 +25,7 @@ import {
     simulacao,
     simularEvento,
 } from "../../integracoes/pagamentos/pagamentos.falso";
+import * as RegistroGatewayUtil from "../../integracoes/pagamentos/registro-gateway.util";
 import { cadastrarEmpresa } from "../../utils/testes/cadastrar-empresa";
 import { ENDERECO_COBRANCA } from "../../utils/testes/endereco-cobranca";
 import { limparDados } from "../../utils/testes/limpar-dados";
@@ -418,6 +419,15 @@ describe("webhook de pagamento", () => {
         expect((await enviarWebhook({}, "outro")).statusCode).toBe(401);
         expect((await enviarWebhook({ event: "OUTRO" })).statusCode).toBe(200);
         expect(await db.select().from(eventosWebhook)).toHaveLength(0);
+
+        await RegistroGatewayUtil.aguardarPendentes();
+
+        const descartados = await db.select().from(gatewayLogs).orderBy(gatewayLogs.id);
+
+        expect(descartados).toMatchObject([
+            { operacao: "receber_aviso", status_http: 401, erro: "token_invalido", recebido: null },
+            { operacao: "receber_aviso", status_http: 200, recebido: { event: "OUTRO" } },
+        ]);
     });
 
     it("aplica o pagamento uma vez, com aviso repetido ou fora de ordem", async () => {

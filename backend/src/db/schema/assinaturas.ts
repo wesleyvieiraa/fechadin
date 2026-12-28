@@ -1,6 +1,7 @@
 import {
     CicloAssinatura,
     type EnderecoCobranca,
+    OperacaoGateway,
     StatusAssinatura,
     StatusFatura,
     TipoDesconto,
@@ -31,6 +32,7 @@ export const statusAssinaturaEnum = pgEnum("status_assinatura", StatusAssinatura
 export const cicloAssinaturaEnum = pgEnum("ciclo_assinatura", CicloAssinatura);
 export const tipoFaturaEnum = pgEnum("tipo_fatura", TipoFatura);
 export const statusFaturaEnum = pgEnum("status_fatura", StatusFatura);
+export const operacaoGatewayEnum = pgEnum("operacao_gateway", OperacaoGateway);
 export const tipoEventoAssinaturaEnum = pgEnum("tipo_evento_assinatura", TipoEventoAssinatura);
 
 export const assinaturas = pgTable(
@@ -128,6 +130,35 @@ export const eventosWebhook = pgTable(
         ...colunasTempo,
     },
     (tabela) => [uniqueIndex("eventos_webhook_evento_unique").on(tabela.provedor, tabela.evento_id)],
+);
+
+/**
+ * Chamadas ao provedor de pagamento e avisos dele descartados; linhas imutáveis. `enviado` e `recebido` já chegam
+ * sem dado de cartão e com os dados pessoais ocultos.
+ */
+export const gatewayLogs = pgTable(
+    "gateway_logs",
+    {
+        id: colunaId(),
+        /** Sem chave estrangeira: a linha continua quando a conta é excluída. */
+        empresa_id: uuid(),
+        provedor: text().notNull(),
+        operacao: operacaoGatewayEnum().notNull(),
+        provedor_cobranca_id: text(),
+        metodo: text().notNull(),
+        caminho: text().notNull(),
+        /** Vazio quando o provedor não respondeu. */
+        status_http: integer(),
+        duracao_ms: integer(),
+        erro: text(),
+        enviado: jsonb().$type<unknown>(),
+        recebido: jsonb().$type<unknown>(),
+        ...colunasTempo,
+    },
+    (tabela) => [
+        index("gateway_logs_criado_em_index").on(tabela.criado_em),
+        index("gateway_logs_empresa_index").on(tabela.empresa_id, tabela.criado_em),
+    ],
 );
 
 /** História das assinaturas para os indicadores do admin; linhas imutáveis. */

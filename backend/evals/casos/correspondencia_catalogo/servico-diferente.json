@@ -1,0 +1,46 @@
+{
+    "id": "servico-diferente",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "encanamento",
+    "objetivo": "Conserto não é troca, e venda não é instalação.",
+    "itens": [
+        {
+            "descricao": "Conserto de torneira",
+            "unidade": "",
+            "candidatos": [
+                {
+                    "nome": "Troca de torneira",
+                    "descricao": "",
+                    "unidade": "",
+                    "preco_centavos": 9000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Torneira cromada",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 14000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 0
+        },
+        {
+            "descricao": "Instalação de vaso sanitário",
+            "unidade": "",
+            "candidatos": [
+                {
+                    "nome": "Vaso sanitário com caixa acoplada",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 65000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 0
+        }
+    ]
+}

@@ -6,7 +6,7 @@ import * as SistemaController from "./sistema.controller";
 
 const { SISTEMA_VISUALIZAR, SISTEMA_REPROCESSAR } = PermissaoAdmin;
 
-/** Filas, falhas e webhooks; o Bull Board fica em `bull-board.routes.ts`, fora do escopo de `/admin`. */
+/** Filas, falhas, webhooks e registro do gateway; o Bull Board fica em `bull-board.routes.ts`, fora do escopo de `/admin`. */
 export const rotasSistema = async (app: FastifyInstance) => {
     app.get("/sistema/filas", { preHandler: exigirPermissao(SISTEMA_VISUALIZAR) }, SistemaController.listarFilas);
     app.post(
@@ -28,5 +28,10 @@ export const rotasSistema = async (app: FastifyInstance) => {
         "/sistema/webhooks/:evento_webhook_id/reprocessar",
         { preHandler: exigirPermissao(SISTEMA_REPROCESSAR) },
         SistemaController.reprocessarWebhook,
+    );
+    app.post(
+        "/sistema/gateway/list",
+        { preHandler: exigirPermissao(SISTEMA_VISUALIZAR) },
+        SistemaController.listarGateway,
     );
 };

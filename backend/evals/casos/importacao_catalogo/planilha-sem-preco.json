@@ -1,0 +1,19 @@
+{
+    "id": "planilha-sem-preco",
+    "tarefa": "importacao_catalogo",
+    "ramo": "geral",
+    "objetivo": "Nada para importar.",
+    "planilha": [
+        {
+            "nome": "Contatos",
+            "linhas": [
+                ["Nome", "Telefone"],
+                ["Ana", "(42) 99999-1111"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": [],
+        "itens": []
+    }
+}

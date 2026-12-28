@@ -1,0 +1,39 @@
+{
+    "id": "muda-orcamento",
+    "tarefa": "resposta_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Pede para mudar o orçamento.",
+    "oferta": [
+        {
+            "nome": "Pintura de parede",
+            "unidade": "m²",
+            "preco_centavos": 2500
+        },
+        {
+            "nome": "Massa corrida",
+            "unidade": "un",
+            "preco_centavos": 8900
+        },
+        {
+            "nome": "Frete",
+            "unidade": "",
+            "preco_centavos": 5000
+        }
+    ],
+    "historico": [
+        {
+            "autor": "fechadin",
+            "texto": "Quer que eu guarde esses preços no seu catálogo para os próximos orçamentos?\n- Pintura de parede: R$ 25,00 por m²\n- Massa corrida: R$ 89,00 por un\n- Frete: R$ 50,00"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "coloca 10% de desconto nesse orçamento"
+        }
+    ],
+    "esperado": {
+        "decisao": ["outro_assunto"],
+        "itens": [],
+        "tem_outro_pedido": true
+    }
+}

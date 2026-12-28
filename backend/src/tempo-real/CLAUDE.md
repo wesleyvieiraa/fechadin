@@ -30,7 +30,7 @@ Já existem `empresa:{empresa_id}` e `admin`; as outras entram com a primeira te
 
 ## Eventos
 
-Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.visualizado`, `orcamento.aprovado` e `orcamento.alteracao_solicitada` (rotas `/publico`) e `assinatura.atualizada` (rotas de assinatura, webhook e verificação de atraso) e `atendimento.atualizado` (rotas de atendimento); os outros entram com os seus módulos.
+Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.visualizado`, `orcamento.aprovado` e `orcamento.alteracao_solicitada` (rotas `/publico`) e `assinatura.atualizada` (rotas de assinatura, webhook e verificação de atraso) e `atendimento.atualizado` (rotas de atendimento) e `catalogo.atualizado` (rotas do catálogo e resposta à oferta no WhatsApp); os outros entram com os seus módulos.
 
 | Evento                           | Quando                                                                                       | Payload                    |
 | -------------------------------- | -------------------------------------------------------------------------------------------- | -------------------------- |
@@ -41,6 +41,7 @@ Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.vi
 | `orcamento.alteracao_solicitada` | Cliente final pediu alteração                                                                | `{ orcamento_id }`         |
 | `pagamento.recebido`             | Webhook confirmou pagamento                                                                  | `{ orcamento_id }`         |
 | `assinatura.atualizada`          | Mudança de status/plano                                                                      | `{ empresa_id }`           |
+| `catalogo.atualizado`            | Item do catálogo criado, editado ou excluído, na tela ou pela conversa                       | nenhum                     |
 | `atendimento.atualizado`         | Na empresa: resposta do suporte ou mudança de situação. No admin: também mensagem da empresa | `{ atendimento_id }`       |
 | `notificacao.criada` (admin)     | Alerta novo no sino do admin                                                                 | `{ notificacao_id }`       |
 | `painel.atualizado` (admin)      | Cadastro, assinatura ou orçamento gerado                                                     | Nenhum                     |

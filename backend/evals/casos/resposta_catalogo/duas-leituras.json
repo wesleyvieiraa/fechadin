@@ -1,0 +1,34 @@
+{
+    "id": "duas-leituras",
+    "tarefa": "resposta_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Só um dos dois itens de parede, sem dizer qual.",
+    "oferta": [
+        {
+            "nome": "Pintura de parede interna",
+            "unidade": "m²",
+            "preco_centavos": 2500
+        },
+        {
+            "nome": "Pintura de parede externa",
+            "unidade": "m²",
+            "preco_centavos": 3800
+        }
+    ],
+    "historico": [
+        {
+            "autor": "fechadin",
+            "texto": "Quer que eu guarde esses preços no seu catálogo para os próximos orçamentos?\n- Pintura de parede interna: R$ 25,00 por m²\n- Pintura de parede externa: R$ 38,00 por m²"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "guarda só a da parede"
+        }
+    ],
+    "esperado": {
+        "decisao": ["perguntar"],
+        "itens": [],
+        "tem_outro_pedido": false
+    }
+}

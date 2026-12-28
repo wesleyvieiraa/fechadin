@@ -1,0 +1,31 @@
+{
+    "id": "medida-diferente",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "marcenaria",
+    "objetivo": "A medida muda o preço.",
+    "itens": [
+        {
+            "descricao": "Porta de correr 3 folhas",
+            "unidade": "un",
+            "candidatos": [
+                {
+                    "nome": "Porta de correr 2 folhas",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 90000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Porta de abrir",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 60000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 0
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+{
+    "id": "foto-a-vista-e-a-prazo",
+    "tarefa": "importacao_catalogo",
+    "ramo": "moveis",
+    "objetivo": "Dois preços por item e um deles em branco.",
+    "foto": {
+        "nome": "Móveis sob medida",
+        "inclinacao": 3,
+        "linhas": [
+            ["Produto", "À vista", "A prazo"],
+            ["Guarda-roupa 6 portas", "2.800,00", "3.100,00"],
+            ["Painel para TV", "950,00", "1.050,00"],
+            ["Criado-mudo", "320,00", ""]
+        ]
+    },
+    "esperado": {
+        "colunas_preco": ["À vista", "A prazo"],
+        "itens": [
+            {
+                "nome": ["Guarda-roupa"],
+                "unidade": ["", "un"],
+                "precos_centavos": [280000, 310000]
+            },
+            {
+                "nome": ["Painel"],
+                "unidade": ["", "un"],
+                "precos_centavos": [95000, 105000]
+            },
+            {
+                "nome": ["Criado-mudo"],
+                "unidade": ["", "un"],
+                "precos_centavos": [32000, null]
+            }
+        ]
+    }
+}

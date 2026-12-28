@@ -6,6 +6,8 @@ import {
     atendimentoAnexos,
     atendimentoMensagens,
     atendimentos,
+    catalogoApelidos,
+    catalogoItens,
     clientes,
     consentimentos,
     conversas,
@@ -162,6 +164,30 @@ const buscarClientes = (empresaId: string) => {
         .orderBy(asc(clientes.nome));
 };
 
+/** O índice dos orçamentos fica de fora: é cópia do que já sai neles. */
+const buscarCatalogo = async (empresaId: string) => {
+    const itens = await db
+        .select({
+            id: catalogoItens.id,
+            nome: catalogoItens.nome,
+            descricao: catalogoItens.descricao,
+            unidade: catalogoItens.unidade,
+            preco_centavos: catalogoItens.preco_centavos,
+            origem: catalogoItens.origem,
+            criado_em: catalogoItens.criado_em,
+        })
+        .from(catalogoItens)
+        .where(eq(catalogoItens.empresa_id, empresaId))
+        .orderBy(asc(catalogoItens.nome));
+    const apelidos = await db
+        .select({ catalogo_item_id: catalogoApelidos.catalogo_item_id, termo: catalogoApelidos.termo })
+        .from(catalogoApelidos)
+        .where(eq(catalogoApelidos.empresa_id, empresaId));
+    const listarApelidos = agrupar(apelidos, "catalogo_item_id");
+
+    return itens.map((item) => ({ ...item, apelidos: listarApelidos(item.id).map(({ termo }) => termo) }));
+};
+
 const buscarOrcamentos = async (empresaId: string) => {
     const registros = await db
         .select(omitirColuna(getTableColumns(orcamentos), "empresa_id"))
@@ -275,6 +301,7 @@ export const montarArquivos = async (empresaId: string): Promise<AsyncIterable<A
         faturas: await buscarFaturas(empresaId),
         cupons_usados: await buscarCuponsUsados(empresaId),
         clientes: await buscarClientes(empresaId),
+        catalogo: await buscarCatalogo(empresaId),
         orcamentos: await buscarOrcamentos(empresaId),
         mensagens: await buscarMensagens(empresaId),
         atendimentos: await buscarAtendimentos(empresaId),

@@ -1,0 +1,31 @@
+{
+    "id": "material-incluso",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Com e sem material são preços diferentes.",
+    "itens": [
+        {
+            "descricao": "Pintura de fachada com material",
+            "unidade": "m²",
+            "candidatos": [
+                {
+                    "nome": "Pintura de fachada",
+                    "descricao": "só mão de obra",
+                    "unidade": "m²",
+                    "preco_centavos": 2200,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Pintura de fachada com tinta inclusa",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 3800,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 2
+        }
+    ]
+}

@@ -12,6 +12,7 @@ import PainelPage from "./painel/PainelPage";
 
 const AjudaPage = lazy(() => import("./ajuda/AjudaPage"));
 const AjustesPage = lazy(() => import("./ajustes/AjustesPage"));
+const CatalogoPage = lazy(() => import("./catalogo/CatalogoPage"));
 const ClientesPage = lazy(() => import("./clientes/ClientesPage"));
 const OrcamentosPage = lazy(() => import("./orcamentos/OrcamentosPage"));
 
@@ -22,14 +23,17 @@ export default function HomePage({ usuario }: { usuario: UsuarioLogado }) {
     const telaCliente = useMatch("/clientes/:clienteId");
     const telaAjuste = useMatch("/ajustes/:secao");
     const telaAjuda = useMatch("/ajuda/:atendimentoId");
+    const telaImportacao = useMatch("/catalogo/importar");
     const telaAssinatura = telaAjuste?.params.secao === "assinatura";
-    const telaInterna = [telaOrcamento, telaEdicao, telaCliente, telaAjuste, telaAjuda].some((tela) => tela !== null);
+    const telaInterna = [telaOrcamento, telaEdicao, telaCliente, telaAjuste, telaAjuda, telaImportacao].some(
+        (tela) => tela !== null,
+    );
 
     useTempoReal();
 
     return (
         <div className={styles.casca}>
-            <MenuPrincipal telaInterna={telaInterna} />
+            <MenuPrincipal usuario={usuario} telaInterna={telaInterna} />
 
             <main className={`${styles.conteudo} ${telaInterna ? styles.interna : ""}`}>
                 <div className={styles.centro}>
@@ -40,6 +44,7 @@ export default function HomePage({ usuario }: { usuario: UsuarioLogado }) {
                             <Route path="/" element={<PainelPage usuario={usuario} />} />
                             <Route path="/orcamentos/*" element={<OrcamentosPage usuarioId={usuario.id} />} />
                             <Route path="/clientes/*" element={<ClientesPage />} />
+                            <Route path="/catalogo/*" element={<CatalogoPage usuario={usuario} />} />
                             <Route path="/ajustes/*" element={<AjustesPage usuario={usuario} />} />
                             <Route path="/ajuda/*" element={<AjudaPage usuario={usuario} />} />
                             <Route path="*" element={<Navigate to="/" replace />} />

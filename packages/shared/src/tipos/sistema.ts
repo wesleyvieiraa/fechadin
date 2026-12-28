@@ -1,5 +1,6 @@
 import type { NomeFila } from "../enums/fila";
-import type { FiltroFilaFalhas, SituacaoWebhook } from "../esquemas/sistema";
+import type { OperacaoGateway } from "../enums/operacao-gateway";
+import type { FiltroFilaFalhas, SituacaoGateway, SituacaoWebhook } from "../esquemas/sistema";
 import type { PaginaResultado } from "./listagem";
 
 /** Quantos jobs há em cada estado de uma fila. */
@@ -52,4 +53,29 @@ export type EventoWebhook = {
 
 export type ListaWebhooks = PaginaResultado<EventoWebhook> & {
     contagens: Record<SituacaoWebhook, number>;
+};
+
+/** Chamada feita ao provedor de pagamento, ou aviso dele descartado, com os dados sensíveis ocultos. */
+export type RegistroGateway = {
+    id: string;
+    provedor: string;
+    operacao: OperacaoGateway;
+    empresa_id: string | null;
+    /** `null` sem empresa ou quando a conta já foi excluída. */
+    empresa_nome: string | null;
+    provedor_cobranca_id: string | null;
+    fatura_descricao: string | null;
+    metodo: string;
+    caminho: string;
+    /** `null` quando o provedor não respondeu. */
+    status_http: number | null;
+    duracao_ms: number | null;
+    erro: string | null;
+    enviado: unknown;
+    recebido: unknown;
+    criado_em: string;
+};
+
+export type ListaGateway = PaginaResultado<RegistroGateway> & {
+    contagens: Record<SituacaoGateway, number>;
 };

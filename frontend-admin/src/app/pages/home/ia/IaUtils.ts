@@ -76,10 +76,15 @@ export const valoresIniciaisTarefa = (tarefa: TarefaIaConfigurada): DadosTarefaI
     tempo_limite_ms: tarefa.tempo_limite_ms,
 });
 
-/** Modelos que a tarefa aceita: só OpenAI na transcrição. */
+/** Só modelos da OpenAI e sem limite de tokens na resposta. */
+export const usaSoOpenai = (tarefa: TarefaIa): boolean => {
+    return tarefa === TarefaIa.TRANSCRICAO || tarefa === TarefaIa.EMBEDDING;
+};
+
+/** Modelos que a tarefa aceita: só OpenAI na transcrição e no embedding. */
 export const listarOpcoesModelo = (modelos: ModeloIa[], tarefa: TarefaIa) => {
     return modelos
-        .filter((modelo) => tarefa !== TarefaIa.TRANSCRICAO || modelo.provedor === NomeProvedorIa.OPENAI)
+        .filter((modelo) => !usaSoOpenai(tarefa) || modelo.provedor === NomeProvedorIa.OPENAI)
         .map((modelo) => ({
             valor: modelo.id,
             rotulo: `${modelo.modelo} (${NOMES_PROVEDOR_IA[modelo.provedor]})${modelo.ativo ? "" : " - inativo"}`,

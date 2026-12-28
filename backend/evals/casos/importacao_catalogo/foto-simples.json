@@ -1,0 +1,35 @@
+{
+    "id": "foto-simples",
+    "tarefa": "importacao_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Foto de tabela com unidade.",
+    "foto": {
+        "nome": "Tabela de preços",
+        "linhas": [
+            ["Serviço", "Un", "Valor"],
+            ["Pintura de parede", "m²", "R$ 25,00"],
+            ["Pintura de teto", "m²", "R$ 28,50"],
+            ["Pintura de portão", "un", "R$ 1.250,00"]
+        ]
+    },
+    "esperado": {
+        "colunas_preco": ["Valor"],
+        "itens": [
+            {
+                "nome": ["parede"],
+                "unidade": "m²",
+                "precos_centavos": [2500]
+            },
+            {
+                "nome": ["teto"],
+                "unidade": "m²",
+                "precos_centavos": [2850]
+            },
+            {
+                "nome": ["portão"],
+                "unidade": "un",
+                "precos_centavos": [125000]
+            }
+        ]
+    }
+}

@@ -12,6 +12,7 @@ import { eq } from "drizzle-orm";
 import { env } from "../../config/env";
 import type { Db, Transacao } from "../../db/conexao";
 import { assinaturas, planos, planoVersoes } from "../../db/schema";
+import { complementarContexto } from "../../utils/contexto-execucao";
 import { ErroApi } from "../../utils/erros";
 import * as ConfiguracaoUtil from "../configuracoes/configuracao.util";
 import * as PlanoUtil from "../planos/plano.util";
@@ -27,8 +28,13 @@ export type AssinaturaEmpresa = typeof assinaturas.$inferSelect;
 
 type MudancasAssinatura = Partial<typeof assinaturas.$inferInsert>;
 
-/** Trava a assinatura até o fim da transação, para duas mudanças não se cruzarem; `undefined` quando não existe. */
+/**
+ * Trava a assinatura até o fim da transação, para duas mudanças não se cruzarem; `undefined` quando não existe.
+ * Também põe a empresa no contexto de execução, que identifica as chamadas seguintes ao provedor.
+ */
 export const travar = async (transacao: Transacao, empresaId: string): Promise<AssinaturaEmpresa | undefined> => {
+    complementarContexto({ empresa_id: empresaId });
+
     const [assinatura] = await transacao
         .select()
         .from(assinaturas)

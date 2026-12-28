@@ -2,6 +2,7 @@ import {
     type ConfiguracaoConversa,
     DirecaoMensagem,
     EtapaConversa,
+    type PendenciaCatalogo,
     type PendenciaModelo,
     type RascunhoConversa,
     StatusMidia,
@@ -48,6 +49,8 @@ export const conversas = pgTable(
         configuracao: jsonb().$type<ConfiguracaoConversa>(),
         /** O que o "sim" confirma na etapa `aguardando_modelo`; numa pergunta aberta, a oferta que continua valendo. */
         pendencia_modelo: jsonb().$type<PendenciaModelo>(),
+        /** Preços oferecidos para guardar, à espera da resposta na etapa `aguardando_catalogo`. */
+        pendencia_catalogo: jsonb().$type<PendenciaCatalogo>(),
         ultima_mensagem_em: timestamp({ withTimezone: true }),
         ...colunasTempo,
     },

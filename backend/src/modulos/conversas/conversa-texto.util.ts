@@ -4,11 +4,13 @@ import {
     formatarNumeroOrcamento,
     formatarParcelamento,
     formatarQuantidade,
+    type ItemRascunho,
     type RascunhoConversa,
     type RascunhoOrcamento,
 } from "@fechadin/shared";
 
 import { env } from "../../config/env";
+import * as NomeItemUtil from "../catalogo/nome-item.util";
 import * as RascunhoUtil from "./rascunho.util";
 
 const MAXIMO_ITENS_RESUMO = 40;
@@ -45,7 +47,7 @@ export const SEM_ACESSO = {
 export type MotivoSemAcesso = keyof typeof SEM_ACESSO;
 
 /** Tira a formatação do WhatsApp do que veio da pessoa, para não quebrar o negrito do resumo. */
-const limpar = (texto: string) => texto.replace(/[*_~`]/g, "");
+export const limpar = (texto: string) => texto.replace(/[*_~`]/g, "");
 
 const listar = (partes: string[]): string => {
     return partes.length > 1 ? `${partes.slice(0, -1).join(", ")} e ${partes.at(-1)}` : (partes[0] ?? "");
@@ -101,7 +103,28 @@ export const montarPergunta = (abertos: RascunhoConversa[], avisos: string[]): s
         .join("\n\n");
 };
 
-const montarLinhaItem = (item: RascunhoOrcamento["itens"][number], marcador: string): string => {
+const temPrecoAchado = ({ origem_preco, valor_unitario_centavos }: ItemRascunho): boolean => {
+    return origem_preco?.preco_centavos === valor_unitario_centavos;
+};
+
+/** De onde veio o preço, com o nome do catálogo quando a pessoa chamou o item de outro jeito. */
+const montarOrigem = (item: ItemRascunho): string => {
+    const { origem_preco, descricao } = item;
+
+    if (!origem_preco || !temPrecoAchado(item)) {
+        return "informado por você";
+    }
+
+    if (origem_preco.tipo === "orcamento") {
+        return `do orçamento ${formatarNumeroOrcamento(origem_preco.numero)}`;
+    }
+
+    const mesmoNome = NomeItemUtil.normalizarNome(origem_preco.nome) === NomeItemUtil.normalizarNome(descricao);
+
+    return mesmoNome ? "do catálogo" : `do catálogo, ${limpar(origem_preco.nome)}`;
+};
+
+const montarLinhaItem = (item: ItemRascunho, marcador: string, comOrigem: boolean): string => {
     const { valor_centavos, desconto_centavos, total_centavos } = RascunhoUtil.calcularItem(item);
     const total =
         desconto_centavos > 0
@@ -112,11 +135,17 @@ const montarLinhaItem = (item: RascunhoOrcamento["itens"][number], marcador: str
             ? ""
             : ` (${formatarQuantidade(item.quantidade, item.unidade)} x ${formatarCentavos(item.valor_unitario_centavos ?? 0)})`;
 
-    return `${marcador} ${limpar(item.descricao)}${medida}: ${total}`;
+    const origem = comOrigem ? ` - ${montarOrigem(item)}` : "";
+
+    return `${marcador} ${limpar(item.descricao)}${medida}: ${total}${origem}`;
 };
 
 const montarItens = ({ itens }: RascunhoOrcamento, maximo: number, numerar: boolean): string => {
-    const visiveis = itens.slice(0, maximo).map((item, i) => montarLinhaItem(item, numerar ? `${i + 1}.` : "-"));
+    // Quando a própria pessoa disse todos os preços, a origem só repetiria isso em cada linha.
+    const comOrigem = itens.some((item) => item.origem_preco && temPrecoAchado(item));
+    const visiveis = itens
+        .slice(0, maximo)
+        .map((item, i) => montarLinhaItem(item, numerar ? `${i + 1}.` : "-", comOrigem));
     const ocultos = itens.length - visiveis.length;
 
     return [...visiveis, ocultos > 0 && `e mais ${ocultos} itens`].filter(Boolean).join("\n");

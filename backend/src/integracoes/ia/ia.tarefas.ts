@@ -159,6 +159,49 @@ export const TAREFAS_IA = {
             ),
         }),
     },
+    [TarefaIa.CORRESPONDENCIA_CATALOGO]: {
+        raciocinio: "low",
+        esquema: z.object({
+            /** `candidato` é 0 quando nenhum serve. */
+            correspondencias: z.array(z.object({ item: z.number(), candidato: z.number() })),
+        }),
+    },
+    [TarefaIa.RESPOSTA_CATALOGO]: {
+        raciocinio: "low",
+        esquema: z.object({
+            decisao: z.enum(["guardar", "recusar", "perguntar", "nada", "outro_assunto"]),
+            itens: z.array(z.object({ item: z.number(), preco_reais: numero })),
+            tem_outro_pedido: z.boolean(),
+            ...esquemaFala.shape,
+        }),
+    },
+    [TarefaIa.IMPORTACAO_CATALOGO]: {
+        raciocinio: "low",
+        esquema: z.object({
+            /** Só na planilha: onde está cada dado. As colunas começam em 1, e 0 é nenhuma. */
+            abas: z.array(
+                z.object({
+                    aba: z.number(),
+                    nome: z.array(z.number()),
+                    descricao: z.array(z.number()),
+                    unidade: z.number(),
+                    /** Unidade que vale para a aba toda; vazia quando há coluna ou não dá para saber. */
+                    unidade_fixa: z.string(),
+                    precos: z.array(z.object({ coluna: z.number(), rotulo: z.string() })),
+                }),
+            ),
+            /** Só na foto: os rótulos dos preços e, em cada item, um valor por rótulo; 0 é sem preço. */
+            colunas_preco: z.array(z.string()),
+            itens: z.array(
+                z.object({
+                    nome: z.string(),
+                    descricao: z.string(),
+                    unidade: z.string(),
+                    precos_reais: z.array(z.number()),
+                }),
+            ),
+        }),
+    },
     [TarefaIa.REDACAO_POST]: {
         raciocinio: "low",
         esquema: z.object({

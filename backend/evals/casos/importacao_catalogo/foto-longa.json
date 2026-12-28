@@ -1,0 +1,168 @@
+{
+    "id": "foto-longa",
+    "tarefa": "importacao_catalogo",
+    "ramo": "eletrica",
+    "objetivo": "Muitas linhas, sem pular nem repetir.",
+    "foto": {
+        "nome": "Serviços elétricos",
+        "inclinacao": -2,
+        "linhas": [
+            ["Serviço", "Preço"],
+            ["Troca de tomada", "35,00"],
+            ["Instalação de chuveiro", "90,00"],
+            ["Instalação de ventilador", "150,00"],
+            ["Troca de disjuntor", "60,00"],
+            ["Passagem de fio por metro", "8,50"],
+            ["Quadro de distribuição", "480,00"],
+            ["Luminária embutida", "45,00"],
+            ["Lustre grande", "220,00"],
+            ["Interruptor simples", "25,00"],
+            ["Interruptor paralelo", "38,00"],
+            ["Sensor de presença", "85,00"],
+            ["Campainha", "55,00"],
+            ["Interfone", "260,00"],
+            ["Câmera de segurança", "180,00"],
+            ["Aterramento", "650,00"],
+            ["Padrão de entrada", "1.450,00"],
+            ["Fita de LED", "70,00"],
+            ["Tomada 220V", "48,00"],
+            ["Visita técnica", "100,00"],
+            ["Laudo elétrico", "550,00"],
+            ["Refletor", "95,00"],
+            ["Ponto novo de luz", "130,00"],
+            ["Ponto novo de tomada", "140,00"],
+            ["Automação de portão", "390,00"],
+            ["Cerca elétrica", "890,00"]
+        ]
+    },
+    "esperado": {
+        "colunas_preco": ["Preço"],
+        "itens": [
+            {
+                "nome": ["tomada"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [3500]
+            },
+            {
+                "nome": ["chuveiro"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [9000]
+            },
+            {
+                "nome": ["ventilador"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [15000]
+            },
+            {
+                "nome": ["disjuntor"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [6000]
+            },
+            {
+                "nome": ["metro"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [850]
+            },
+            {
+                "nome": ["distribuição"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [48000]
+            },
+            {
+                "nome": ["embutida"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [4500]
+            },
+            {
+                "nome": ["grande"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [22000]
+            },
+            {
+                "nome": ["simples"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [2500]
+            },
+            {
+                "nome": ["paralelo"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [3800]
+            },
+            {
+                "nome": ["presença"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [8500]
+            },
+            {
+                "nome": ["Campainha"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [5500]
+            },
+            {
+                "nome": ["Interfone"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [26000]
+            },
+            {
+                "nome": ["segurança"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [18000]
+            },
+            {
+                "nome": ["Aterramento"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [65000]
+            },
+            {
+                "nome": ["entrada"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [145000]
+            },
+            {
+                "nome": ["LED"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [7000]
+            },
+            {
+                "nome": ["220V"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [4800]
+            },
+            {
+                "nome": ["técnica"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [10000]
+            },
+            {
+                "nome": ["elétrico"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [55000]
+            },
+            {
+                "nome": ["Refletor"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [9500]
+            },
+            {
+                "nome": ["luz"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [13000]
+            },
+            {
+                "nome": ["tomada"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [14000]
+            },
+            {
+                "nome": ["portão"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [39000]
+            },
+            {
+                "nome": ["elétrica"],
+                "unidade": ["", "un", "m"],
+                "precos_centavos": [89000]
+            }
+        ]
+    }
+}

@@ -5,6 +5,7 @@ import { db } from "../../db/conexao";
 import { assinaturas, empresas, planos, planoVersoes, usuarios } from "../../db/schema";
 import { ErroApi } from "../../utils/erros";
 import { conferirSenha, gerarHashSenha } from "../../utils/seguranca";
+import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
 import * as ConsentimentoUtil from "../privacidade/consentimento.util";
 
 /** Hash conferido quando o e-mail não existe, para a resposta levar o mesmo tempo nos dois casos. */
@@ -87,8 +88,11 @@ export const buscarLogado = async (usuarioId: string): Promise<UsuarioLogado | u
         return undefined;
     }
 
+    const { funcionalidades } = await FuncionalidadeUtil.buscarCondicoes(db, usuario.empresa_id);
+
     return {
         ...usuario,
+        funcionalidades,
         teste_termina_em: usuario.teste_termina_em?.toISOString() ?? null,
         documentos_pendentes: await ConsentimentoUtil.listarPendentes(db, usuario.id),
         suporte: null,

@@ -3,7 +3,11 @@ import {
     FILTROS_FILA_FALHAS,
     type FiltroFilaFalhas,
     type NomeFila,
+    OperacaoGateway,
+    type RegistroGateway,
+    SITUACOES_GATEWAY,
     SITUACOES_WEBHOOK,
+    type SituacaoGateway,
     type SituacaoWebhook,
 } from "@fechadin/shared";
 
@@ -49,6 +53,67 @@ export const obterCarimboWebhook = (estado: EstadoEventoWebhook): PropsCarimbo =
 /** Só o aviso que falhou ou ficou sem job pode voltar para a fila. */
 export const podeReprocessarWebhook = (estado: EstadoEventoWebhook): boolean => {
     return estado === "falhou" || estado === "sem_job";
+};
+
+const ROTULOS_SITUACAO_GATEWAY: Record<SituacaoGateway, string> = {
+    todas: "Todas",
+    aceitas: "Aceitas",
+    recusadas: "Recusadas",
+    falhas: "Falhas",
+    avisos: "Avisos descartados",
+};
+
+export const OPCOES_SITUACAO_GATEWAY: OpcaoSituacao<SituacaoGateway>[] = SITUACOES_GATEWAY.map((valor) => ({
+    valor,
+    rotulo: ROTULOS_SITUACAO_GATEWAY[valor],
+}));
+
+export const ROTULOS_OPERACAO_GATEWAY: Record<OperacaoGateway, string> = {
+    salvar_cliente: "Salvar cliente",
+    criar_assinatura: "Criar assinatura",
+    atualizar_assinatura: "Atualizar assinatura",
+    cancelar_assinatura: "Cancelar assinatura",
+    mudar_forma_pagamento: "Mudar forma de pagamento",
+    tokenizar_cartao: "Tokenizar cartão",
+    definir_cartao: "Definir cartão da assinatura",
+    criar_cobranca: "Criar cobrança",
+    listar_cobrancas: "Listar cobranças",
+    consultar_cobranca: "Consultar cobrança",
+    pagar_com_cartao: "Pagar com cartão",
+    gerar_pix: "Gerar Pix",
+    cancelar_cobranca: "Cancelar cobrança",
+    receber_aviso: "Aviso descartado",
+};
+
+type ResultadoGateway = Pick<RegistroGateway, "operacao" | "status_http">;
+
+export const obterCarimboGateway = ({ operacao, status_http }: ResultadoGateway): PropsCarimbo => {
+    if (operacao === OperacaoGateway.RECEBER_AVISO) {
+        return { rotulo: status_http === 401 ? "Token inválido" : "Não tratado", variante: "neutro" };
+    }
+
+    if (status_http === null) {
+        return { rotulo: "Sem resposta", variante: "erro" };
+    }
+
+    if (status_http >= 500) {
+        return { rotulo: "Falhou", variante: "erro" };
+    }
+
+    return status_http >= 400 ? { rotulo: "Recusada", variante: "alerta" } : { rotulo: "Aceita", variante: "sucesso" };
+};
+
+/** Código do erro ou, sem ele, o status da recusa; `null` quando o carimbo já diz tudo. */
+export const obterMotivoGateway = ({
+    operacao,
+    status_http,
+    erro,
+}: ResultadoGateway & Pick<RegistroGateway, "erro">): string | null => {
+    if (operacao === OperacaoGateway.RECEBER_AVISO) {
+        return null;
+    }
+
+    return erro ?? (status_http !== null && status_http >= 400 ? `HTTP ${status_http}` : null);
 };
 
 /** Lê o filtro da URL; valor desconhecido volta para o primeiro da lista. */

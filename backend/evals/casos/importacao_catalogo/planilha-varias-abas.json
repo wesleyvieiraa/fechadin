@@ -1,0 +1,57 @@
+{
+    "id": "planilha-varias-abas",
+    "tarefa": "importacao_catalogo",
+    "ramo": "climatizacao",
+    "objetivo": "Só as abas com preço de item entram.",
+    "planilha": [
+        {
+            "nome": "Clientes",
+            "linhas": [
+                ["Nome", "Telefone"],
+                ["Ana Souza", "(42) 99999-1111"],
+                ["Bruno Lima", "(42) 98888-2222"]
+            ]
+        },
+        {
+            "nome": "Serviços",
+            "linhas": [
+                ["Descrição do serviço", "Valor (R$)"],
+                ["Instalação split 9000 BTU", "450"],
+                ["Limpeza de split", "180"]
+            ]
+        },
+        {
+            "nome": "Peças",
+            "linhas": [
+                ["Peça", "Un", "Valor (R$)"],
+                ["Suporte de condensadora", "un", "95"],
+                ["Tubo de cobre 1/4", "m", "38"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Valor (R$)"],
+        "itens": [
+            {
+                "nome": ["Instalação", "9000"],
+                "unidade": ["", "un"],
+                "precos_centavos": [45000]
+            },
+            {
+                "nome": ["Limpeza de split"],
+                "unidade": ["", "un"],
+                "precos_centavos": [18000]
+            },
+            {
+                "nome": ["Suporte"],
+                "unidade": "un",
+                "precos_centavos": [9500]
+            },
+            {
+                "nome": ["Tubo de cobre"],
+                "unidade": "m",
+                "precos_centavos": [3800]
+            }
+        ]
+    }
+}

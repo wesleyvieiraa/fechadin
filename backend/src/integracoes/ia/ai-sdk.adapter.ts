@@ -2,6 +2,7 @@ import { createAnthropic } from "@ai-sdk/anthropic";
 import { createOpenAI } from "@ai-sdk/openai";
 import {
     APICallError,
+    embedMany,
     generateText,
     type LanguageModel,
     type LanguageModelUsage,
@@ -139,6 +140,25 @@ export const criarProvedorOpenai = (chave: string): ProvedorIa => {
                 return {
                     saida: text,
                     consumo: { ...CONSUMO_ZERO, segundos_audio: durationInSeconds ?? 0 },
+                    requisicao_id: null,
+                };
+            } catch (erro) {
+                throw converterErro(erro);
+            }
+        },
+        gerarEmbeddings: async ({ modelo, textos, dimensoes, tempo_limite_ms }) => {
+            try {
+                const { embeddings, usage } = await embedMany({
+                    model: openai.embedding(modelo),
+                    values: textos,
+                    maxRetries: 0,
+                    abortSignal: AbortSignal.timeout(tempo_limite_ms),
+                    providerOptions: { openai: { dimensions: dimensoes } },
+                });
+
+                return {
+                    saida: embeddings,
+                    consumo: { ...CONSUMO_ZERO, tokens_entrada: usage.tokens },
                     requisicao_id: null,
                 };
             } catch (erro) {

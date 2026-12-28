@@ -103,6 +103,34 @@ const ACOMPANHAMENTOS = [
     "ele",
 ];
 
+/** Só o que não pode ser sobre o PDF: "ficou ótimo" ou "ok" não aceitam a oferta. */
+const ACEITES_CATALOGO = [
+    "sim",
+    "s",
+    "quero",
+    "quero sim",
+    "claro",
+    "com certeza",
+    "pode",
+    "pode sim",
+    "pode guardar",
+    "pode guardar tudo",
+    "pode salvar",
+    "pode salvar tudo",
+    "guarda",
+    "guarda tudo",
+    "guarde",
+    "guardar",
+    "salva",
+    "salva tudo",
+    "salvar",
+    "deixa salvo",
+    "deixa guardado",
+    "isso",
+    "isso mesmo",
+    "bora",
+];
+
 export type Comando = "pronto" | "confirmar" | "cancelar";
 
 const ORDINAIS = ["primeiro", "segundo", "terceiro", "quarto", "quinto"];
@@ -121,15 +149,22 @@ export const limpar = (texto: string) => {
 };
 
 /** Mensagem formada só por `frases`, ao menos uma, e pelos acompanhamentos. As maiores casam antes. */
-const montarPadrao = (frases: string[]): RegExp => {
+const montarPadrao = (frases: string[], acompanhamentos = ACOMPANHAMENTOS): RegExp => {
     const juntar = (lista: string[]) => [...lista].sort((frase, outra) => outra.length - frase.length).join("|");
-    const extras = juntar(ACOMPANHAMENTOS);
+    const extras = juntar(acompanhamentos);
 
-    return new RegExp(`^(?:(?:${extras}) )*(?:${juntar(frases)})(?: (?:${juntar([...frases, ...ACOMPANHAMENTOS])}))*$`);
+    return new RegExp(`^(?:(?:${extras}) )*(?:${juntar(frases)})(?: (?:${juntar([...frases, ...acompanhamentos])}))*$`);
 };
 
 const PADRAO_CONFIRMACAO = montarPadrao(CONFIRMACOES);
 const PADRAO_RECUSA = montarPadrao(RECUSAS);
+const PADRAO_ACEITE_CATALOGO = montarPadrao(ACEITES_CATALOGO, [
+    "por favor",
+    "por gentileza",
+    "pfv",
+    "obrigado",
+    "obrigada",
+]);
 
 /** Tira também os sinais que sobram do `limpar` e o tom de pele dos emojis. */
 const simplificar = (texto: string) => {
@@ -172,6 +207,9 @@ export const ehRecusa = (texto: string): boolean => {
     return PADRAO_RECUSA.test(simplificar(texto)) || identificar(texto) === "cancelar";
 };
 
+/** Diz se a mensagem inteira aceita guardar no catálogo tudo o que foi oferecido. */
+export const ehAceiteCatalogo = (texto: string): boolean => PADRAO_ACEITE_CATALOGO.test(simplificar(texto));
+
 /** Acima disto, a mensagem pode ser o começo de um pedido, mandado em partes. */
 const MAXIMO_RESPOSTA_CURTA = 100;
 
@@ -183,6 +221,10 @@ export const ehRespostaCurta = (texto: string, etapa: EtapaConversa): boolean =>
 /** Diz se a resposta pode sair sem esperar outras mensagens. */
 export const ehImediato = (texto: string, etapa: EtapaConversa): boolean => {
     if (etapa === EtapaConversa.AGUARDANDO_MODELO && ehRecusa(texto)) {
+        return true;
+    }
+
+    if (etapa === EtapaConversa.AGUARDANDO_CATALOGO && (ehRecusa(texto) || ehAceiteCatalogo(texto))) {
         return true;
     }
 

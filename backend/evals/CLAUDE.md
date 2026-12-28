@@ -1,6 +1,6 @@
 # Evals da IA
 
-Mede acerto, custo e latência de `extracao_orcamento` e `edicao_orcamento` por versão de prompt e por modelo. Chama os provedores de verdade (precisa das chaves no `.env`), lê modelos, preços, prompts e PTAX do banco (`pnpm infra:up` e `db:seed`) e não grava nada em `ia_usos`.
+Mede acerto, custo e latência de `extracao_orcamento`, `edicao_orcamento`, `resposta_catalogo`, `correspondencia_catalogo` e `importacao_catalogo` por versão de prompt e por modelo. Chama os provedores de verdade (precisa das chaves no `.env`), lê modelos, preços, prompts e PTAX do banco (`pnpm infra:up` e `db:seed`) e não grava nada em `ia_usos`.
 
 ```bash
 pnpm eval                                              # da raiz: padrão de tudo
@@ -30,6 +30,9 @@ Sem filtro roda a versão ativa no banco e, se ainda não publicada, a de `ia.pr
 - Extração sem pedido e edição com intenção diferente de `"alterar"` só conferem `tem_pedido` / `intencao`, como na montagem; `"confirmar"` confere também quais orçamentos foram escolhidos.
 - `esperado.pergunta` (padrão `false`) reprova a pergunta que falta e a que sobra: quem pede claro não deve ser questionado.
 - Custo: todas as tentativas, inclusive as que falharam, com `calcularCustoUsd` e os preços de `ia_modelos`; em reais pela PTAX e pelo fator, como em `ia_usos`.
+- `resposta_catalogo` confere a decisão (uma lista aceita qualquer uma), os itens com o preço final e se há outro pedido; `correspondencia_catalogo`, o candidato escolhido em cada item (`0` é nenhum).
+- `importacao_catalogo` traz `planilha` (abas já lidas) ou `foto` (tabela desenhada como imagem na hora do teste) e confere os itens depois da conversão no código.
+- `catalogo_atendido: true` acrescenta a nota de que a parte do catálogo já foi atendida.
 
 ## Como acrescentar um caso
 

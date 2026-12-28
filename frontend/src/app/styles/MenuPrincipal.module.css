@@ -137,6 +137,11 @@
         background-color var(--duracao-media) ease;
 }
 
+/* A barra do celular só comporta cinco posições. */
+.navegacao .soComputador {
+    display: none;
+}
+
 .ativo {
     font-weight: 700;
     color: var(--cor-primaria);
@@ -240,6 +245,10 @@
         padding: 0 var(--espaco-3);
         font-size: 16px;
         color: var(--cor-texto);
+    }
+
+    .navegacao .soComputador {
+        display: flex;
     }
 
     .ativo {

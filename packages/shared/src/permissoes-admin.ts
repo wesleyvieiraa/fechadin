@@ -128,7 +128,7 @@ export const PERMISSOES_ADMIN: Record<PermissaoAdmin, DescricaoPermissao> = {
         requer: null,
     },
     "sistema.visualizar": {
-        rotulo: "Ver as filas, os webhooks recebidos e as falhas",
+        rotulo: "Ver as filas, os webhooks, o gateway de pagamento e as falhas",
         tipo: PAGINA,
         requer: null,
     },

@@ -1,9 +1,17 @@
 import { extrairDigitos, type ItemRascunho, type RascunhoConversa, type RascunhoOrcamento } from "@fechadin/shared";
 
 import type { RespostaModelo, SaidaIa } from "../src/integracoes/ia/ia.tarefas";
+import * as LeituraTabelaUtil from "../src/modulos/catalogo/leitura-tabela.util";
 import * as RascunhoConversaUtil from "../src/modulos/conversas/rascunho-conversa.util";
 import * as RascunhoUtil from "../src/modulos/conversas/rascunho.util";
-import type { Caso, CasoEdicao, CasoExtracao, OrcamentoEsperado } from "./caso.schemas";
+import type {
+    CasoCorrespondencia,
+    CasoEdicao,
+    CasoExtracao,
+    CasoImportacao,
+    CasoResposta,
+    OrcamentoEsperado,
+} from "./caso.schemas";
 
 /** Um campo conferido; o caso passa quando todos passam. */
 export type Verificacao = { campo: string; ok: boolean; esperado: string; obtido: string };
@@ -118,7 +126,7 @@ const compararPergunta = (esperada: boolean, obtida: string | null) => {
 };
 
 /** Confere a resposta à proposta e as mudanças, sem depender da ordem; o tom exato da cor não conta. */
-const compararModelo = (esperado: Caso["esperado"]["modelo"], obtido: RespostaModelo): Verificacao[] => {
+const compararModelo = (esperado: CasoEdicao["esperado"]["modelo"], obtido: RespostaModelo): Verificacao[] => {
     const listar = (mudancas: { campo: string; valor?: string }[]) => {
         const textos = mudancas.map(({ campo, valor }) => {
             const conhecido = esperado.mudancas.some(
@@ -203,6 +211,76 @@ export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdi
         compararPergunta(esperado.pergunta, saida.pergunta),
         ...compararOrcamentos(rascunhos, esperado.orcamentos),
         ...modelo,
+    ];
+};
+
+export const compararResposta = (
+    { decisao, itens, tem_outro_pedido, recado, pergunta }: SaidaIa<"resposta_catalogo">,
+    { esperado, oferta }: CasoResposta,
+): Verificacao[] => {
+    const listar = (guardados: { item: number; preco_centavos: number | undefined }[]) => {
+        return guardados
+            .map(({ item, preco_centavos }) => `${item} por ${preco_centavos}`)
+            .sort()
+            .join(", ");
+    };
+    const obtidos = itens.map(({ item, preco_reais }) => ({
+        item,
+        preco_centavos:
+            preco_reais === null ? oferta[item - 1]?.preco_centavos : RascunhoUtil.converterReais(preco_reais),
+    }));
+    const outroPedido = tem_outro_pedido || decisao === "outro_assunto";
+
+    return [
+        verificar("decisao", (esperado.decisao as string[]).includes(decisao), esperado.decisao.join(" ou "), decisao),
+        verificarIgual("itens", listar(esperado.itens), decisao === "guardar" ? listar(obtidos) : ""),
+        verificarIgual("tem_outro_pedido", esperado.tem_outro_pedido, outroPedido),
+        verificar("pergunta", (decisao === "perguntar") === Boolean(pergunta), "só em perguntar", pergunta),
+        verificar("recado", !/guardei|salvei|atualizei/i.test(recado ?? ""), "não afirma que guardou", recado),
+    ];
+};
+
+export const compararCorrespondencia = (
+    { correspondencias }: SaidaIa<"correspondencia_catalogo">,
+    { itens }: CasoCorrespondencia,
+): Verificacao[] => {
+    return itens.map(({ descricao, esperado }, i) => {
+        const escolha = correspondencias.find(({ item }) => item === i + 1);
+
+        return verificarIgual(descricao, esperado, escolha?.candidato ?? 0);
+    });
+};
+
+/** Confere os itens depois da conversão feita no código, sem depender da ordem das colunas de preço. */
+export const compararImportacao = (
+    saida: SaidaIa<"importacao_catalogo">,
+    { planilha, esperado }: CasoImportacao,
+): Verificacao[] => {
+    const { colunas_preco, itens } = LeituraTabelaUtil.converter(planilha, saida);
+    const posicoes = esperado.colunas_preco.map((coluna) => {
+        return colunas_preco.findIndex((obtida) => normalizar(obtida) === normalizar(coluna));
+    });
+    const juntar = (colunas: string[]) => colunas.map(normalizar).sort().join(" | ");
+
+    return [
+        verificarIgual("colunas_preco", juntar(esperado.colunas_preco), juntar(colunas_preco)),
+        verificarIgual("itens.quantidade", esperado.itens.length, itens.length),
+        ...esperado.itens.flatMap(({ nome, unidade, precos_centavos }, i) => {
+            const obtido = itens[i];
+            const unidades = [unidade].flat();
+            const precos = posicoes.map((posicao) => obtido?.precos_centavos[posicao] ?? null);
+
+            return [
+                verificarTermos(`itens[${i + 1}].nome`, nome, obtido?.nome ?? null),
+                verificar(
+                    `itens[${i + 1}].unidade`,
+                    unidades.some((opcao) => normalizar(opcao) === normalizar(obtido?.unidade ?? "?")),
+                    unidades.join(" ou "),
+                    obtido?.unidade,
+                ),
+                verificarIgual(`itens[${i + 1}].precos`, precos_centavos.join(" | "), precos.join(" | ")),
+            ];
+        }),
     ];
 };
 

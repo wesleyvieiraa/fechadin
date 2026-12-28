@@ -1,0 +1,31 @@
+{
+    "id": "digitacao-e-abreviacao",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Erro de digitação e abreviação.",
+    "itens": [
+        {
+            "descricao": "pint. paerde interna",
+            "unidade": "m²",
+            "candidatos": [
+                {
+                    "nome": "Pintura de teto",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 3000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Pintura de parede interna",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 2500,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 2
+        }
+    ]
+}

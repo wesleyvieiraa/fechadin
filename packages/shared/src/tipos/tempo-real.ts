@@ -5,6 +5,8 @@ export type EventosTempoReal = {
     "orcamento.aprovado": (dados: { orcamento_id: string }) => void;
     "orcamento.alteracao_solicitada": (dados: { orcamento_id: string }) => void;
     "assinatura.atualizada": (dados: { empresa_id: string }) => void;
+    /** Item do catálogo criado, alterado ou excluído. */
+    "catalogo.atualizado": () => void;
     /** Resposta do suporte ou mudança de situação. */
     "atendimento.atualizado": (dados: { atendimento_id: string }) => void;
 };

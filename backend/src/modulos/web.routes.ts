@@ -8,6 +8,7 @@ import { rotasAssinaturas } from "./assinaturas/assinaturas.routes";
 import { rotasAtendimentos } from "./atendimentos/atendimentos.routes";
 import { rotasLogin, rotasSessao } from "./autenticacao/autenticacao.routes";
 import { rotasCadastro } from "./cadastro/cadastro.routes";
+import { rotasCatalogo } from "./catalogo/catalogo.routes";
 import { rotasClientes } from "./clientes/clientes.routes";
 import { rotasEnderecos } from "./enderecos/enderecos.routes";
 import { rotasOrcamentos } from "./orcamentos/orcamentos.routes";
@@ -43,6 +44,7 @@ const rotasProtegidas = async (app: FastifyInstance) => {
     await app.register(rotasAssinaturas);
     await app.register(rotasAtendimentos);
     await app.register(rotasDadosEmpresa);
+    await app.register(rotasCatalogo);
     await app.register(rotasClientes);
     await app.register(rotasEnderecos);
     await app.register(rotasOrcamentos);

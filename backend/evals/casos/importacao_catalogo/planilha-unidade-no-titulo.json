@@ -1,0 +1,32 @@
+{
+    "id": "planilha-unidade-no-titulo",
+    "tarefa": "importacao_catalogo",
+    "ramo": "gesso",
+    "objetivo": "A unidade vale para a tabela toda.",
+    "planilha": [
+        {
+            "nome": "2026",
+            "linhas": [
+                ["Tabela de preços por m²"],
+                ["Serviço", "Valor por m²"],
+                ["Forro de gesso liso", "55"],
+                ["Parede de drywall", "110"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Valor por m²"],
+        "itens": [
+            {
+                "nome": ["Forro de gesso"],
+                "unidade": "m²",
+                "precos_centavos": [5500]
+            },
+            {
+                "nome": ["drywall"],
+                "unidade": "m²",
+                "precos_centavos": [11000]
+            }
+        ]
+    }
+}

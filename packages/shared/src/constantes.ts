@@ -3,6 +3,9 @@ export const NOME_PRODUTO = "FechaDin";
 export const TIPOS_LOGO = ["image/png", "image/jpeg", "image/webp"] as const;
 export const TAMANHO_MAXIMO_LOGO_BYTES = 10 * 1024 * 1024;
 
+export const TAMANHO_MAXIMO_TABELA_BYTES = 10 * 1024 * 1024;
+export const MAXIMO_ITENS_IMPORTACAO = 1000;
+
 export const TIPOS_ANEXO_ATENDIMENTO = ["image/png", "image/jpeg", "image/webp"] as const;
 export const TAMANHO_MAXIMO_ANEXO_ATENDIMENTO_BYTES = 5 * 1024 * 1024;
 export const MAXIMO_ANEXOS_ATENDIMENTO = 3;

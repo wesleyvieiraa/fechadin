@@ -1,0 +1,31 @@
+{
+    "id": "generico-com-um",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "eletrica",
+    "objetivo": "Item genérico com um candidato só que serve.",
+    "itens": [
+        {
+            "descricao": "Instalar chuveiro",
+            "unidade": "",
+            "candidatos": [
+                {
+                    "nome": "Instalação de chuveiro elétrico",
+                    "descricao": "",
+                    "unidade": "",
+                    "preco_centavos": 12000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Instalação de ventilador de teto",
+                    "descricao": "",
+                    "unidade": "",
+                    "preco_centavos": 15000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 1
+        }
+    ]
+}

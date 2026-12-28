@@ -42,6 +42,14 @@ import {
     processarAlertarAdmin,
     processarAvisarResposta,
 } from "../modulos/atendimentos/atendimentos.jobs";
+import {
+    JOB_ATUALIZAR_INDICES,
+    JOB_GERAR_EMBEDDINGS,
+    JOB_INDEXAR_HISTORICO,
+    processarAtualizarIndices,
+    processarGerarEmbeddings,
+    processarIndexarHistorico,
+} from "../modulos/catalogo/catalogo.jobs";
 import { JOB_ENVIAR_CONVERSAO, processarEnviarConversao } from "../modulos/conversoes/conversoes.jobs";
 import { JOB_SINCRONIZAR_CAMBIO, processarSincronizarCambio } from "../modulos/cambio/cambio.jobs";
 import { JOB_VERIFICAR_GASTOS_IA, processarVerificarGastosIa } from "../modulos/ia/ia.jobs";
@@ -90,6 +98,7 @@ import {
     processarVerificarInatividade,
 } from "../modulos/privacidade/privacidade.jobs";
 import { JOB_BACKUP_BANCO, processarBackupBanco } from "../modulos/sistema/backup.jobs";
+import { JOB_LIMPAR_GATEWAY_LOGS, processarLimparGatewayLogs } from "../modulos/sistema/gateway-log.jobs";
 import { JOB_ENCAMINHAR_PEDIDO_TITULAR, processarEncaminharPedido } from "../modulos/titulares/titulares.jobs";
 import { calcularEspera } from "./filas";
 
@@ -106,6 +115,8 @@ export const PROCESSADORES_MIDIA: Processadores = {
 
 export const PROCESSADORES_IA: Processadores = {
     [JOB_MONTAR_ORCAMENTO]: processarMontarOrcamento,
+    [JOB_GERAR_EMBEDDINGS]: processarGerarEmbeddings,
+    [JOB_INDEXAR_HISTORICO]: processarIndexarHistorico,
     [JOB_REDIGIR_POST]: processarRedigirPost,
     [JOB_REVISAR_POST]: processarRevisarPost,
 };
@@ -138,12 +149,14 @@ export const PROCESSADORES_PDF: Processadores = {
 
 export const PROCESSADORES_AGENDADOS: Processadores = {
     [JOB_EXPIRAR_ORCAMENTOS]: processarExpirarOrcamentos,
+    [JOB_ATUALIZAR_INDICES]: processarAtualizarIndices,
     [JOB_SINCRONIZAR_CAMBIO]: processarSincronizarCambio,
     [JOB_LIMPAR_MIDIAS]: processarLimparMidias,
     [JOB_REMOVER_ARQUIVOS]: processarRemoverArquivos,
     [JOB_VERIFICAR_ATRASO]: processarVerificarAtraso,
     [JOB_VERIFICAR_GASTOS_IA]: processarVerificarGastosIa,
     [JOB_LIMPAR_ACESSOS]: processarLimparAcessos,
+    [JOB_LIMPAR_GATEWAY_LOGS]: processarLimparGatewayLogs,
     [JOB_VERIFICAR_INATIVIDADE]: processarVerificarInatividade,
     [JOB_BACKUP_BANCO]: processarBackupBanco,
     [JOB_AGENDAR_RASCUNHO]: processarAgendarRascunho,

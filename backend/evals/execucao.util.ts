@@ -11,17 +11,24 @@ import {
     StatusMidia,
 } from "@fechadin/shared";
 import { asc, eq } from "drizzle-orm";
+import sharp from "sharp";
 
 import { db } from "../src/db/conexao";
 import { iaModelos, iaPrompts, iaTarefas } from "../src/db/schema";
+import type { ImagemIa } from "../src/integracoes/ia/ia";
 import type { ModeloIa } from "../src/integracoes/ia/ia-configuracao.util";
 import * as IaUsoUtil from "../src/integracoes/ia/ia-uso.util";
 import { provedoresIa } from "../src/integracoes/ia/ia.fabrica";
 import { PROMPTS_IA } from "../src/integracoes/ia/ia.prompts";
+import type { SaidaIa } from "../src/integracoes/ia/ia.tarefas";
 import * as IaUtil from "../src/integracoes/ia/ia.util";
 import type * as CambioUtil from "../src/modulos/cambio/cambio.util";
+import * as LeituraTabelaUtil from "../src/modulos/catalogo/leitura-tabela.util";
+import * as PrecoRascunhoUtil from "../src/modulos/catalogo/preco-rascunho.util";
+import * as CatalogoTextoUtil from "../src/modulos/conversas/catalogo-texto.util";
 import * as EntradaIaUtil from "../src/modulos/conversas/entrada-ia.util";
 import * as RascunhoConversaUtil from "../src/modulos/conversas/rascunho-conversa.util";
+import * as ImagemUtil from "../src/modulos/midias/imagem.util";
 import { type Caso, esquemaCaso, type TarefaAvaliada } from "./caso.schemas";
 import * as ComparacaoUtil from "./comparacao.util";
 
@@ -80,6 +87,30 @@ export type ResultadoCaso = {
 /** Filtros da linha de comando; lista vazia significa o padrão. */
 export type Filtros = { versoes: string[]; modelos: string[]; casos: string[] };
 
+/** Mensagem do que não bate dentro do próprio caso; nada quando ele está certo. */
+const conferirCaso = (caso: Caso): string | null | undefined => {
+    if (caso.tarefa === "resposta_catalogo") {
+        const fora = caso.esperado.itens.some(({ item }) => item > caso.oferta.length);
+
+        return fora ? "esperado.itens cita um item que não está na oferta." : null;
+    }
+
+    if (caso.tarefa === "correspondencia_catalogo") {
+        const fora = caso.itens.some(({ candidatos, esperado }) => esperado > candidatos.length);
+
+        return fora ? "esperado cita um candidato que não existe." : null;
+    }
+
+    if (caso.tarefa === "importacao_catalogo") {
+        const { colunas_preco, itens } = caso.esperado;
+        const fora = itens.some(({ precos_centavos }) => precos_centavos.length !== colunas_preco.length);
+
+        return fora ? "cada item precisa de um preço por coluna esperada." : null;
+    }
+
+    return caso.esperado.orcamentos.map(ComparacaoUtil.conferirTotaisDoCaso).find(Boolean);
+};
+
 const lerCaso = async (tarefa: TarefaAvaliada, arquivo: string): Promise<Caso> => {
     const caminho = path.join(PASTA_CASOS, tarefa, arquivo);
     const resultado = esquemaCaso.safeParse(JSON.parse(await readFile(caminho, "utf8")));
@@ -91,7 +122,7 @@ const lerCaso = async (tarefa: TarefaAvaliada, arquivo: string): Promise<Caso> =
     }
 
     const caso = resultado.data;
-    const inconsistencia = caso.esperado.orcamentos.map(ComparacaoUtil.conferirTotaisDoCaso).find(Boolean);
+    const inconsistencia = conferirCaso(caso);
 
     if (caso.tarefa !== tarefa || `${caso.id}.json` !== arquivo) {
         throw new Error(`Caso ${tarefa}/${arquivo}: a pasta precisa ser a tarefa e o arquivo, o id.`);
@@ -114,6 +145,25 @@ export const carregarCasos = async (tarefa: TarefaAvaliada, filtro: string[]): P
 
 /** Texto que a tarefa recebe, montado pelas mesmas funções da conversa. */
 export const montarTexto = (caso: Caso): string => {
+    if (caso.tarefa === "importacao_catalogo") {
+        return caso.planilha ? LeituraTabelaUtil.descreverPlanilha(caso.planilha) : LeituraTabelaUtil.PEDIDO_FOTO;
+    }
+
+    if (caso.tarefa === "correspondencia_catalogo") {
+        return PrecoRascunhoUtil.descreverItens(
+            caso.itens,
+            caso.itens.map(({ candidatos }) =>
+                candidatos.map((candidato) => ({
+                    ...candidato,
+                    data: new Date(candidato.data),
+                    catalogo_item_id: "eval",
+                    numero: 1,
+                    pontos: 0,
+                })),
+            ),
+        );
+    }
+
     const mensagens = caso.mensagens.map(({ texto, midias }) => ({
         texto,
         midias: midias.map((midia) => ({ ...midia, status: StatusMidia.PRONTA })),
@@ -126,6 +176,17 @@ export const montarTexto = (caso: Caso): string => {
         midias: [],
     }));
 
+    if (caso.tarefa === "resposta_catalogo") {
+        const oferta = caso.oferta.map(({ preco_atual_centavos, ...item }) =>
+            preco_atual_centavos === undefined
+                ? { ...item, acao: "criar" as const }
+                : { ...item, acao: "atualizar" as const, catalogo_item_id: "eval", preco_atual_centavos },
+        );
+
+        return `${CatalogoTextoUtil.descreverOferta(oferta)}${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}`;
+    }
+
+    const nota = caso.catalogo_atendido ? CatalogoTextoUtil.NOTA_ATENDIDO : "";
     const modelo = EntradaIaUtil.montarModelo(
         { ...MODELO_PADRAO, ...caso.modelo_atual },
         caso.proposta_modelo && { dados: caso.proposta_modelo, nomes_cores: {} },
@@ -133,14 +194,34 @@ export const montarTexto = (caso: Caso): string => {
     );
 
     if (caso.tarefa === "extracao_orcamento") {
-        return `${modelo}${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}`;
+        return `${modelo}${EntradaIaUtil.montarHistorico(anteriores)}${EntradaIaUtil.montarMensagens(mensagens)}${nota}`;
     }
 
     const { em_montagem, gerados } = ComparacaoUtil.montarAtuais(caso);
 
     const orcamentos = RascunhoConversaUtil.descreverParaIa(em_montagem, gerados);
 
-    return `${modelo}${EntradaIaUtil.montarEdicao(orcamentos, anteriores, mensagens)}`;
+    return `${modelo}${EntradaIaUtil.montarEdicao(orcamentos, anteriores, mensagens)}${nota}`;
+};
+
+/** Desenha a tabela do caso como uma foto, com as colunas alinhadas e a inclinação pedida. */
+const montarImagens = async (caso: Caso): Promise<ImagemIa[]> => {
+    if (caso.tarefa !== "importacao_catalogo" || !caso.foto) {
+        return [];
+    }
+
+    const { nome, linhas, inclinacao } = caso.foto;
+    const escapar = (texto: string) => texto.replaceAll("&", "&amp;").replaceAll("<", "&lt;");
+    const textos = linhas.flatMap((linha, i) =>
+        linha.map((celula, j) => {
+            return `<text x="${j === 0 ? 60 : 420 + j * 190}" y="${170 + i * 52}" font-size="26">${escapar(celula)}</text>`;
+        }),
+    );
+    const altura = 220 + linhas.length * 52;
+    const desenho = `<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="${altura}" font-family="Arial"><rect width="100%" height="100%" fill="#f4f1ea"/><text x="60" y="90" font-size="38" font-weight="bold">${escapar(nome)}</text>${textos.join("")}</svg>`;
+    const imagem = await sharp(Buffer.from(desenho)).rotate(inclinacao, { background: "#8a7f70" }).png().toBuffer();
+
+    return [{ conteudo: await ImagemUtil.prepararLeitura(imagem), mime: "image/jpeg" }];
 };
 
 const escolherPrompts = async (tarefa: TarefaAvaliada, ativa: number, pedidas: string[]) => {
@@ -219,9 +300,18 @@ export const montarVariantes = async (tarefa: TarefaAvaliada, filtros: Filtros):
 };
 
 const comparar = (caso: Caso, saida: unknown) => {
-    return caso.tarefa === "extracao_orcamento"
-        ? ComparacaoUtil.compararExtracao(saida as Parameters<typeof ComparacaoUtil.compararExtracao>[0], caso)
-        : ComparacaoUtil.compararEdicao(saida as Parameters<typeof ComparacaoUtil.compararEdicao>[0], caso);
+    switch (caso.tarefa) {
+        case "extracao_orcamento":
+            return ComparacaoUtil.compararExtracao(saida as SaidaIa<"extracao_orcamento">, caso);
+        case "edicao_orcamento":
+            return ComparacaoUtil.compararEdicao(saida as SaidaIa<"edicao_orcamento">, caso);
+        case "resposta_catalogo":
+            return ComparacaoUtil.compararResposta(saida as SaidaIa<"resposta_catalogo">, caso);
+        case "importacao_catalogo":
+            return ComparacaoUtil.compararImportacao(saida as SaidaIa<"importacao_catalogo">, caso);
+        case "correspondencia_catalogo":
+            return ComparacaoUtil.compararCorrespondencia(saida as SaidaIa<"correspondencia_catalogo">, caso);
+    }
 };
 
 /** Roda um caso numa variante por `IaUtil.executar`, com o custo de todas as tentativas, inclusive as que falharam. */
@@ -238,8 +328,10 @@ export const executarCaso = async (caso: Caso, variante: Variante, cambio: Cambi
     let saida: unknown = null;
     let erro: string | null = null;
 
+    const imagens = await montarImagens(caso);
+
     try {
-        saida = await IaUtil.executar(caso.tarefa, { texto: montarTexto(caso), imagens: [] }, CONTEXTO_EVAL, {
+        saida = await IaUtil.executar(caso.tarefa, { texto: montarTexto(caso), imagens }, CONTEXTO_EVAL, {
             configuracao,
             aoRegistrar: (tentativa) => tentativas.push(tentativa),
         });

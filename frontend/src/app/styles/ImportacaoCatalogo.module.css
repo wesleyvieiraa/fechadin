@@ -1,0 +1,131 @@
+.pagina {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 820px;
+    margin: 0 auto;
+}
+
+.apoio,
+.dica {
+    color: var(--cor-texto-secundario);
+}
+
+.dica {
+    font-size: 15px;
+}
+
+.area {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--espaco-2);
+    min-height: 220px;
+    padding: var(--espaco-5);
+    border: 2px dashed var(--cor-borda-campo);
+    border-radius: var(--raio-folha);
+    text-align: center;
+    background-color: var(--cor-superficie);
+    cursor: pointer;
+    transition:
+        border-color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.area:hover {
+    border-color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie-suave);
+}
+
+.area:has(input:focus-visible) {
+    border-color: var(--cor-primaria);
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+/* Cobre a área toda, para o arquivo também poder ser solto nela. */
+.area input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: inherit;
+}
+
+.area svg {
+    color: var(--cor-primaria);
+}
+
+.area strong {
+    font-size: 18px;
+}
+
+.area span {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.conferencia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-3);
+}
+
+.resumo h2 {
+    font-size: 20px;
+}
+
+.resumo p {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.fim {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--espaco-4);
+    width: 100%;
+    max-width: 360px;
+    min-height: 50vh;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.fim > svg {
+    align-self: center;
+    color: var(--cor-sucesso);
+}
+
+.fim h2 {
+    font-size: 24px;
+}
+
+.fim p {
+    color: var(--cor-texto-secundario);
+}
+
+.acoes {
+    flex-direction: row;
+}
+
+.acoes button {
+    flex: 1;
+    padding-inline: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+    .acoes {
+        justify-content: flex-end;
+    }
+
+    .acoes button {
+        flex: none;
+        padding-inline: var(--espaco-5);
+    }
+}

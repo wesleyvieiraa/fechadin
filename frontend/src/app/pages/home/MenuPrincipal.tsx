@@ -1,4 +1,5 @@
-import { CircleQuestionMark, FileText, House, LogOut, Plus, SlidersVertical, Users } from "lucide-react";
+import { ChaveFuncionalidade, type UsuarioLogado } from "@fechadin/shared";
+import { CircleQuestionMark, FileText, House, LogOut, Plus, SlidersVertical, Tags, Users } from "lucide-react";
 import { Link, NavLink } from "react-router";
 
 import BotaoInstalar from "../../components/BotaoInstalar";
@@ -11,17 +12,20 @@ import styles from "../../styles/MenuPrincipal.module.css";
 const classeItem = ({ isActive }: { isActive: boolean }) => `${styles.item} ${isActive ? styles.ativo : ""}`;
 
 type PropsMenuPrincipal = {
+    usuario: UsuarioLogado;
     /** Esconde o menu no celular; a tela tem a própria seta de voltar. */
     telaInterna: boolean;
 };
 
 /**
  * No celular, cabeçalho em cima e navegação fixa embaixo; no computador, coluna lateral.
- * A ajuda só está aqui no computador; no celular ela abre pelos ajustes, que mostram o aviso de resposta.
+ * A ajuda e o catálogo só estão aqui no computador; no celular eles abrem pelos ajustes, que mostram o aviso de
+ * resposta.
  */
-export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
+export default function MenuPrincipal({ usuario, telaInterna }: PropsMenuPrincipal) {
     const logout = useLogout();
     const { data: resumoAtendimentos } = useResumoAtendimentos();
+    const temCatalogo = usuario.funcionalidades.includes(ChaveFuncionalidade.CATALOGO_IA);
     const temResposta = (resumoAtendimentos?.nao_lidos ?? 0) > 0;
 
     return (
@@ -72,6 +76,15 @@ export default function MenuPrincipal({ telaInterna }: PropsMenuPrincipal) {
                     <Users size={22} aria-hidden="true" />
                     Clientes
                 </NavLink>
+                {temCatalogo ? (
+                    <NavLink
+                        to="/catalogo"
+                        className={({ isActive }) => `${classeItem({ isActive })} ${styles.soComputador}`}
+                    >
+                        <Tags size={22} aria-hidden="true" />
+                        Catálogo
+                    </NavLink>
+                ) : null}
                 <NavLink to="/ajustes" className={classeItem}>
                     <SlidersVertical size={22} aria-hidden="true" />
                     Ajustes

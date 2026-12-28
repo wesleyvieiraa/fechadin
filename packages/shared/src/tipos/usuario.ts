@@ -1,3 +1,4 @@
+import type { ChaveFuncionalidade } from "../enums/funcionalidade";
 import type { PapelUsuario } from "../enums/papel-usuario";
 import type { DocumentoLegal } from "../enums/tipo-consentimento";
 import type { StatusAssinatura } from "../enums/status-assinatura";
@@ -20,6 +21,8 @@ export type UsuarioLogado = {
     papel: PapelUsuario;
     empresa_nome: string;
     plano_nome: string;
+    /** O que o plano libera para a empresa, com as exceções dela. */
+    funcionalidades: ChaveFuncionalidade[];
     assinatura_status: StatusAssinatura;
     teste_termina_em: string | null;
     /** Bloqueada pelo suporte para orçamentos novos. */

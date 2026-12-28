@@ -3,6 +3,7 @@ export * from "./anuncios";
 export * from "./assinaturas";
 export * from "./blog";
 export * from "./atendimentos";
+export * from "./catalogo";
 export * from "./configuracoes";
 export * from "./contas";
 export * from "./conversas";

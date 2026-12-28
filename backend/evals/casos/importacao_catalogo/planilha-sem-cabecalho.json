@@ -1,0 +1,36 @@
+{
+    "id": "planilha-sem-cabecalho",
+    "tarefa": "importacao_catalogo",
+    "ramo": "limpeza",
+    "objetivo": "Sem cabeçalho nenhum.",
+    "planilha": [
+        {
+            "nome": "",
+            "linhas": [
+                ["Limpeza de sofá 3 lugares", "R$ 180,00"],
+                ["Limpeza de colchão casal", "R$ 150,00"],
+                ["Limpeza de tapete", "R$ 25,00"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Preço"],
+        "itens": [
+            {
+                "nome": ["sofá"],
+                "unidade": ["", "un"],
+                "precos_centavos": [18000]
+            },
+            {
+                "nome": ["colchão"],
+                "unidade": ["", "un"],
+                "precos_centavos": [15000]
+            },
+            {
+                "nome": ["tapete"],
+                "unidade": ["", "un"],
+                "precos_centavos": [2500]
+            }
+        ]
+    }
+}

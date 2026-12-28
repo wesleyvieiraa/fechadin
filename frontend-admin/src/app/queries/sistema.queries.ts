@@ -1,4 +1,4 @@
-import type { FiltrosFalhas, FiltrosWebhooks, NomeFila } from "@fechadin/shared";
+import type { FiltrosFalhas, FiltrosGateway, FiltrosWebhooks, NomeFila } from "@fechadin/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as SistemaCrud from "../crud/sistema.crud";
@@ -8,6 +8,7 @@ export const chavesSistema = {
     filas: ["sistema", "filas"] as const,
     falhas: ["sistema", "falhas"] as const,
     webhooks: ["sistema", "webhooks"] as const,
+    gateway: ["sistema", "gateway"] as const,
 };
 
 export const useResumoFilas = () => {
@@ -40,6 +41,14 @@ export const useListaWebhooks = (filtros: FiltrosWebhooks) => {
     return useQuery({
         queryKey: [...chavesSistema.webhooks, filtros],
         queryFn: () => SistemaCrud.listWebhooks(filtros),
+        placeholderData: keepPreviousData,
+    });
+};
+
+export const useListaGateway = (filtros: FiltrosGateway) => {
+    return useQuery({
+        queryKey: [...chavesSistema.gateway, filtros],
+        queryFn: () => SistemaCrud.listGateway(filtros),
         placeholderData: keepPreviousData,
     });
 };

@@ -76,6 +76,7 @@ export const MENU: ItemMenu[] = [
         submenu: [
             { titulo: "Filas", rota: "/sistema/filas", permissao: PermissaoAdmin.SISTEMA_VISUALIZAR },
             { titulo: "Webhooks", rota: "/sistema/webhooks", permissao: PermissaoAdmin.SISTEMA_VISUALIZAR },
+            { titulo: "Gateway", rota: "/sistema/gateway", permissao: PermissaoAdmin.SISTEMA_VISUALIZAR },
             { titulo: "Falhas", rota: "/sistema/falhas", permissao: PermissaoAdmin.SISTEMA_VISUALIZAR },
         ],
     },

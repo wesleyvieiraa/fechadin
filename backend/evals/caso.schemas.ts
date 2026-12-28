@@ -91,6 +91,8 @@ const base = {
         .object({ cor_principal: z.string(), cor_logo: z.string(), cor_anterior: z.string(), tem_logo: z.boolean() })
         .partial()
         .default({}),
+    /** As mensagens também respondiam à oferta do catálogo, e essa parte já foi atendida. */
+    catalogo_atendido: z.boolean().default(false),
 };
 
 /** O que a IA deve entender sobre a aparência do PDF. Nas cores, `valor` ausente aceita qualquer código válido. */
@@ -139,13 +141,112 @@ export const esquemaCasoEdicao = z
         message: 'esperado.orcamentos é obrigatório quando a intenção é "alterar", e vazio nas outras.',
     });
 
-export const esquemaCaso = z.union([esquemaCasoExtracao, esquemaCasoEdicao]);
+const esquemaItemOferta = z.object({
+    nome: z.string().min(1),
+    unidade: z.string(),
+    preco_centavos: z.number().int().nonnegative(),
+    /** Presente quando a oferta é trocar o preço de um item do catálogo. */
+    preco_atual_centavos: z.number().int().nonnegative().optional(),
+});
+
+export const esquemaCasoResposta = z
+    .object({
+        ...base,
+        tarefa: z.literal(TarefaIa.RESPOSTA_CATALOGO),
+        oferta: z.array(esquemaItemOferta).min(1),
+        esperado: z.object({
+            /** Com mais de uma, qualquer delas serve. */
+            decisao: z.array(z.enum(["guardar", "recusar", "perguntar", "nada", "outro_assunto"])).min(1),
+            /** Itens guardados e o preço de cada um; o que não foi corrigido leva o da oferta. */
+            itens: z
+                .array(z.object({ item: z.number().int().positive(), preco_centavos: z.number().int() }))
+                .default([]),
+            tem_outro_pedido: z.boolean().default(false),
+        }),
+    })
+    .refine(({ esperado }) => esperado.decisao.includes("guardar") === esperado.itens.length > 0, {
+        message: 'esperado.itens é obrigatório quando a decisão é "guardar", e vazio nas outras.',
+    });
+
+const esquemaCandidato = z.object({
+    nome: z.string().min(1),
+    descricao: z.string().default(""),
+    unidade: z.string(),
+    preco_centavos: z.number().int().nonnegative(),
+    origem: z.enum(["catalogo", "orcamento"]),
+    data: z.iso.date(),
+});
+
+export const esquemaCasoCorrespondencia = z.object({
+    id: base.id,
+    ramo: base.ramo,
+    objetivo: base.objetivo,
+    tarefa: z.literal(TarefaIa.CORRESPONDENCIA_CATALOGO),
+    itens: z
+        .array(
+            z.object({
+                descricao: z.string().min(1),
+                unidade: z.string(),
+                candidatos: z.array(esquemaCandidato).min(1),
+                /** Número do candidato certo; 0 quando nenhum serve. */
+                esperado: z.number().int().nonnegative(),
+            }),
+        )
+        .min(1),
+});
+
+const esquemaGrade = z.object({ nome: z.string().default(""), linhas: z.array(z.array(z.string())).min(1) });
+
+export const esquemaCasoImportacao = z
+    .object({
+        id: base.id,
+        ramo: base.ramo,
+        objetivo: base.objetivo,
+        tarefa: z.literal(TarefaIa.IMPORTACAO_CATALOGO),
+        /** Abas como o leitor as entrega. */
+        planilha: z.array(esquemaGrade).min(1).nullable().default(null),
+        /** Desenhada como imagem na hora do teste; `nome` é o título em cima da tabela. */
+        foto: esquemaGrade
+            .extend({ inclinacao: z.number().default(0) })
+            .nullable()
+            .default(null),
+        esperado: z.object({
+            colunas_preco: z.array(z.string()),
+            itens: z.array(
+                z.object({
+                    nome: z.array(z.string().min(1)).min(1),
+                    unidade: z.union([z.string(), z.array(z.string()).min(1)]),
+                    precos_centavos: z.array(z.number().int().positive().nullable()),
+                }),
+            ),
+        }),
+    })
+    .refine(({ planilha, foto }) => (planilha === null) !== (foto === null), {
+        message: "Informe planilha ou foto, uma só.",
+    });
+
+export const esquemaCaso = z.union([
+    esquemaCasoImportacao,
+    esquemaCasoExtracao,
+    esquemaCasoEdicao,
+    esquemaCasoResposta,
+    esquemaCasoCorrespondencia,
+]);
 
 export type CasoExtracao = z.infer<typeof esquemaCasoExtracao>;
 export type CasoEdicao = z.infer<typeof esquemaCasoEdicao>;
+export type CasoResposta = z.infer<typeof esquemaCasoResposta>;
+export type CasoCorrespondencia = z.infer<typeof esquemaCasoCorrespondencia>;
+export type CasoImportacao = z.infer<typeof esquemaCasoImportacao>;
 export type Caso = z.infer<typeof esquemaCaso>;
 export type OrcamentoEsperado = z.infer<typeof esquemaOrcamentoEsperado>;
 
-export const TAREFAS_AVALIADAS = [TarefaIa.EXTRACAO_ORCAMENTO, TarefaIa.EDICAO_ORCAMENTO] as const;
+export const TAREFAS_AVALIADAS = [
+    TarefaIa.EXTRACAO_ORCAMENTO,
+    TarefaIa.EDICAO_ORCAMENTO,
+    TarefaIa.RESPOSTA_CATALOGO,
+    TarefaIa.CORRESPONDENCIA_CATALOGO,
+    TarefaIa.IMPORTACAO_CATALOGO,
+] as const;
 
 export type TarefaAvaliada = (typeof TAREFAS_AVALIADAS)[number];

@@ -3,7 +3,6 @@ import {
     NOMES_PROVEDOR_IA,
     NOMES_TAREFA_IA,
     PermissaoAdmin,
-    TarefaIa,
     type TarefaIaConfigurada,
 } from "@fechadin/shared";
 import { FileText, Pencil } from "lucide-react";
@@ -23,7 +22,7 @@ import * as IaUtils from "./IaUtils";
 import ModalTarefaIa from "./ModalTarefaIa";
 
 const descreverLimites = (tarefa: TarefaIaConfigurada) => [
-    ...(tarefa.tarefa === TarefaIa.TRANSCRICAO
+    ...(IaUtils.usaSoOpenai(tarefa.tarefa)
         ? []
         : [{ rotulo: "Máximo de tokens", valor: IaUtils.formatarInteiro(tarefa.maximo_tokens) }]),
     { rotulo: "Tempo limite", valor: `${IaUtils.formatarInteiro(tarefa.tempo_limite_ms / 1000)} s por tentativa` },

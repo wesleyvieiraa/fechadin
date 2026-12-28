@@ -11,7 +11,8 @@ const AJUDA = `Evals da IA: roda os casos de evals/casos em cada combinação de
 
 pnpm --filter @fechadin/backend evals [opções]
 
-  --tarefas     extracao_orcamento,edicao_orcamento (padrão: as duas)
+  --tarefas     extracao_orcamento,edicao_orcamento,resposta_catalogo,correspondencia_catalogo,importacao_catalogo
+                (padrão: todas)
   --versoes     versões do prompt: 1,2 | v3-arquivo | todas
                 (padrão: a ativa no banco e a de ia.prompts.ts, se ainda não publicada)
   --modelos     ids de ia_modelos, ex.: claude-haiku-5-5,gpt-6-luna (padrão: a cadeia da tarefa)

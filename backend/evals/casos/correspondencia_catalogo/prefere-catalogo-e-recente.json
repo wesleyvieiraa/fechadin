@@ -1,0 +1,54 @@
+{
+    "id": "prefere-catalogo-e-recente",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "jardinagem",
+    "objetivo": "Mesmo serviço em mais de um lugar.",
+    "itens": [
+        {
+            "descricao": "Corte de grama",
+            "unidade": "m²",
+            "candidatos": [
+                {
+                    "nome": "Corte de grama",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 200,
+                    "origem": "orcamento",
+                    "data": "2026-12-20"
+                },
+                {
+                    "nome": "Cortar grama",
+                    "descricao": "",
+                    "unidade": "m²",
+                    "preco_centavos": 250,
+                    "origem": "catalogo",
+                    "data": "2026-06-01"
+                }
+            ],
+            "esperado": 2
+        },
+        {
+            "descricao": "Poda de árvore",
+            "unidade": "un",
+            "candidatos": [
+                {
+                    "nome": "Poda de árvore",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 12000,
+                    "origem": "orcamento",
+                    "data": "2026-03-10"
+                },
+                {
+                    "nome": "Podar árvore",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 15000,
+                    "origem": "orcamento",
+                    "data": "2026-12-10"
+                }
+            ],
+            "esperado": 2
+        }
+    ]
+}

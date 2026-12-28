@@ -1,0 +1,38 @@
+{
+    "id": "planilha-custo-e-venda",
+    "tarefa": "importacao_catalogo",
+    "ramo": "eletrica",
+    "objetivo": "Custo e venda separados; margem, código e estoque ficam fora.",
+    "planilha": [
+        {
+            "nome": "Plan1",
+            "linhas": [
+                ["ELÉTRICA SILVA LTDA"],
+                ["Cód.", "Produto", "Marca", "Un", "Estoque", "Custo", "Margem %", "Venda"],
+                ["1001", "Disjuntor 20A", "Tramontina", "un", "34", "12,4", "60", "19,9"],
+                ["1002", "Cabo flexível 2,5mm", "Sil", "m", "500", "1,85", "50", "2,8"],
+                ["1003", "Tomada dupla", "Tramontina", "un", "80", "9", "70", "15,3"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Custo", "Venda"],
+        "itens": [
+            {
+                "nome": ["Disjuntor 20A"],
+                "unidade": "un",
+                "precos_centavos": [1240, 1990]
+            },
+            {
+                "nome": ["Cabo", "2,5mm"],
+                "unidade": "m",
+                "precos_centavos": [185, 280]
+            },
+            {
+                "nome": ["Tomada dupla"],
+                "unidade": "un",
+                "precos_centavos": [900, 1530]
+            }
+        ]
+    }
+}

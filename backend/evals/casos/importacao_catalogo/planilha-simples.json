@@ -1,0 +1,37 @@
+{
+    "id": "planilha-simples",
+    "tarefa": "importacao_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Colunas óbvias com cabeçalho.",
+    "planilha": [
+        {
+            "nome": "Preços",
+            "linhas": [
+                ["Serviço", "Unidade", "Valor"],
+                ["Pintura de parede", "m²", "25"],
+                ["Massa corrida", "m²", "18,5"],
+                ["Textura", "m²", "32"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Valor"],
+        "itens": [
+            {
+                "nome": ["Pintura de parede"],
+                "unidade": "m²",
+                "precos_centavos": [2500]
+            },
+            {
+                "nome": ["Massa corrida"],
+                "unidade": "m²",
+                "precos_centavos": [1850]
+            },
+            {
+                "nome": ["Textura"],
+                "unidade": "m²",
+                "precos_centavos": [3200]
+            }
+        ]
+    }
+}

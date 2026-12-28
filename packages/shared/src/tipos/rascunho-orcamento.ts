@@ -1,5 +1,18 @@
 import type { DadosItemOrcamento, DadosOrcamento } from "../esquemas/orcamento";
 
+/** De onde o sistema tirou o preço do item, com o valor daquele momento. */
+export type OrigemPreco =
+    | {
+          tipo: "catalogo";
+          catalogo_item_id: string;
+          /** Como o item se chama no catálogo. */
+          nome: string;
+          /** Descrição do pedido que levou ao item. */
+          termo: string;
+          preco_centavos: number;
+      }
+    | { tipo: "orcamento"; numero: number; preco_centavos: number };
+
 export type ItemRascunho = Omit<DadosItemOrcamento, "valor_unitario_centavos" | "desconto_centavos"> & {
     /** `null` enquanto a empresa não informa o preço. */
     valor_unitario_centavos: number | null;
@@ -9,6 +22,8 @@ export type ItemRascunho = Omit<DadosItemOrcamento, "valor_unitario_centavos" | 
     desconto_percentual?: number | null;
     /** Foto do item no armazenamento. */
     imagem_chave: string | null;
+    /** Ausente quando a própria pessoa disse o preço. */
+    origem_preco?: OrigemPreco | null;
 };
 
 /** Orçamento em montagem na conversa; os campos `null` ainda não foram informados. */

@@ -1,0 +1,31 @@
+{
+    "id": "sinonimo",
+    "tarefa": "correspondencia_catalogo",
+    "ramo": "marcenaria",
+    "objetivo": "Mesmo produto com outro nome.",
+    "itens": [
+        {
+            "descricao": "Roupeiro 6 portas",
+            "unidade": "un",
+            "candidatos": [
+                {
+                    "nome": "Guarda-roupa 6 portas",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 280000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                },
+                {
+                    "nome": "Armário de cozinha",
+                    "descricao": "",
+                    "unidade": "un",
+                    "preco_centavos": 150000,
+                    "origem": "catalogo",
+                    "data": "2026-12-01"
+                }
+            ],
+            "esperado": 1
+        }
+    ]
+}

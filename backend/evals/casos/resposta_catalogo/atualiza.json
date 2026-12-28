@@ -1,0 +1,35 @@
+{
+    "id": "atualiza",
+    "tarefa": "resposta_catalogo",
+    "ramo": "pintura",
+    "objetivo": "Aceita trocar o preço.",
+    "oferta": [
+        {
+            "nome": "Pintura de parede",
+            "unidade": "m²",
+            "preco_centavos": 2800,
+            "preco_atual_centavos": 2500
+        }
+    ],
+    "historico": [
+        {
+            "autor": "fechadin",
+            "texto": "Quer que eu atualize esse preço no seu catálogo?\n- Pintura de parede: R$ 28,00 por m² (no catálogo está R$ 25,00)"
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "sim, subiu a tinta"
+        }
+    ],
+    "esperado": {
+        "decisao": ["guardar"],
+        "itens": [
+            {
+                "item": 1,
+                "preco_centavos": 2800
+            }
+        ],
+        "tem_outro_pedido": false
+    }
+}

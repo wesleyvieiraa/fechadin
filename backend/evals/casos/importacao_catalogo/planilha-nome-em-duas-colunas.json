@@ -1,0 +1,37 @@
+{
+    "id": "planilha-nome-em-duas-colunas",
+    "tarefa": "importacao_catalogo",
+    "ramo": "marcenaria",
+    "objetivo": "O nome só distingue as linhas com a medida.",
+    "planilha": [
+        {
+            "nome": "Tabela",
+            "linhas": [
+                ["Produto", "Medida", "Preço"],
+                ["Porta de madeira", "70 cm", "380"],
+                ["Porta de madeira", "80 cm", "420"],
+                ["Porta de madeira", "90 cm", "470"]
+            ]
+        }
+    ],
+    "esperado": {
+        "colunas_preco": ["Preço"],
+        "itens": [
+            {
+                "nome": ["Porta", "70"],
+                "unidade": ["", "un"],
+                "precos_centavos": [38000]
+            },
+            {
+                "nome": ["Porta", "80"],
+                "unidade": ["", "un"],
+                "precos_centavos": [42000]
+            },
+            {
+                "nome": ["Porta", "90"],
+                "unidade": ["", "un"],
+                "precos_centavos": [47000]
+            }
+        ]
+    }
+}
