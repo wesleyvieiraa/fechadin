@@ -151,15 +151,21 @@ const montarItens = ({ itens }: RascunhoOrcamento, maximo: number, numerar: bool
     return [...visiveis, ocultos > 0 && `e mais ${ocultos} itens`].filter(Boolean).join("\n");
 };
 
+const PAGAMENTO_PELO_LINK = "Depois de aprovar, seu cliente paga pelo link do orçamento.";
+
+const PAGAMENTO_DO_COSTUME = "Usei o pagamento que você mais costuma fazer. Se neste for diferente, é só dizer.";
+
 const montarCondicoes = (rascunho: RascunhoOrcamento): string => {
-    const { pagamento, validade_dias, observacoes } = rascunho;
+    const { pagamento, pagamento_do_costume, validade_dias, observacoes } = rascunho;
     const parcelamento = calcularParcelamento(RascunhoUtil.calcularTotais(rascunho).total_centavos, rascunho);
 
     return [
-        `Pagamento: ${limpar(pagamento ?? "")}`,
+        `Pagamento: ${limpar(RascunhoUtil.juntarLinhas(pagamento ?? ""))}`,
         parcelamento && `Parcelado: ${formatarParcelamento(parcelamento)}`,
         `Validade: ${validade_dias} ${validade_dias === 1 ? "dia" : "dias"}`,
         observacoes && `Observações: ${limpar(observacoes)}`,
+        RascunhoUtil.cobraPeloLink(rascunho) && `\n${PAGAMENTO_PELO_LINK}`,
+        pagamento_do_costume && `\n${PAGAMENTO_DO_COSTUME}`,
     ]
         .filter(Boolean)
         .join("\n");

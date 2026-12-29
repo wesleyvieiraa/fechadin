@@ -36,6 +36,7 @@ const CASO_EXTRACAO: CasoExtracao = {
     oferta_refazer: null,
     modelo_atual: {},
     catalogo_atendido: false,
+    recebe_pelo_link: false,
     mensagens: [{ texto: "Pintura de 35 m² a 28,90 para a Ana, 10% de desconto", midias: [] }],
     esperado: {
         tem_pedido: true,
@@ -75,6 +76,7 @@ const ORCAMENTO_CERTO: SaidaExtracao["orcamentos"][number] = {
     ],
     ...CONDICOES_VAZIAS,
     desconto_percentual: 10,
+    cobranca: { etapas: [], metodos: [], parcelas_cartao: 0, taxa_cartao: "nao_dita" },
 };
 
 const montarSaida = (dados: Partial<typeof ORCAMENTO_CERTO> = {}): SaidaExtracao => ({
@@ -164,6 +166,7 @@ describe("compararEdicao", () => {
         oferta_refazer: null,
         modelo_atual: {},
         catalogo_atendido: false,
+        recebe_pelo_link: false,
         mensagens: [{ texto: "muda a pintura pra 30", midias: [] }],
         orcamentos_atuais: [
             {

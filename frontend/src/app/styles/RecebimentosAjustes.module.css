@@ -1,0 +1,179 @@
+.pagina,
+.formulario {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.pagina {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding-bottom: var(--espaco-6);
+}
+
+.vantagens {
+    display: grid;
+    gap: var(--espaco-3);
+    margin: 0;
+    padding: var(--espaco-4);
+    border-radius: var(--raio-folha);
+    list-style: none;
+    background-color: var(--cor-selecionado);
+}
+
+.vantagens li {
+    display: flex;
+    gap: var(--espaco-3);
+}
+
+.vantagens svg {
+    flex-shrink: 0;
+    margin-top: 1px;
+}
+
+.linhaDupla {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+}
+
+.linhaCidade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 96px;
+    gap: var(--espaco-3);
+    align-items: start;
+}
+
+.aceite {
+    display: flex;
+    gap: var(--espaco-3);
+    padding: var(--espaco-2) var(--espaco-1);
+    cursor: pointer;
+}
+
+.aceite input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 2px 0 0;
+    accent-color: var(--cor-primaria);
+}
+
+.erro {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cor-erro);
+}
+
+.situacao {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--espaco-3);
+}
+
+.linhas {
+    display: flex;
+    flex-direction: column;
+    margin: calc(var(--espaco-3) * -1) 0;
+    padding: 0;
+    list-style: none;
+}
+
+.linhas li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-2) var(--espaco-3);
+    min-height: 64px;
+    padding: var(--espaco-3) 0;
+}
+
+.linhas li + li {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.texto {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.texto strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.texto span {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.saldo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+    padding: var(--espaco-4);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-folha);
+    background-color: var(--cor-superficie);
+}
+
+.saldo > div {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    color: var(--cor-texto-secundario);
+}
+
+.saldo strong {
+    font-family: var(--fonte-titulo);
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--cor-dinheiro);
+    overflow-wrap: anywhere;
+}
+
+.transferencia {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-4);
+}
+
+.transferencia > p {
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+.falha {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--espaco-3);
+}
+
+@media (min-width: 768px) {
+    .vantagens {
+        padding: var(--espaco-5) var(--espaco-6);
+    }
+
+    .linhaDupla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px var(--espaco-4);
+    }
+
+    .saldo {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: var(--espaco-5) var(--espaco-6);
+    }
+}

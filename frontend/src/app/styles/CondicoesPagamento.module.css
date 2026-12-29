@@ -1,0 +1,264 @@
+.condicoes,
+.link {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.costume {
+    padding: var(--espaco-3) 14px;
+    border-radius: var(--raio-campo);
+    font-size: 15px;
+    color: var(--cor-texto-secundario);
+    background-color: var(--cor-superficie-suave);
+}
+
+.linhaDupla {
+    display: grid;
+    gap: 18px;
+    align-items: start;
+}
+
+.grupo {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.rotulo {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.etapas {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-campo);
+    list-style: none;
+}
+
+/* No celular: nome da etapa em cima; valor, unidade e conta embaixo. */
+.etapa {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: var(--espaco-3);
+    padding: var(--espaco-3) var(--espaco-3) var(--espaco-4);
+}
+
+.etapa + .etapa {
+    border-top: 1px solid var(--cor-borda-linha);
+}
+
+.etapa > div:first-of-type {
+    grid-column: 1 / -1;
+}
+
+.numero {
+    display: none;
+}
+
+.quanto {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--espaco-2);
+}
+
+.unidades {
+    display: flex;
+    margin-top: 28px;
+    padding: 4px;
+    border-radius: var(--raio-campo);
+    background-color: var(--cor-fundo);
+}
+
+.unidades button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 9px;
+    font-weight: 600;
+    color: var(--cor-texto-secundario);
+    background: none;
+    cursor: pointer;
+    transition:
+        color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.unidades button:hover {
+    color: var(--cor-texto);
+}
+
+.unidades button:active {
+    background-color: var(--cor-borda);
+}
+
+.unidades button[aria-pressed="true"] {
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    box-shadow: var(--sombra-folha);
+}
+
+.restante {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--cor-texto-secundario);
+}
+
+.valor {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    min-width: 88px;
+    min-height: 52px;
+    font-variant-numeric: tabular-nums;
+}
+
+.remover {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: var(--raio-item);
+    color: var(--cor-texto-auxiliar);
+    background: none;
+    cursor: pointer;
+    transition:
+        color var(--duracao-media) ease,
+        background-color var(--duracao-media) ease;
+}
+
+.remover:hover {
+    color: var(--cor-erro);
+    background-color: var(--cor-erro-fundo);
+}
+
+.remover:active {
+    background-color: var(--cor-borda);
+}
+
+.incluir {
+    align-self: flex-start;
+    margin-left: calc(var(--espaco-3) * -1);
+}
+
+.nota {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.erro {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--cor-erro);
+}
+
+.parcelas {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.parcelas select {
+    min-height: 52px;
+    padding: 0 14px;
+    border: 2px solid var(--cor-borda-campo);
+    border-radius: var(--raio-campo);
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--cor-texto);
+    background-color: var(--cor-superficie);
+    transition:
+        border-color var(--duracao-media) ease,
+        box-shadow var(--duracao-media) ease;
+}
+
+.parcelas select:hover {
+    border-color: var(--cor-texto-secundario);
+}
+
+.parcelas select:focus {
+    border-color: var(--cor-primaria);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--cor-foco);
+}
+
+.previa {
+    display: flex;
+    flex-direction: column;
+    gap: var(--espaco-1);
+    padding: var(--espaco-3) var(--espaco-4);
+    border: 2px dashed var(--cor-picote);
+    border-radius: var(--raio-campo);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.previa span {
+    font-size: 14px;
+    color: var(--cor-texto-secundario);
+}
+
+.previa strong {
+    font-weight: 600;
+}
+
+@media (min-width: 768px) {
+    .linhaDupla {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px var(--espaco-4);
+    }
+
+    .parcelas {
+        width: 50%;
+        padding-right: var(--espaco-2);
+    }
+}
+
+@media (min-width: 1200px) {
+    .etapa {
+        grid-template-columns: 28px minmax(0, 1fr) 230px 104px 44px;
+        align-items: start;
+        padding: var(--espaco-4);
+    }
+
+    .etapa > div:first-of-type {
+        grid-column: auto;
+    }
+
+    .numero {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        margin-top: 40px;
+        border-radius: 50%;
+        font-size: 14px;
+        font-weight: 700;
+        background-color: var(--cor-selecionado);
+    }
+
+    .restante,
+    .valor {
+        min-height: 52px;
+        margin-top: 28px;
+    }
+
+    .remover {
+        position: static;
+        margin-top: 32px;
+    }
+}

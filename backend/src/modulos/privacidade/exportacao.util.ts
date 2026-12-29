@@ -9,7 +9,9 @@ import {
     catalogoApelidos,
     catalogoItens,
     clientes,
+    cobrancas,
     consentimentos,
+    contasPagamento,
     conversas,
     cupomUsos,
     cupons,
@@ -25,6 +27,7 @@ import {
     planos,
     planoVersoes,
     templates,
+    transferencias,
     usuarios,
 } from "../../db/schema";
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
@@ -246,6 +249,31 @@ const buscarMensagens = async (empresaId: string) => {
     return registros.map((mensagem) => ({ ...mensagem, midias: listarMidias(mensagem.id) }));
 };
 
+/** A credencial da conta fica de fora: é uma senha. */
+const buscarRecebimentos = async (empresaId: string) => {
+    const [conta] = await db
+        .select({
+            provedor: contasPagamento.provedor,
+            provedor_conta_id: contasPagamento.provedor_conta_id,
+            status: contasPagamento.status,
+            criado_em: contasPagamento.criado_em,
+        })
+        .from(contasPagamento)
+        .where(eq(contasPagamento.empresa_id, empresaId));
+    const pagamentos = await db
+        .select(omitirColuna(getTableColumns(cobrancas), "empresa_id"))
+        .from(cobrancas)
+        .where(eq(cobrancas.empresa_id, empresaId))
+        .orderBy(asc(cobrancas.criado_em));
+    const saidas = await db
+        .select(omitirColuna(getTableColumns(transferencias), "empresa_id"))
+        .from(transferencias)
+        .where(eq(transferencias.empresa_id, empresaId))
+        .orderBy(asc(transferencias.criado_em));
+
+    return { conta: conta ?? null, cobrancas: pagamentos, transferencias: saidas };
+};
+
 const buscarAtendimentos = async (empresaId: string) => {
     const registros = await db
         .select({
@@ -303,6 +331,7 @@ export const montarArquivos = async (empresaId: string): Promise<AsyncIterable<A
         clientes: await buscarClientes(empresaId),
         catalogo: await buscarCatalogo(empresaId),
         orcamentos: await buscarOrcamentos(empresaId),
+        recebimentos: await buscarRecebimentos(empresaId),
         mensagens: await buscarMensagens(empresaId),
         atendimentos: await buscarAtendimentos(empresaId),
     };

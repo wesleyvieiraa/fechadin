@@ -1,11 +1,17 @@
 import {
+    calcularEtapas,
     calcularParcelamento,
     calcularTotalItem,
     type ConteudoOrcamento,
     type DadosOrcamento,
+    descreverCobranca,
     extrairDiaBrasilia,
     montarEndereco,
+    formatarCentavos,
+    MetodoPagamento,
     obterFimDoDiaBrasilia,
+    ResponsavelTaxa,
+    VALOR_MINIMO_COBRANCA_CENTAVOS,
 } from "@fechadin/shared";
 
 import type { empresas } from "../../db/schema";
@@ -47,7 +53,39 @@ export const calcularValidade = (emissao: Date, dias: number): Date => {
     return obterFimDoDiaBrasilia(extrairDiaBrasilia(new Date(emissao.getTime() + dias * MILISSEGUNDOS_POR_DIA)));
 };
 
-/** Junta empresa, cliente, itens e totais no JSON da versão. */
+/** Texto e parcela saem das condições, para o que o cliente lê ser sempre o que o link cobra. */
+const montarPagamento = (totalCentavos: number, dados: DadosOrcamento) => {
+    const { cobranca, pagamento } = dados;
+
+    if (!cobranca) {
+        return { pagamento, parcelamento: calcularParcelamento(totalCentavos, dados), cobranca: null };
+    }
+
+    if (calcularEtapas(totalCentavos, cobranca.etapas).some((valor) => valor < VALOR_MINIMO_COBRANCA_CENTAVOS)) {
+        const minimo = formatarCentavos(VALOR_MINIMO_COBRANCA_CENTAVOS);
+
+        throw new ErroApi(422, `Cada etapa do pagamento precisa ter pelo menos ${minimo}. Confira as etapas.`);
+    }
+
+    const semJuros =
+        cobranca.etapas.length === 1 &&
+        cobranca.parcelas > 1 &&
+        cobranca.metodos.includes(MetodoPagamento.CARTAO) &&
+        cobranca.taxa_por === ResponsavelTaxa.EMPRESA;
+
+    return {
+        pagamento: descreverCobranca(cobranca),
+        parcelamento: semJuros
+            ? calcularParcelamento(totalCentavos, { parcelas: cobranca.parcelas, acrescimo_percentual: 0 })
+            : null,
+        cobranca,
+    };
+};
+
+/**
+ * Junta empresa, cliente, itens e totais no JSON da versão. Lança 422 quando uma etapa do pagamento fica abaixo do
+ * mínimo que o provedor cobra.
+ */
 export const montar = (
     empresa: Empresa,
     dados: DadosOrcamento,
@@ -69,8 +107,7 @@ export const montar = (
         },
         cliente: ClienteVinculoUtil.limparVazios(dados.cliente),
         ...totais,
-        pagamento: dados.pagamento,
-        parcelamento: calcularParcelamento(totais.total_centavos, dados),
+        ...montarPagamento(totais.total_centavos, dados),
         observacoes: dados.observacoes || null,
     };
 };

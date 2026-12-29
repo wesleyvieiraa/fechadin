@@ -3,8 +3,11 @@ import {
     SituacaoOrcamento,
     StatusAssinatura,
     StatusAtendimento,
+    type StatusCobranca,
+    type StatusContaPagamento,
     StatusFatura,
     StatusOrcamento,
+    type StatusTransferencia,
 } from "@fechadin/shared";
 
 export type VarianteCarimbo =
@@ -68,4 +71,25 @@ export const STATUS_FATURA: Record<StatusFatura, ConfigStatus> = {
     [StatusFatura.PAGA]: { rotulo: "Paga", variante: "sucesso" },
     [StatusFatura.CANCELADA]: { rotulo: "Cancelada", variante: "neutro" },
     [StatusFatura.ESTORNADA]: { rotulo: "Estornada", variante: "erro" },
+};
+
+/** Etapa do pagamento de um orçamento; `nao_cobrada` é a que ainda não foi liberada para o cliente. */
+export const STATUS_COBRANCA: Record<StatusCobranca | "nao_cobrada", ConfigStatus> = {
+    nao_cobrada: { rotulo: "A cobrar", variante: "neutro" },
+    pendente: { rotulo: "Aguardando", variante: "alerta" },
+    paga: { rotulo: "Paga", variante: "sucesso" },
+    estornada: { rotulo: "Estornada", variante: "erro" },
+};
+
+export const STATUS_CONTA_PAGAMENTO: Record<StatusContaPagamento, ConfigStatus> = {
+    pendente: { rotulo: "Falta enviar dados", variante: "alerta" },
+    em_analise: { rotulo: "Em análise", variante: "contorno" },
+    aprovada: { rotulo: "Ativa", variante: "sucesso" },
+    recusada: { rotulo: "Recusada", variante: "erro" },
+};
+
+export const STATUS_TRANSFERENCIA: Record<StatusTransferencia, ConfigStatus> = {
+    pendente: { rotulo: "A caminho", variante: "alerta" },
+    concluida: { rotulo: "Concluída", variante: "sucesso" },
+    falhou: { rotulo: "Não saiu", variante: "erro" },
 };

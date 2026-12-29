@@ -1,0 +1,40 @@
+{
+    "id": "link-por-fora",
+    "tarefa": "extracao_orcamento",
+    "ramo": "reformas",
+    "objetivo": "Quem recebe em dinheiro não cobra pelo link.",
+    "recebe_pelo_link": true,
+    "mensagens": [
+        {
+            "texto": "instalação da porta pro Caio 350, ele paga em dinheiro na hora",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["caio"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["porta"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 35000
+                    }
+                ],
+                "pagamento": ["dinheiro"],
+                "cobranca": null,
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 35000
+            }
+        ]
+    }
+}

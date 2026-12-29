@@ -26,17 +26,12 @@ export type Resposta =
 
 type Interpretador = (texto: string, limpo: string, configuracao: ConfiguracaoConversa) => Resposta | null;
 
-export const OPCOES_PAGAMENTO = ["À vista no Pix", "50% de sinal e 50% na entrega", "Na entrega do serviço"];
-
 const PULAR = ["pular", "pula", "proximo", "proxima", "nao", "nao tenho", "nao tenho logo", "sem logo", "depois"];
 const PARAR = ["parar", "para", "chega", "agora nao", "deixa para depois", "deixa pra depois"];
 
 /** Palavras de quem está falando de um orçamento, não respondendo à pergunta. */
 const FALA_DE_ORCAMENTO =
     /\b(?:orcamentos?|clientes?|itens?|item|pronto|mud[ae]r?|troc[ae]r?|troque|alter[ae]r?|tir[ae]r?|remov[ae]r?|coloc[ae]r?|coloque|inclu[ai]r?|adicion[ae]r?|copi[ae]r?|faz|faca|bot[ae]r?)\b/;
-const TEM_VALOR = /r\$|\breais\b|\breal\b|\d{3,}|\d\s?(?:m2|m²|metros?|un|unidades?)\b/;
-const FORMA_PAGAMENTO =
-    /\b(?:pix|dinheiro|cartao|credito|debito|boleto|cheque|transferencia|deposito|entrada|sinal|a vista|parcel\w*|vezes|\d+x|entrega|adiantado)\b/;
 
 const OUTRAS_CORES: Record<string, string> = {
     preto: "#1a1b1f",
@@ -147,22 +142,6 @@ const interpretarEndereco: Interpretador = (texto) => {
     return /^[\d.\s-]{5,12}$/.test(texto) ? invalidar("Informe os 8 dígitos do CEP.") : null;
 };
 
-const interpretarPagamento: Interpretador = (texto, limpo) => {
-    const opcao = OPCOES_PAGAMENTO[Number(limpo) - 1];
-
-    if (opcao) {
-        return { tipo: "valor", valor: opcao };
-    }
-
-    if (!FORMA_PAGAMENTO.test(limpo) || TEM_VALOR.test(limpo)) {
-        return null;
-    }
-
-    const { data } = esquemaCondicoesEmpresa.shape.pagamento_padrao.safeParse(texto.replace(/\s+/g, " "));
-
-    return data ? { tipo: "valor", valor: data.charAt(0).toUpperCase() + data.slice(1) } : null;
-};
-
 const interpretarValidade: Interpretador = (_texto, limpo) => {
     const dias = /^(\d{1,4})(?: dias?)?$/.exec(limpo)?.[1];
 
@@ -195,7 +174,6 @@ const INTERPRETADORES: Record<EtapaConfiguracao, Interpretador> = {
     telefone: interpretarTelefone,
     email: interpretarEmail,
     endereco: interpretarEndereco,
-    pagamento: interpretarPagamento,
     validade: interpretarValidade,
     observacoes: interpretarObservacoes,
 };

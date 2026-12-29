@@ -28,9 +28,6 @@ const CONTATO = {
     uf: "PR",
 };
 const CONDICOES = {
-    pagamento_padrao: "50% de sinal",
-    parcelas_padrao: 12,
-    acrescimo_padrao_percentual: 12.5,
     validade_padrao_dias: 15,
     observacoes_padrao: "",
 };
@@ -133,9 +130,6 @@ describe("dados da empresa", () => {
             uf: "PR",
             cor_principal: "#1f4e8c",
             logo_url: null,
-            pagamento_padrao: "50% de sinal",
-            parcelas_padrao: 12,
-            acrescimo_padrao_percentual: 12.5,
             validade_padrao_dias: 30,
             observacoes_padrao: null,
         });
@@ -175,12 +169,6 @@ describe("dados da empresa", () => {
         ["/empresa/contato", { ...CONTATO, uf: "XX" }, "Escolha o estado."],
         ["/empresa/contato", { ...CONTATO, cep: "8401" }, "Informe os 8 dígitos do CEP."],
         ["/empresa/condicoes", { ...CONDICOES, validade_padrao_dias: null }, "Informe a validade em dias."],
-        [
-            "/empresa/condicoes",
-            { ...CONDICOES, acrescimo_padrao_percentual: null },
-            "Informe o acréscimo. Use 0 para sem juros.",
-        ],
-        ["/empresa/condicoes", { ...CONDICOES, pagamento_padrao: "" }, "Informe como você costuma receber."],
     ])("recusa dado inválido em %s", async (url, dados, mensagem) => {
         const resposta = await chamar("PATCH", url, tokenJoao, dados);
 
@@ -258,7 +246,7 @@ describe("assistente inicial", () => {
 
 describe("POST /web/empresa/corrigir-texto", () => {
     const corrigir = (texto: string, token = tokenJoao) => {
-        return chamar("POST", "/empresa/corrigir-texto", token, { campo: "pagamento_padrao", texto });
+        return chamar("POST", "/empresa/corrigir-texto", token, { campo: "observacoes_padrao", texto });
     };
 
     beforeEach(limparIaFalsa);
@@ -270,14 +258,14 @@ describe("POST /web/empresa/corrigir-texto", () => {
 
         expect(resposta.statusCode).toBe(200);
         expect(resposta.json()).toEqual({ texto: "À vista no Pix" });
-        expect((await buscar(tokenJoao)).pagamento_padrao).toBeNull();
+        expect((await buscar(tokenJoao)).observacoes_padrao).toBeNull();
     });
 
     it("mantém o original quando a revisão muda o conteúdo ou passa do limite do campo", async () => {
-        respostasIa.push({ texto: "60% de sinal" }, { texto: "a".repeat(201) });
+        respostasIa.push({ texto: "60% de sinal" }, { texto: "a".repeat(1001) });
 
         expect((await corrigir("50% de sinal")).json()).toEqual({ texto: "50% de sinal" });
-        expect((await corrigir("a".repeat(200))).json()).toEqual({ texto: "a".repeat(200) });
+        expect((await corrigir("a".repeat(1000))).json()).toEqual({ texto: "a".repeat(1000) });
     });
 
     it("não manda a chave Pix para a IA", async () => {
@@ -287,9 +275,9 @@ describe("POST /web/empresa/corrigir-texto", () => {
         expect(entradasIa[0]).not.toContain("123.456.789-09");
     });
 
-    it("responde 503 quando a IA falha, 422 sem texto e 401 sem sessão", async () => {
+    it("responde 503 quando a IA falha, 422 acima do limite e 401 sem sessão", async () => {
         expect((await corrigir("a vista")).statusCode).toBe(503);
-        expect((await corrigir("")).statusCode).toBe(422);
+        expect((await corrigir("a".repeat(1001))).statusCode).toBe(422);
         expect((await corrigir("a vista", "inventado")).statusCode).toBe(401);
     });
 

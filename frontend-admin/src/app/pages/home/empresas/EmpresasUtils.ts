@@ -103,3 +103,13 @@ export const descreverUso = (usados: number, limite: number | null): string => {
 };
 
 export const descreverLimite = (limite: number | null): string => (limite === null ? "sem limite" : `${limite}`);
+
+const PERIODOS_LIMITE: Record<LimiteFuncionalidade, string> = {
+    orcamentos_por_dia: "por dia",
+    orcamentos_por_mes: "por mês",
+};
+
+/** Limite com o período, ex.: "3 por dia". */
+export const descreverLimiteComPeriodo = (chave: LimiteFuncionalidade, limite: number | null): string => {
+    return limite === null ? descreverLimite(limite) : `${limite} ${PERIODOS_LIMITE[chave]}`;
+};

@@ -1,5 +1,6 @@
 import {
     type DadosAprovacaoOrcamento,
+    type DadosPagarEtapa,
     type DadosPedidoAlteracao,
     type OrcamentoPublico,
     SituacaoLink,
@@ -13,6 +14,7 @@ import * as OrcamentoPublicoCrud from "../crud/orcamento-publico.crud";
 /** Menor que os 15 minutos de validade das URLs do PDF e do logo. */
 const RENOVACAO_MS = 10 * 60 * 1000;
 const ESPERA_PDF_MS = 5000;
+const ESPERA_PAGAMENTO_MS = 8000;
 
 const montarChave = (token: string) => ["orcamento-publico", token] as const;
 
@@ -55,4 +57,35 @@ export const useAprovar = (token: string) => {
 
 export const usePedirAlteracao = (token: string) => {
     return useResposta<DadosPedidoAlteracao>(token, OrcamentoPublicoCrud.pedirAlteracao);
+};
+
+/** Formas e totais da etapa; o provedor calcula a taxa, então cada etapa tem a sua consulta. */
+export const useOpcoesPagamento = (token: string, etapa: number | null) => {
+    return useQuery({
+        queryKey: [...montarChave(token), "opcoes", etapa],
+        queryFn: () => OrcamentoPublicoCrud.getOpcoesPagamento(token),
+        staleTime: RENOVACAO_MS,
+        retry: 1,
+    });
+};
+
+export const useIniciarPagamento = (token: string) => {
+    return useMutation({ mutationFn: (dados: DadosPagarEtapa) => OrcamentoPublicoCrud.iniciarPagamento(token, dados) });
+};
+
+export const useConferirPagamento = (token: string) => {
+    return useResposta<void>(token, OrcamentoPublicoCrud.conferirPagamento);
+};
+
+/** Enquanto montado, busca o orçamento de tempo em tempo para mostrar o pagamento confirmado. */
+export const useAcompanharPagamento = (token: string) => {
+    const queryClient = useQueryClient();
+
+    useEffect(() => {
+        const intervalo = setInterval(() => {
+            void queryClient.invalidateQueries({ queryKey: montarChave(token), exact: true });
+        }, ESPERA_PAGAMENTO_MS);
+
+        return () => clearInterval(intervalo);
+    }, [queryClient, token]);
 };

@@ -78,6 +78,26 @@ const compararDigitos = (campo: string, esperado: string | null, obtido: string)
     return verificar(campo, extrairDigitos(esperado ?? "") === digitos, esperado, obtido);
 };
 
+/** Uma linha comparável, sem os nomes das etapas, que a IA escolhe. */
+const resumirCobranca = (cobranca: OrcamentoEsperado["cobranca"]) => {
+    return cobranca
+        ? [
+              cobranca.etapas.map((valor) => valor ?? "restante").join(" + "),
+              [...cobranca.metodos].sort().join(", "),
+              `${cobranca.parcelas}x`,
+              cobranca.taxa_por,
+          ].join("; ")
+        : null;
+};
+
+const compararCobranca = ({ cobranca }: RascunhoOrcamento, esperada: OrcamentoEsperado["cobranca"]) => {
+    const obtida = cobranca && { ...cobranca, etapas: cobranca.etapas.map(({ valor }) => valor) };
+
+    return esperada === undefined
+        ? []
+        : [verificarIgual("cobranca", resumirCobranca(esperada), resumirCobranca(obtida))];
+};
+
 /** Confere o rascunho que o código montou, com os totais calculados por `RascunhoUtil.calcularTotais`. */
 export const compararOrcamento = (rascunho: RascunhoOrcamento, esperado: OrcamentoEsperado): Verificacao[] => {
     const { cliente } = rascunho;
@@ -99,6 +119,7 @@ export const compararOrcamento = (rascunho: RascunhoOrcamento, esperado: Orcamen
         verificarTermos("pagamento", esperado.pagamento, rascunho.pagamento),
         verificarIgual("parcelas", esperado.parcelas, rascunho.parcelas ?? null),
         verificarIgual("acrescimo_percentual", esperado.acrescimo_percentual, rascunho.acrescimo_percentual ?? null),
+        ...compararCobranca(rascunho, esperado.cobranca),
         verificarIgual("validade_dias", esperado.validade_dias, rascunho.validade_dias),
         verificarTermos("observacoes", esperado.observacoes, rascunho.observacoes),
         verificarIgual("desconto_centavos", esperado.desconto_centavos, totais.desconto_centavos),
@@ -149,7 +170,7 @@ const compararModelo = (esperado: CasoEdicao["esperado"]["modelo"], obtido: Resp
 /** Mesma decisão da montagem: sem pedido ou sem orçamento aproveitável, a conversa não vira rascunho. */
 export const compararExtracao = (saida: SaidaIa<"extracao_orcamento">, caso: CasoExtracao): Verificacao[] => {
     const { esperado } = caso;
-    const { rascunhos } = RascunhoConversaUtil.criar(saida, null);
+    const { rascunhos } = RascunhoConversaUtil.criar(saida, { recebe_pelo_link: caso.recebe_pelo_link });
     const pedido = verificarIgual("tem_pedido", esperado.tem_pedido, rascunhos.length > 0);
     const modelo = compararModelo(esperado.modelo, saida.modelo);
 
@@ -204,7 +225,7 @@ export const compararEdicao = (saida: SaidaIa<"edicao_orcamento">, caso: CasoEdi
 
     const { em_montagem, gerados } = montarAtuais(caso);
     const operacoes = saida.intencao === "alterar" ? saida.operacoes : [];
-    const { rascunhos } = RascunhoConversaUtil.editar(em_montagem, gerados, operacoes);
+    const { rascunhos } = RascunhoConversaUtil.editar(em_montagem, gerados, operacoes, caso.recebe_pelo_link);
 
     return [
         intencao,

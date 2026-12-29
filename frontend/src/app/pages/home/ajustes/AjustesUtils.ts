@@ -1,7 +1,6 @@
 import {
     aplicarMascaraDocumento,
     aplicarMascaraTelefone,
-    calcularParcelamento,
     CampoOrcamento,
     ChaveFuncionalidade,
     type ConteudoOrcamento,
@@ -111,11 +110,8 @@ export const montarExemplo = (empresa: DadosEmpresa, emissao: Date, layout: Layo
         subtotal_centavos: subtotalCentavos,
         desconto_centavos: DESCONTO_EXEMPLO_CENTAVOS,
         total_centavos: totalCentavos,
-        pagamento: empresa.pagamento_padrao ?? "50% de sinal e 50% na entrega",
-        parcelamento: calcularParcelamento(totalCentavos, {
-            parcelas: empresa.parcelas_padrao,
-            acrescimo_percentual: empresa.acrescimo_padrao_percentual,
-        }),
+        pagamento: "50% de sinal e 50% na entrega",
+        parcelamento: null,
         observacoes: empresa.observacoes_padrao ?? "Material incluso. Garantia de 90 dias.",
     };
 };
@@ -148,7 +144,18 @@ export const montarLinhasConta = ({ papel, plano_nome, funcionalidades }: Usuari
         ? [{ para: "/catalogo", rotulo: "Catálogo", partes: ["Seus serviços, produtos e preços"] }]
         : []),
     ...(papel === PapelUsuario.DONO
-        ? [{ para: "/ajustes/assinatura", rotulo: "Plano e faturas", partes: [`Plano ${plano_nome}`] }]
+        ? [
+              ...(funcionalidades.includes(ChaveFuncionalidade.LINK_PAGAMENTO)
+                  ? [
+                        {
+                            para: "/ajustes/recebimentos",
+                            rotulo: "Receber pelo link",
+                            partes: ["Conta, saldo e transferências"],
+                        },
+                    ]
+                  : []),
+              { para: "/ajustes/assinatura", rotulo: "Plano e faturas", partes: [`Plano ${plano_nome}`] },
+          ]
         : []),
     { para: "/ajustes/privacidade", rotulo: "Privacidade", partes: ["Baixar meus dados ou excluir a conta"] },
 ];
@@ -170,10 +177,10 @@ export const montarLinhasEmpresa = (empresa: DadosEmpresa): LinhaAjuste[] => [
     },
     {
         para: "/ajustes/condicoes",
-        rotulo: "Pagamento, validade e observações",
+        rotulo: "Validade e observações",
         partes: [
-            empresa.pagamento_padrao ?? "Ainda não preenchido",
-            empresa.validade_padrao_dias && `${empresa.validade_padrao_dias} dias`,
+            empresa.validade_padrao_dias ? `Válido por ${empresa.validade_padrao_dias} dias` : "Ainda não preenchido",
+            empresa.observacoes_padrao && "Com observações",
         ],
     },
 ];

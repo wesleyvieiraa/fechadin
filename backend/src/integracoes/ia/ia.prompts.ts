@@ -29,6 +29,14 @@ const REGRAS_PARCELAS = `Parcelas:
 - acrescimo_percentual é quanto o total aumenta no parcelado: "12x sem juros" é 0, "12x com 10% de taxa" é 10.
 - Só vale para o total inteiro parcelado. Com entrada ou sinal antes das parcelas ("30% de entrada e o resto em 3x"), com juros ao mês ou com o valor da parcela já dito ("12x de 150"), a condição fica só em pagamento.`;
 
+const REGRAS_COBRANCA = `Cobrança (os campos etapas, metodos, parcelas_cartao e taxa_cartao):
+- É a mesma condição de pagamento, separada em partes, para o sistema poder cobrar o cliente. Escreva sempre também em pagamento. Se a pessoa não disse nada do pagamento, as listas ficam vazias, parcelas_cartao 0 e taxa_cartao "nao_dita".
+- etapas: cada parte do pagamento que acontece num momento diferente, na ordem, com todas as partes, inclusive a última. "50% de sinal e 50% na entrega" são duas: rotulo "Sinal", percentual 50, e rotulo "Entrega", percentual 50. "500 de entrada e o resto no fim" são duas: "Entrada", valor_reais 500, e "Fim do serviço", com percentual 0 e valor_reais 0, que é o que sobrar. Use percentual ou valor_reais, nunca os dois, e não calcule um a partir do outro. Pagamento de uma vez só, mesmo parcelado no cartão, é lista vazia.
+- rotulo: o nome curto da parte, com a primeira letra maiúscula e até 40 caracteres.
+- metodos: só as formas ditas. "pix", "boleto" e "cartao" (crédito). Use "outro" para dinheiro, cheque, débito na maquininha, transferência, depósito ou quando a pessoa diz que recebe por fora, direto com ela. "À vista", sem dizer a forma, não é nenhuma.
+- parcelas_cartao: em quantas vezes o cartão pode ser dividido em cada parte, também quando há entrada antes; 1 para o cartão sem parcelar e 0 se não foi dito.
+- taxa_cartao: "empresa" quando a pessoa absorve a taxa ("sem juros", "por minha conta"); "cliente" quando ela repassa ("com a taxa", "o cliente paga os juros"); "nao_dita" no resto.`;
+
 const REGRAS_FALA = `recado e pergunta são o que o prestador lê no WhatsApp, junto do resumo que o sistema monta sozinho com itens, valores e total. Muita gente escreve com pressa, sem pontuação, com erro ou por áudio: entenda a intenção e não cobre que ela explique melhor.
 - recado: null quando o resumo já responde tudo, que é o caso do pedido claro. Escreva uma ou duas frases curtas só quando você interpretou algo que a pessoa precisa conferir, quando ela pediu algo que não dá para fazer, ou quando ela só conversou. Nunca deixe um pedido sem ser cumprido nem respondido. O recado nunca faz pergunta e nunca repete de volta o que a pessoa pediu ("Você quer refazer o orçamento", "Entendi que você quer..."): ou você cumpre, ou diz o que falta para cumprir.
 - pergunta: null quase sempre. Pergunte só quando há duas leituras possíveis que mudam itens, valores ou a quantidade de orçamentos e o material não resolve. Uma pergunta só, curta, falada como gente ("O desconto de R$ 100,00 é só no botox ou no total?"). Nunca peça para responder com número ou com uma palavra certa. Pergunte também quando dá para fazer o que a pessoa pediu, mas falta um dado que só ela tem: em vez de dizer que não dá, peça o dado ("Qual é a taxa do parcelado em 12x? Com ela eu já ponho o valor das parcelas"). Só se ela pediu algo que depende do dado: num pedido novo, "12x com taxa", sem dizer quanto, vai como foi dito, sem pergunta. Não pergunte de novo o que a conversa já respondeu. Mesmo perguntando, devolva a leitura mais provável. Não pergunte preço, nome do cliente, pagamento ou validade que faltam: o sistema já pede.
@@ -75,6 +83,7 @@ Condições:
 - pagamento: a forma e as condições ditas pelo prestador, em uma frase curta ("50% de entrada e 50% na entrega").
 - parcelas: em quantas vezes o total pode ser dividido ("em até 10x" é 10); null se não foi dito ou se não vale pelas regras de parcelas.
 - acrescimo_percentual: a taxa do parcelado; null se a pessoa não disse se tem nem de quanto é ("12x com taxa").
+- cobranca: a condição de pagamento separada em partes, pelas regras de cobrança.
 - validade_dias: por quantos dias o orçamento vale, se foi dito.
 - observacoes: prazo de execução, garantia, o que está ou não incluso e outros avisos para o cliente. Não repita itens nem pagamento.
 - desconto_reais ou desconto_percentual: o desconto geral, só um dos dois, e só se o prestador ofereceu.
@@ -83,6 +92,8 @@ Condições:
 ${REGRAS_CONDICOES}
 
 ${REGRAS_PARCELAS}
+
+${REGRAS_COBRANCA}
 
 Documentos de fornecedor e páginas de produto servem para completar a descrição e, quando o prestador não deu outro preço, o valor. Se ele deu um preço, vale o dele. Não inclua produtos do documento ou da página que ele não pediu; sem indicação do que usar, inclua os produtos principais.
 
@@ -129,6 +140,7 @@ Operações:
 - alterar_cliente e alterar_condicoes: preencha só o que muda; o resto é null.
 - alterar_parcelas: define em quantas vezes o total é dividido e o acréscimo; os dois campos vão sempre preenchidos. Para mudar só um, repita o outro como está no orçamento. Para tirar as parcelas, use parcelas 0 e acrescimo_percentual 0. Se a pessoa não disse a taxa e o orçamento não tem uma, não use esta operação: mude só o texto em pagamento.
 - Mudar pagamento em alterar_condicoes apaga as parcelas do orçamento. Se elas continuam valendo, mande também alterar_parcelas. Quando as parcelas mudam, mude também o texto de pagamento que fala delas.
+- alterar_cobranca: define etapas, formas, parcelas do cartão e taxa, todas de uma vez, pelas regras de cobrança. Mande junto sempre que mudar pagamento em alterar_condicoes ou usar alterar_parcelas. Troca tudo o que havia: repita o que continua valendo do campo cobranca do orçamento ou, se ele não tem, do texto de pagamento. Falar só do cartão, das parcelas ou da taxa ("deixa em 10x no cartão") não tira as outras formas: metodos leva as que já estavam e o cartão. Só tire uma forma quando a pessoa pede ("só pix", "sem boleto").
 - Os números dos itens são sempre os que você recebeu, mesmo que outra operação da lista remova um item antes.
 - Para tirar um desconto, use desconto_reais 0, no item ou nas condições, onde ele estiver. Para apagar as observações, use observacoes "". Para tirar a unidade de um item, use unidade "".
 - Novas observações substituem as atuais: se a pessoa quer acrescentar, devolva o texto atual com o acréscimo.
@@ -143,6 +155,8 @@ ${REGRAS_ITENS}
 ${REGRAS_CONDICOES}
 
 ${REGRAS_PARCELAS}
+
+${REGRAS_COBRANCA}
 
 ${REGRAS_MODELO}
 
@@ -307,8 +321,8 @@ export const PROMPTS_IA: Record<TarefaIa, { versao: number; texto: string }> = {
     [TarefaIa.CORRECAO_TEXTO]: { versao: 1, texto: CORRECAO },
     [TarefaIa.TRANSCRICAO]: { versao: 1, texto: TRANSCRICAO },
     [TarefaIa.CLASSIFICACAO_IMAGEM]: { versao: 1, texto: CLASSIFICACAO },
-    [TarefaIa.EXTRACAO_ORCAMENTO]: { versao: 7, texto: EXTRACAO },
-    [TarefaIa.EDICAO_ORCAMENTO]: { versao: 9, texto: EDICAO },
+    [TarefaIa.EXTRACAO_ORCAMENTO]: { versao: 8, texto: EXTRACAO },
+    [TarefaIa.EDICAO_ORCAMENTO]: { versao: 10, texto: EDICAO },
     [TarefaIa.EMBEDDING]: { versao: 1, texto: EMBEDDING },
     [TarefaIa.CORRESPONDENCIA_CATALOGO]: { versao: 1, texto: CORRESPONDENCIA },
     [TarefaIa.RESPOSTA_CATALOGO]: { versao: 1, texto: RESPOSTA_CATALOGO },

@@ -4,7 +4,9 @@ import type { LayoutTemplate } from "../enums/layout-template";
 import type { SituacaoOrcamento } from "../enums/situacao-orcamento";
 import type { StatusOrcamento } from "../enums/status-orcamento";
 import type { TipoEventoOrcamento } from "../enums/tipo-evento-orcamento";
+import type { CondicoesCobranca } from "../esquemas/cobranca";
 import type { DadosItemOrcamento } from "../esquemas/orcamento";
+import type { PagamentoOrcamento } from "./cobranca";
 import type { PaginaResultado } from "./listagem";
 
 export type ItemOrcamento = Omit<DadosItemOrcamento, "desconto_centavos"> & {
@@ -48,6 +50,8 @@ export type ConteudoOrcamento = {
     pagamento: string;
     /** `null` quando não há parcelamento; ausente nas versões gravadas antes deste campo. */
     parcelamento?: ParcelamentoOrcamento | null;
+    /** Como cobrar pelo link; `null` ou ausente quando o pagamento é combinado por fora. */
+    cobranca?: CondicoesCobranca | null;
     observacoes: string | null;
 };
 
@@ -87,7 +91,7 @@ export type EventoOrcamento = {
     tipo: TipoEventoOrcamento;
     /** Quem aprovou; `null` nos outros tipos. */
     nome: string | null;
-    /** Texto do pedido de alteração; `null` nos outros tipos. */
+    /** Texto do pedido de alteração ou, no pagamento, a etapa e o valor; `null` nos outros tipos. */
     mensagem: string | null;
     criado_em: string;
 };
@@ -117,5 +121,7 @@ export type Orcamento = {
     eventos: EventoOrcamento[];
     /** Da primeira para a atual. */
     versoes: VersaoOrcamento[];
+    /** `null` antes da aprovação e quando não se paga pelo link. */
+    pagamento: PagamentoOrcamento | null;
     criado_em: string;
 };

@@ -15,7 +15,9 @@ const CONDICOES = {
 };
 const SEM_PARCELAS = { parcelas: null, acrescimo_percentual: null };
 const SEM_CLIENTE = { nome: null, telefone: null, email: null, documento: null };
-const PADROES = { pagamento_padrao: "Pix", validade_padrao_dias: 10, observacoes_padrao: "Garantia de 90 dias" };
+const SEM_COBRANCA = { etapas: [], metodos: [], parcelas_cartao: 0, taxa_cartao: "nao_dita" } as const;
+const COSTUME = { pagamento: "Pix", ...SEM_PARCELAS, cobranca: null };
+const PADROES = { validade_padrao_dias: 10, observacoes_padrao: "Garantia de 90 dias", costume: COSTUME };
 
 const montarItem = (dados: object = {}) => ({
     descricao: "Pintura",
@@ -28,19 +30,26 @@ const montarItem = (dados: object = {}) => ({
 
 const criar = (dados: object = {}, padroes: RascunhoUtil.PadroesEmpresa = PADROES) => {
     return RascunhoUtil.criar(
-        { cliente: SEM_CLIENTE, itens: [montarItem()], ...CONDICOES, ...SEM_PARCELAS, ...dados },
+        {
+            cliente: SEM_CLIENTE,
+            itens: [montarItem()],
+            ...CONDICOES,
+            ...SEM_PARCELAS,
+            cobranca: { ...SEM_COBRANCA, etapas: [], metodos: [] },
+            ...dados,
+        },
         padroes,
     );
 };
 
 describe("RascunhoUtil.criar", () => {
-    it("usa os padrões da empresa só no que a mensagem não disse", () => {
+    it("usa os padrões e o costume da empresa só no que a mensagem não disse", () => {
         expect(criar({ validade_dias: 5 }).rascunho).toMatchObject({
             pagamento: "Pix",
             validade_dias: 5,
             observacoes: "Garantia de 90 dias",
         });
-        expect(RascunhoUtil.listarFaltas(criar({}, null).rascunho)).toEqual({
+        expect(RascunhoUtil.listarFaltas(criar({}, {}).rascunho)).toEqual({
             itens: false,
             precos: false,
             cliente: true,
@@ -192,24 +201,26 @@ describe("RascunhoUtil.editar", () => {
 });
 
 describe("parcelas", () => {
-    const COM_PARCELAS = { ...PADROES, parcelas_padrao: 12, acrescimo_padrao_percentual: 10 };
+    const COM_PARCELAS = { ...PADROES, costume: { ...COSTUME, parcelas: 12, acrescimo_percentual: 10 } };
     const criarParcelas = (dados: object, padroes = COM_PARCELAS) => {
         const { parcelas, acrescimo_percentual } = criar(dados, padroes).rascunho;
 
         return [parcelas, acrescimo_percentual];
     };
 
-    it("usa as da empresa só quando a mensagem não fala de pagamento", () => {
+    it("usa as do costume só quando a mensagem não fala de pagamento", () => {
         expect(criarParcelas({})).toEqual([12, 10]);
         expect(criarParcelas({ pagamento: "Só no Pix" })).toEqual([null, null]);
         expect(criarParcelas({ pagamento: "6x sem juros", parcelas: 6, acrescimo_percentual: 0 })).toEqual([6, 0]);
     });
 
-    it("sem a taxa na mensagem, usa a da empresa ou deixa sem parcelas", () => {
+    it("sem a taxa na mensagem, usa a do costume ou deixa sem parcelas", () => {
         const dados = { pagamento: "6x com taxa", parcelas: 6 };
 
         expect(criarParcelas(dados)).toEqual([6, 10]);
-        expect(criarParcelas(dados, { ...COM_PARCELAS, acrescimo_padrao_percentual: 0 })).toEqual([null, null]);
+        expect(
+            criarParcelas(dados, { ...PADROES, costume: { ...COM_PARCELAS.costume, acrescimo_percentual: 0 } }),
+        ).toEqual([null, null]);
     });
 
     it("a forma de pagamento nova apaga as parcelas, a não ser que venham junto", () => {
@@ -225,6 +236,96 @@ describe("parcelas", () => {
         expect(
             RascunhoUtil.editar(rascunho, [{ ...parcelas, parcelas: 0, acrescimo_percentual: 0 }]).rascunho,
         ).toMatchObject(SEM_PARCELAS);
+    });
+});
+
+describe("cobrança pelo link", () => {
+    const COM_LINK = { ...PADROES, recebe_pelo_link: true };
+    const SINAL = [
+        { rotulo: "Sinal", percentual: 50, valor_reais: 0 },
+        { rotulo: "Entrega", percentual: 50, valor_reais: 0 },
+    ];
+    const ler = (cobranca: object, padroes: RascunhoUtil.PadroesEmpresa = COM_LINK) => {
+        return criar({ pagamento: "Como combinado", cobranca: { ...SEM_COBRANCA, ...cobranca } }, padroes);
+    };
+
+    it("transforma o que foi dito em etapas, com o texto escrito pelo sistema", () => {
+        const { rascunho } = ler({ etapas: SINAL, metodos: ["cartao", "pix"], parcelas_cartao: 3 });
+
+        expect(rascunho.cobranca).toEqual({
+            etapas: [
+                { descricao: "Sinal", tipo: "percentual", valor: 50 },
+                { descricao: "Entrega", tipo: "restante", valor: null },
+            ],
+            metodos: ["pix", "cartao"],
+            parcelas: 3,
+            taxa_por: "cliente",
+        });
+        expect(rascunho.pagamento).toBe(
+            "Sinal: 50%\nEntrega: 50%\nPix ou cartão em até 3x, com a taxa do meio de pagamento",
+        );
+        expect(
+            RascunhoUtil.converterParaOrcamento({ ...rascunho, cliente: { ...rascunho.cliente, nome: "Ana" } }),
+        ).toMatchObject({ pagamento: "", cobranca: rascunho.cobranca });
+    });
+
+    it("completa a etapa que falta, aceita valor fixo e usa todas as formas quando nenhuma foi dita", () => {
+        const soEntrada = ler({ etapas: [{ rotulo: "Entrada", percentual: 30, valor_reais: 0 }] }).rascunho.cobranca!;
+        const fixo = ler({
+            etapas: [
+                { rotulo: "Entrada", percentual: 0, valor_reais: 20.5 },
+                { rotulo: "", percentual: 0, valor_reais: 0 },
+            ],
+        }).rascunho.cobranca!;
+
+        expect(soEntrada.metodos).toEqual(["pix", "boleto", "cartao"]);
+        expect(soEntrada.etapas.map(({ descricao, valor }) => [descricao, valor])).toEqual([
+            ["Entrada", 30],
+            ["Restante", null],
+        ]);
+        expect(fixo.etapas).toEqual([
+            { descricao: "Entrada", tipo: "valor", valor: 2050 },
+            { descricao: "Etapa 2", tipo: "restante", valor: null },
+        ]);
+    });
+
+    it("fica só no texto sem a conta ativa, por fora ou quando as etapas não fecham", () => {
+        const semConta = ler({ metodos: ["pix"] }, PADROES);
+        const porFora = ler({ metodos: ["pix", "outro"] });
+        const naoFecha = ler({ etapas: [SINAL[0], { ...SINAL[1], percentual: 80 }] });
+
+        for (const { rascunho } of [semConta, porFora, naoFecha]) {
+            expect(rascunho).toMatchObject({ cobranca: null, pagamento: "Como combinado" });
+        }
+
+        expect(porFora.avisos).toEqual([]);
+        expect(naoFecha.avisos).toHaveLength(1);
+    });
+
+    it("usa o costume quando nada foi dito, marca a origem e a edição troca", () => {
+        const { cobranca } = ler({ etapas: SINAL, metodos: ["pix"] }).rascunho;
+        const { rascunho } = criar({}, { ...COM_LINK, costume: { ...COSTUME, cobranca: cobranca! } });
+
+        expect(rascunho).toMatchObject({ cobranca, pagamento_do_costume: true });
+
+        const editar = (operacao: RascunhoUtil.OperacaoConteudo) => {
+            return RascunhoUtil.editar(rascunho, [operacao], true).rascunho;
+        };
+
+        expect(editar({ tipo: "alterar_cobranca", ...SEM_COBRANCA, etapas: [], metodos: ["boleto"] })).toMatchObject({
+            pagamento: "Boleto",
+            pagamento_do_costume: false,
+        });
+        expect(editar({ tipo: "alterar_parcelas", parcelas: 6, acrescimo_percentual: 0 }).cobranca).toMatchObject({
+            parcelas: 6,
+            taxa_por: "empresa",
+        });
+        expect(editar({ ...CONDICOES, tipo: "alterar_condicoes", pagamento: "Dinheiro" })).toMatchObject({
+            pagamento: "Dinheiro",
+            cobranca: null,
+            pagamento_do_costume: false,
+        });
+        expect(editar({ ...CONDICOES, tipo: "alterar_condicoes", validade_dias: 3 })).toMatchObject({ cobranca });
     });
 });
 

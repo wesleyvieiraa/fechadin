@@ -1,0 +1,45 @@
+{
+    "id": "link-tres-etapas",
+    "tarefa": "extracao_orcamento",
+    "ramo": "reformas",
+    "objetivo": "Três etapas, uma com valor em reais.",
+    "recebe_pelo_link": true,
+    "mensagens": [
+        {
+            "texto": "Reforma do banheiro do seu Osvaldo 9 mil. 2 mil de entrada, 3 mil no meio da obra e o restante quando terminar. tudo no pix",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["osvaldo"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["banheiro"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 900000
+                    }
+                ],
+                "pagamento": ["restante", "pix"],
+                "cobranca": {
+                    "etapas": [200000, 300000, null],
+                    "metodos": ["pix"],
+                    "parcelas": 1,
+                    "taxa_por": "empresa"
+                },
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 900000
+            }
+        ]
+    }
+}

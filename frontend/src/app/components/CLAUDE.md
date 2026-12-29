@@ -10,37 +10,39 @@ Componentes reutilizáveis da plataforma. O visual segue o `frontend/DESIGN.md`.
 
 ## Componentes Disponíveis
 
-| Componente            | Uso                                                                                                                           |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `Logotipo`            | Logo da marca. `invertido` para fundo escuro, `somenteSimbolo` para espaço pequeno                                            |
-| `Botao`               | `variante`: `principal`, `dinheiro`, `secundario`, `perigo`, `texto`; `carregando`                                            |
-| `LinkBotao`           | Link com a aparência do `Botao`: `para` (rota) ou `urlExterna` (nova aba); `aoClicar` roda junto                              |
-| `Carimbo`             | Status em forma de carimbo; recebe `rotulo` e `variante` de `utils/Types.ts`                                                  |
-| `CampoTexto`          | Campo do React Hook Form (`controle` + `nome`), com exibir senha; `formatar` aplica máscara; `ocupado` mostra o giro no canto |
-| `CampoNumero`         | Número inteiro ou moeda (centavos); guarda `null` com o campo vazio                                                           |
-| `CampoPercentual`     | Percentual com até 2 casas; guarda `null` com o campo vazio                                                                   |
-| `CampoSelecao`        | Lista nativa; `opcoes` com `valor` e `rotulo`, `textoVazio` para a opção sem escolha                                          |
-| `CampoTextoLongo`     | Texto com várias linhas                                                                                                       |
-| `CampoCodigo`         | Código de 6 dígitos, um quadrado por dígito                                                                                   |
-| `CampoCor`            | Cores prontas, cor do logo e seletor livre; `rotulo`, `cores`, `rotuloSemCor` (opção que guarda `null`), `disabled`           |
-| `CampoLogo`           | Envia e tira o logo na hora; `aoMudar` recebe a cor sugerida                                                                  |
-| `BotaoTema`           | Alterna tema claro e escuro (`utils/tema.ts`)                                                                                 |
-| `BotaoInstalar`       | Instala o PWA; só o ícone no celular. Some sem ter o que instalar; `ModalInstalar` traz os passos do iPhone e do Safari       |
-| `Aviso`               | Mensagem em bloco; `variante`: `neutro`, `sucesso`, `alerta`, `erro`                                                          |
-| `Carregando`          | Espera de página                                                                                                              |
-| `ErroCarregamento`    | Cartão de falha ao buscar dados, com "Tentar novamente"; `titulo` e `mensagem` opcionais                                      |
-| `LinkVoltar`          | Seta para a tela anterior (`para`, `rotulo`)                                                                                  |
-| `TopoPagina`          | Cabeçalho da tela interna: voltar, título e ação                                                                              |
-| `Folha`               | Seção com cabeçalho separado por picote; `ordem` escalona a entrada                                                           |
-| `BarraAcoes`          | Ação principal da página; no celular fica presa à base                                                                        |
-| `ValorVivo`           | Valor que muda no lugar, com a troca animada                                                                                  |
-| `CampoBusca`          | Busca de lista, com a lupa (`rotulo`, `placeholder`, `valor`, `aoMudar`)                                                      |
-| `Paginacao`           | Anterior e próxima; some quando há uma página só                                                                              |
-| `Modal`               | Diálogo com `titulo` e `rodape`; sobe da base no celular. `data-foco-inicial` marca quem recebe o foco                        |
-| `TabelaOrcamentos`    | Orçamentos em tabela no computador e em cartões (`CartaoOrcamento`) no celular; `semCliente` esconde o nome                   |
-| `EsqueletoOrcamentos` | Espera de lista, no formato da `TabelaOrcamentos`; `linhas` e `texto`                                                         |
-| `TalaoVazio`          | Ilustração do estado vazio                                                                                                    |
-| `AvisoNovaVersao`     | Registra o service worker e oferece "Atualizar" quando sai uma versão nova; só no `App`, fora do link público                 |
+| Componente            | Uso                                                                                                                            |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `Logotipo`            | Logo da marca. `invertido` para fundo escuro, `somenteSimbolo` para espaço pequeno                                             |
+| `Botao`               | `variante`: `principal`, `dinheiro`, `secundario`, `perigo`, `texto`; `carregando`                                             |
+| `LinkBotao`           | Link com a aparência do `Botao`: `para` (rota) ou `urlExterna` (nova aba); `aoClicar` roda junto                               |
+| `Carimbo`             | Status em forma de carimbo; recebe `rotulo` e `variante` de `utils/Types.ts`                                                   |
+| `CampoTexto`          | Campo do React Hook Form (`controle` + `nome`), com exibir senha; `formatar` aplica máscara; `ocupado` mostra o giro no canto  |
+| `CampoNumero`         | Número inteiro ou moeda (centavos); guarda `null` com o campo vazio                                                            |
+| `CampoPercentual`     | Percentual com até 2 casas; guarda `null` com o campo vazio                                                                    |
+| `CampoSelecao`        | Lista nativa; `opcoes` com `valor` e `rotulo`, `textoVazio` para a opção sem escolha                                           |
+| `Alternativas`        | Escolha única em cartões: `rotulo`, `alternativas` (`valor`, `rotulo`, `apoio`, `Icone`, `lateral`), `escolhida`, `empilhadas` |
+| `PixCopiaCola`        | QR Code, código com botão de copiar e o texto de espera (`children`)                                                           |
+| `CampoTextoLongo`     | Texto com várias linhas                                                                                                        |
+| `CampoCodigo`         | Código de 6 dígitos, um quadrado por dígito                                                                                    |
+| `CampoCor`            | Cores prontas, cor do logo e seletor livre; `rotulo`, `cores`, `rotuloSemCor` (opção que guarda `null`), `disabled`            |
+| `CampoLogo`           | Envia e tira o logo na hora; `aoMudar` recebe a cor sugerida                                                                   |
+| `BotaoTema`           | Alterna tema claro e escuro (`utils/tema.ts`)                                                                                  |
+| `BotaoInstalar`       | Instala o PWA; só o ícone no celular. Some sem ter o que instalar; `ModalInstalar` traz os passos do iPhone e do Safari        |
+| `Aviso`               | Mensagem em bloco; `variante`: `neutro`, `sucesso`, `alerta`, `erro`                                                           |
+| `Carregando`          | Espera de página                                                                                                               |
+| `ErroCarregamento`    | Cartão de falha ao buscar dados, com "Tentar novamente"; `titulo` e `mensagem` opcionais                                       |
+| `LinkVoltar`          | Seta para a tela anterior (`para`, `rotulo`)                                                                                   |
+| `TopoPagina`          | Cabeçalho da tela interna: voltar, título e ação                                                                               |
+| `Folha`               | Seção com cabeçalho separado por picote; `ordem` escalona a entrada                                                            |
+| `BarraAcoes`          | Ação principal da página; no celular fica presa à base                                                                         |
+| `ValorVivo`           | Valor que muda no lugar, com a troca animada                                                                                   |
+| `CampoBusca`          | Busca de lista, com a lupa (`rotulo`, `placeholder`, `valor`, `aoMudar`)                                                       |
+| `Paginacao`           | Anterior e próxima; some quando há uma página só                                                                               |
+| `Modal`               | Diálogo com `titulo` e `rodape`; sobe da base no celular. `data-foco-inicial` marca quem recebe o foco                         |
+| `TabelaOrcamentos`    | Orçamentos em tabela no computador e em cartões (`CartaoOrcamento`) no celular; `semCliente` esconde o nome                    |
+| `EsqueletoOrcamentos` | Espera de lista, no formato da `TabelaOrcamentos`; `linhas` e `texto`                                                          |
+| `TalaoVazio`          | Ilustração do estado vazio                                                                                                     |
+| `AvisoNovaVersao`     | Registra o service worker e oferece "Atualizar" quando sai uma versão nova; só no `App`, fora do link público                  |
 
 O `frontend-admin` também tem tabela e cartões (lista em `frontend-admin/CLAUDE.md`). Parta deles ao criar o equivalente aqui.
 

@@ -39,7 +39,8 @@ Já são emitidos `orcamento.gerado` (job `orcamento.renderizar`), `orcamento.vi
 | `orcamento.visualizado`          | Primeira visualização do link público                                                        | `{ orcamento_id }`         |
 | `orcamento.aprovado`             | Cliente final aprovou                                                                        | `{ orcamento_id }`         |
 | `orcamento.alteracao_solicitada` | Cliente final pediu alteração                                                                | `{ orcamento_id }`         |
-| `pagamento.recebido`             | Webhook confirmou pagamento                                                                  | `{ orcamento_id }`         |
+| `pagamento.recebido`             | Pagamento do cliente final confirmado ou estornado                                           | `{ orcamento_id }`         |
+| `recebimento.atualizado`         | Aviso do provedor sobre a conta de recebimento: situação, saldo ou transferência             | nenhum                     |
 | `assinatura.atualizada`          | Mudança de status/plano                                                                      | `{ empresa_id }`           |
 | `catalogo.atualizado`            | Item do catálogo criado, editado ou excluído, na tela ou pela conversa                       | nenhum                     |
 | `atendimento.atualizado`         | Na empresa: resposta do suporte ou mudança de situação. No admin: também mensagem da empresa | `{ atendimento_id }`       |

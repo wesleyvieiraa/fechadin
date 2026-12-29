@@ -1,18 +1,25 @@
 import {
+    calcularEtapas,
     calcularDiasValidade,
     calcularValorItem,
+    type CondicoesCobranca,
     type ConteudoOrcamento,
+    type CostumePagamento,
     type DadosOrcamento,
+    descreverCobranca,
     esquemaOrcamento,
     extrairDigitos,
     type ItemRascunho,
     type RascunhoOrcamento,
+    ResponsavelTaxa,
+    VALOR_MINIMO_COBRANCA_CENTAVOS,
 } from "@fechadin/shared";
 
 import type { OperacaoIa, SaidaIa } from "../../integracoes/ia/ia.tarefas";
 import { ErroApi } from "../../utils/erros";
 import * as NomeItemUtil from "../catalogo/nome-item.util";
 import type { ImagensItens } from "../orcamentos/orcamento-arquivo.util";
+import * as CobrancaConversaUtil from "./cobranca-conversa.util";
 
 const {
     cliente: esquemaCliente,
@@ -43,17 +50,21 @@ export type OperacaoConteudo = SemAlvo<Exclude<OperacaoIa, { tipo: "copiar_orcam
 
 /** Valores que a empresa usa quando a mensagem não diz outra coisa. */
 export type PadroesEmpresa = {
-    pagamento_padrao: string;
-    parcelas_padrao?: number | null;
-    acrescimo_padrao_percentual?: number | null;
-    validade_padrao_dias: number;
-    observacoes_padrao: string | null;
-} | null;
+    validade_padrao_dias?: number | null;
+    observacoes_padrao?: string | null;
+    /** Condição mais frequente nos últimos orçamentos. */
+    costume?: CostumePagamento | null;
+    /** Sem isso, as condições ficam só no texto. */
+    recebe_pelo_link?: boolean;
+};
 
 /** Rascunho com o que a pessoa precisa saber sobre o que não entrou nele. */
 export type RascunhoConvertido = { rascunho: RascunhoOrcamento; avisos: string[] };
 
 const SEM_PARCELAS = { parcelas: null, acrescimo_percentual: null };
+
+/** O que uma forma de pagamento nova apaga da anterior. */
+const SEM_CONDICOES = { ...SEM_PARCELAS, cobranca: null, pagamento_do_costume: false };
 
 const VAZIO: RascunhoOrcamento = {
     cliente: { nome: "", telefone: "", email: "", documento: "" },
@@ -61,7 +72,7 @@ const VAZIO: RascunhoOrcamento = {
     desconto_centavos: 0,
     desconto_percentual: null,
     pagamento: null,
-    ...SEM_PARCELAS,
+    ...SEM_CONDICOES,
     validade_dias: null,
     observacoes: "",
 };
@@ -214,22 +225,47 @@ const converterParcelas = (dados: { parcelas: number | null; acrescimo_percentua
     return convertidas.parcelas === null || convertidas.acrescimo_percentual === null ? SEM_PARCELAS : convertidas;
 };
 
-/** Parcelas da extração: as da empresa só valem quando a mensagem não trouxe outra forma de pagamento. */
-const lerParcelas = (dados: OrcamentoIa, padroes: PadroesEmpresa) => {
-    const parcelasPadrao = padroes?.parcelas_padrao ?? null;
-    const acrescimoPadrao = padroes?.acrescimo_padrao_percentual ?? null;
+/** Com as condições do link, o texto é delas e as parcelas avulsas não valem. */
+const aplicarCobranca = (cobranca: CondicoesCobranca) => ({
+    ...SEM_CONDICOES,
+    pagamento: descreverCobranca(cobranca),
+    cobranca,
+});
 
-    if (dados.parcelas === null) {
-        return dados.pagamento
-            ? SEM_PARCELAS
-            : converterParcelas({ parcelas: parcelasPadrao, acrescimo_percentual: acrescimoPadrao });
+/** Pagamento da extração; o costume da empresa só vale quando a mensagem não disse nada sobre ele. */
+const lerPagamento = (
+    dados: OrcamentoIa,
+    { costume = null, recebe_pelo_link = false }: PadroesEmpresa,
+    avisos: string[],
+): Partial<RascunhoOrcamento> => {
+    const texto = aceitar(pagamento, dados.pagamento?.trim().slice(0, 200)) || null;
+    const semCondicao = !texto && dados.parcelas === null && !CobrancaConversaUtil.temCondicao(dados.cobranca);
+
+    if (semCondicao) {
+        if (!costume) {
+            return SEM_CONDICOES;
+        }
+
+        const { cobranca, ...condicao } = costume;
+
+        return { ...(cobranca ? aplicarCobranca(cobranca) : condicao), pagamento_do_costume: true };
     }
 
-    // Sem a taxa na mensagem, um padrão de 0 não serve: o texto pode dizer "com taxa".
-    return converterParcelas({
-        parcelas: dados.parcelas,
-        acrescimo_percentual: dados.acrescimo_percentual ?? (acrescimoPadrao || null),
-    });
+    const cobranca = recebe_pelo_link ? CobrancaConversaUtil.converter(dados.cobranca, avisos) : null;
+
+    if (cobranca) {
+        return aplicarCobranca(cobranca);
+    }
+
+    // Sem a taxa na mensagem, a de costume só serve se não for 0: o texto pode dizer "com taxa".
+    return {
+        ...SEM_CONDICOES,
+        pagamento: texto,
+        ...converterParcelas({
+            parcelas: dados.parcelas,
+            acrescimo_percentual: dados.acrescimo_percentual ?? (costume?.acrescimo_percentual || null),
+        }),
+    };
 };
 
 const aplicarCondicoes = (rascunho: RascunhoOrcamento, dados: CondicoesIa): RascunhoOrcamento => {
@@ -285,18 +321,17 @@ const limitarItens = (rascunho: RascunhoOrcamento, avisos: string[]): RascunhoOr
     return { ...rascunho, itens: rascunho.itens.slice(0, ITENS_MAXIMOS) };
 };
 
-/** Rascunho novo a partir da extração, com os padrões da empresa no que a mensagem não disse. */
-export const criar = (dados: OrcamentoIa, padroes: PadroesEmpresa): RascunhoConvertido => {
+/** Rascunho novo a partir da extração, com os padrões e o costume da empresa no que a mensagem não disse. */
+export const criar = (dados: OrcamentoIa, padroes: PadroesEmpresa = {}): RascunhoConvertido => {
     const avisos: string[] = [];
     const base: RascunhoOrcamento = {
         ...VAZIO,
-        pagamento: padroes?.pagamento_padrao ?? null,
-        validade_dias: padroes?.validade_padrao_dias ?? null,
-        observacoes: padroes?.observacoes_padrao ?? "",
+        validade_dias: padroes.validade_padrao_dias ?? null,
+        observacoes: padroes.observacoes_padrao ?? "",
     };
     const rascunho = {
         ...aplicarCondicoes(base, dados),
-        ...lerParcelas(dados, padroes),
+        ...lerPagamento(dados, padroes, avisos),
         cliente: aplicarCliente(base.cliente, dados.cliente, avisos),
         itens: dados.itens.map(criarItem),
     };
@@ -304,17 +339,45 @@ export const criar = (dados: OrcamentoIa, padroes: PadroesEmpresa): RascunhoConv
     return { rascunho: limitarItens(rascunho, avisos), avisos };
 };
 
+/** Parcelas novas num orçamento com link: a taxa vai para quem a pessoa disse, e o texto acompanha. */
+const alterarParcelas = (
+    rascunho: RascunhoOrcamento,
+    dados: { parcelas: number; acrescimo_percentual: number },
+    avisos: string[],
+): RascunhoOrcamento => {
+    const { cobranca } = rascunho;
+
+    if (!cobranca) {
+        return { ...rascunho, ...converterParcelas(dados), pagamento_do_costume: false };
+    }
+
+    return {
+        ...rascunho,
+        ...aplicarCobranca({
+            ...cobranca,
+            parcelas: CobrancaConversaUtil.limitarParcelas(dados.parcelas, avisos),
+            taxa_por: dados.acrescimo_percentual > 0 ? ResponsavelTaxa.CLIENTE : ResponsavelTaxa.EMPRESA,
+        }),
+    };
+};
+
+/** Operações que mexem no pagamento, na ordem em que uma se apoia na outra; as demais vêm antes. */
+const ORDEM_PAGAMENTO: OperacaoConteudo["tipo"][] = ["alterar_parcelas", "alterar_cobranca"];
+
 /** Aplica as operações sobre o rascunho; os números de item são sempre os do rascunho recebido. */
-export const editar = (original: RascunhoOrcamento, operacoes: OperacaoConteudo[]): RascunhoConvertido => {
+export const editar = (
+    original: RascunhoOrcamento,
+    operacoes: OperacaoConteudo[],
+    recebePeloLink = false,
+): RascunhoConvertido => {
     const avisos: string[] = [];
     const itens: (ItemRascunho | null)[] = [...original.itens];
     const novos: ItemRascunho[] = [];
     let rascunho = original;
-    // Uma forma de pagamento nova apaga as parcelas, então a operação que as define vem por último.
-    const ordenadas = [
-        ...operacoes.filter(({ tipo }) => tipo !== "alterar_parcelas"),
-        ...operacoes.filter(({ tipo }) => tipo === "alterar_parcelas"),
-    ];
+    // Uma forma de pagamento nova apaga as condições, então as operações que as definem vêm por último.
+    const ordenadas = operacoes.toSorted((primeira, segunda) => {
+        return ORDEM_PAGAMENTO.indexOf(primeira.tipo) - ORDEM_PAGAMENTO.indexOf(segunda.tipo);
+    });
 
     for (const operacao of ordenadas) {
         if (operacao.tipo === "adicionar_item") {
@@ -328,10 +391,14 @@ export const editar = (original: RascunhoOrcamento, operacoes: OperacaoConteudo[
         } else if (operacao.tipo === "alterar_condicoes") {
             rascunho = {
                 ...aplicarCondicoes(rascunho, operacao),
-                ...(operacao.pagamento ? SEM_PARCELAS : {}),
+                ...(operacao.pagamento ? SEM_CONDICOES : {}),
             };
         } else if (operacao.tipo === "alterar_parcelas") {
-            rascunho = { ...rascunho, ...converterParcelas(operacao) };
+            rascunho = alterarParcelas(rascunho, operacao, avisos);
+        } else if (operacao.tipo === "alterar_cobranca") {
+            const cobranca = recebePeloLink ? CobrancaConversaUtil.converter(operacao, avisos) : null;
+
+            rascunho = cobranca ? { ...rascunho, ...aplicarCobranca(cobranca) } : { ...rascunho, cobranca: null };
         } else {
             const posicao = operacao.item - 1;
             const item = itens[posicao];
@@ -368,16 +435,39 @@ export const criarDoConteudo = (conteudo: ConteudoOrcamento, imagens: ImagensIte
     desconto_centavos: conteudo.desconto_centavos,
     desconto_percentual: null,
     pagamento: conteudo.pagamento,
-    parcelas: conteudo.parcelamento?.parcelas ?? null,
-    acrescimo_percentual: conteudo.parcelamento?.acrescimo_percentual ?? null,
+    ...SEM_CONDICOES,
+    ...(conteudo.cobranca
+        ? { cobranca: conteudo.cobranca }
+        : {
+              parcelas: conteudo.parcelamento?.parcelas ?? null,
+              acrescimo_percentual: conteudo.parcelamento?.acrescimo_percentual ?? null,
+          }),
     validade_dias: calcularDiasValidade(conteudo.emitido_em, conteudo.valido_ate),
     observacoes: conteudo.observacoes ?? "",
 });
 
+/** O link consegue cobrar todas as etapas com o total de agora. */
+export const cobraPeloLink = (rascunho: RascunhoOrcamento): boolean => {
+    const { cobranca } = rascunho;
+
+    return (
+        Boolean(cobranca) &&
+        calcularEtapas(calcularTotais(rascunho).total_centavos, cobranca!.etapas).every((valor) => {
+            return valor >= VALOR_MINIMO_COBRANCA_CENTAVOS;
+        })
+    );
+};
+
+/** As condições numa linha só, no tamanho que o campo aceita. */
+export const juntarLinhas = (texto: string): string => texto.replace(/\s*\n\s*/g, "; ").slice(0, 200);
+
 /** Dados do orçamento, pelo mesmo schema da plataforma. Lança 422 quando falta algo ou um campo é inválido. */
 export const converterParaOrcamento = (rascunho: RascunhoOrcamento): DadosOrcamento => {
+    const comLink = cobraPeloLink(rascunho);
     const resultado = esquemaOrcamento.safeParse({
         ...rascunho,
+        pagamento: comLink ? "" : juntarLinhas(rascunho.pagamento ?? ""),
+        cobranca: comLink ? rascunho.cobranca : null,
         itens: rascunho.itens.map((item) => ({ ...item, desconto_centavos: calcularItem(item).desconto_centavos })),
         desconto_centavos: calcularTotais(rascunho).desconto_centavos,
     });
@@ -397,7 +487,10 @@ const descreverDesconto = ({ desconto_centavos, desconto_percentual }: Partial<I
 
 /** Texto do rascunho para a IA, com os itens numerados a partir de 1 e os valores em reais. */
 export const descreverParaIa = (rascunho: RascunhoOrcamento): string => {
-    const { itens, cliente, desconto_centavos, desconto_percentual, ...condicoes } = rascunho;
+    const { itens, cliente, desconto_centavos, desconto_percentual, cobranca, ...restantes } = rascunho;
+    const condicoes: Partial<typeof restantes> = { ...restantes };
+
+    delete condicoes.pagamento_do_costume;
 
     return JSON.stringify(
         {
@@ -413,6 +506,7 @@ export const descreverParaIa = (rascunho: RascunhoOrcamento): string => {
             })),
             ...descreverDesconto({ desconto_centavos, desconto_percentual }),
             ...condicoes,
+            ...(cobranca && { cobranca: CobrancaConversaUtil.descreverParaIa(cobranca) }),
         },
         null,
         1,

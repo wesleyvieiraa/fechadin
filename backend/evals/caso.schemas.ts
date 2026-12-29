@@ -45,6 +45,16 @@ const esquemaOrcamentoEsperado = z.object({
     pagamento: esquemaTermos,
     parcelas: z.number().int().nullable().default(null),
     acrescimo_percentual: z.number().nullable().default(null),
+    /** Ausente quando o caso não confere o pagamento pelo link. */
+    cobranca: z
+        .object({
+            /** Porcentagem ou centavos de cada etapa, na ordem; `null` na última. */
+            etapas: z.array(z.number().nullable()),
+            metodos: z.array(z.string()),
+            parcelas: z.number().int(),
+            taxa_por: z.string(),
+        })
+        .nullish(),
     validade_dias: z.number().int().nullable(),
     observacoes: esquemaTermos,
     desconto_centavos: z.number().int().nonnegative(),
@@ -93,6 +103,8 @@ const base = {
         .default({}),
     /** As mensagens também respondiam à oferta do catálogo, e essa parte já foi atendida. */
     catalogo_atendido: z.boolean().default(false),
+    /** A empresa cobra pelo link: as condições viram `cobranca`, e o texto sai delas. */
+    recebe_pelo_link: z.boolean().default(false),
 };
 
 /** O que a IA deve entender sobre a aparência do PDF. Nas cores, `valor` ausente aceita qualquer código válido. */

@@ -25,7 +25,7 @@ export const limitar = (rascunhos: RascunhoConversa[], avisos: string[]): Rascun
 /** Um rascunho para cada orçamento da extração; o que veio sem itens e sem cliente é ignorado. */
 export const criar = (
     { tem_pedido, orcamentos }: Pick<SaidaIa<"extracao_orcamento">, "tem_pedido" | "orcamentos">,
-    padroes: RascunhoUtil.PadroesEmpresa,
+    padroes: RascunhoUtil.PadroesEmpresa = {},
 ): RascunhosConvertidos => {
     const validos = tem_pedido ? orcamentos.filter(({ itens, cliente }) => itens.length > 0 || cliente.nome) : [];
     const convertidos = validos.map((dados) => ({ titulo: dados.titulo, ...RascunhoUtil.criar(dados, padroes) }));
@@ -59,6 +59,7 @@ export const editar = (
     emMontagem: RascunhoConversa[],
     gerados: RascunhoConversa[],
     operacoes: OperacaoIa[],
+    recebePeloLink = false,
 ): RascunhosEditados => {
     const avisos: string[] = [];
     const recebidos = [...emMontagem, ...gerados];
@@ -113,7 +114,11 @@ export const editar = (
     }
 
     const editados = lista.map((atual, posicao) => {
-        const { rascunho, avisos: novos } = RascunhoUtil.editar(atual.rascunho, conteudos.get(posicao) ?? []);
+        const { rascunho, avisos: novos } = RascunhoUtil.editar(
+            atual.rascunho,
+            conteudos.get(posicao) ?? [],
+            recebePeloLink,
+        );
 
         avisos.push(...novos);
 

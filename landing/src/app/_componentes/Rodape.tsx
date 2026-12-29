@@ -1,6 +1,7 @@
 import { NOME_PRODUTO } from "@fechadin/shared";
 import Link from "next/link";
 
+import { RESPONSAVEL } from "../../conteudo/responsavel";
 import BotaoPreferenciasCookies from "./BotaoPreferenciasCookies";
 import styles from "./Rodape.module.css";
 
@@ -27,6 +28,9 @@ export default function Rodape() {
                 <div className={styles.marca}>
                     <strong>{NOME_PRODUTO}</strong>
                     <span>Do orçamento ao dinheiro no bolso.</span>
+                    <small>
+                        {RESPONSAVEL.nome} - CNPJ {RESPONSAVEL.cnpj}
+                    </small>
                 </div>
 
                 <nav aria-label="Produto" className={styles.coluna}>

@@ -61,6 +61,7 @@ const montarOrcamento = (dados: object = {}) => ({
     ...CONDICOES_VAZIAS,
     parcelas: null,
     acrescimo_percentual: null,
+    cobranca: { etapas: [], metodos: [], parcelas_cartao: 0, taxa_cartao: "nao_dita" },
     pagamento: "50% de sinal",
     validade_dias: 15,
     ...dados,

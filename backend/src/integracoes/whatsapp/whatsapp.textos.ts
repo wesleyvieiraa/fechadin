@@ -7,6 +7,8 @@ const TEXTOS: Record<TemplateWhatsapp, string> = {
     orcamento_aprovado: "Boa notícia: {{1}} aprovou o orçamento {{2}}. Veja os detalhes na plataforma do FechaDin.",
     alteracao_solicitada:
         "Pedido de alteração: {{1}} pediu uma mudança no orçamento {{2}}. Veja o pedido na plataforma do FechaDin.",
+    pagamento_recebido:
+        "Pagamento recebido: {{1}} pagou {{2}}, do orçamento {{3}}. Veja o saldo na plataforma do FechaDin.",
     teste_terminou:
         "Seu teste do plano {{1}} no FechaDin terminou. Para continuar fazendo orçamentos depois de {{2}}, assine pelo endereço {{3}} e siga trabalhando normalmente.",
     fatura_vencendo:

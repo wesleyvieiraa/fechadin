@@ -4,9 +4,11 @@ import { type Job, UnrecoverableError } from "bullmq";
 import { db } from "../../db/conexao";
 import { filaPagamentos, filaSaida } from "../../filas/filas";
 import { provedorPagamento } from "../../integracoes/pagamentos/pagamentos.fabrica";
+import { provedorSubcontas } from "../../integracoes/pagamentos/subcontas.fabrica";
 import { canalMensagem } from "../../integracoes/whatsapp/whatsapp.fabrica";
 import * as TempoRealUtil from "../../tempo-real/tempo-real.util";
 import { enfileirarConversao } from "../conversoes/conversoes.jobs";
+import * as RecebimentosJobs from "../recebimentos/recebimentos.jobs";
 import * as AssinaturaAvisoUtil from "./assinatura-aviso.util";
 import * as AtrasoUtil from "./atraso.util";
 import * as EventoWebhookUtil from "./evento-webhook.util";
@@ -35,9 +37,22 @@ export const enfileirarPagamento = async (eventoWebhookId: string) => {
 };
 
 export const processarPagamento = async ({ data }: Job<DadosProcessarPagamento>) => {
-    const evento = provedorPagamento.webhook.interpretar(
-        await EventoWebhookUtil.buscarConteudo(data.evento_webhook_id),
-    );
+    const guardado = await EventoWebhookUtil.buscar(data.evento_webhook_id);
+
+    if (guardado?.conta_pagamento_id) {
+        const aviso = provedorSubcontas.webhook.interpretar(guardado.conteudo);
+
+        if (!aviso) {
+            throw new UnrecoverableError("Aviso de conta de recebimento ilegível.");
+        }
+
+        await RecebimentosJobs.processarAviso(guardado.conta_pagamento_id, aviso);
+        await EventoWebhookUtil.marcarProcessado(data.evento_webhook_id);
+
+        return;
+    }
+
+    const evento = provedorPagamento.webhook.interpretar(guardado?.conteudo);
 
     if (!evento) {
         throw new UnrecoverableError("Aviso de pagamento ilegível.");

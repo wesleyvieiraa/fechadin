@@ -37,8 +37,8 @@ export default defineConfig({
                 globPatterns: ["**/*.{js,css,html,svg,png,ico}", "**/*-latin-[0-9]*.woff2", "**/*-latin-opsz-*.woff2"],
                 globIgnores: ["icone-app.svg"],
                 navigateFallback: "/index.html",
-                // O link público e os caminhos da API sempre vão à rede.
-                navigateFallbackDenylist: [/^\/o\//, /^\/web\//, /^\/publico\//],
+                // O link público, os caminhos da API e o modelo de planilha sempre vão à rede.
+                navigateFallbackDenylist: [/^\/o\//, /^\/web\//, /^\/publico\//, /\.xlsx$/],
                 cleanupOutdatedCaches: true,
             },
         }),

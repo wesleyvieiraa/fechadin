@@ -59,6 +59,17 @@ const esquemaModelo = z.object({
 
 export type RespostaModelo = z.infer<typeof esquemaModelo>;
 
+/**
+ * Pagamento em partes que o sistema sabe cobrar. Sem campos anuláveis, pelo mesmo motivo de `esquemaModelo`, e com
+ * `rotulo` porque `descricao` e `nome` já são anuláveis em outros objetos: 0 e "" são "não disse".
+ */
+const esquemaCobranca = z.object({
+    etapas: z.array(z.object({ rotulo: z.string(), percentual: z.number(), valor_reais: z.number() })),
+    metodos: z.array(z.enum(["pix", "boleto", "cartao", "outro"])),
+    parcelas_cartao: z.number(),
+    taxa_cartao: z.enum(["empresa", "cliente", "nao_dita"]),
+});
+
 const esquemaOrcamento = z.object({
     titulo: texto,
     cliente: esquemaCliente,
@@ -67,6 +78,7 @@ const esquemaOrcamento = z.object({
     parcelas: numero,
     /** Sobre o total; 0 quando a pessoa disse que é sem juros e `null` quando não disse a taxa. */
     acrescimo_percentual: numero,
+    cobranca: esquemaCobranca,
 });
 
 /** Orçamento em que a operação mexe, pela numeração enviada à IA; as cópias continuam a contagem. */
@@ -98,6 +110,7 @@ const esquemaOperacao = z.union([
         parcelas: z.number(),
         acrescimo_percentual: z.number(),
     }),
+    z.object({ tipo: z.literal("alterar_cobranca"), ...alvo, ...esquemaCobranca.shape }),
     z.object({
         tipo: z.literal("copiar_orcamento"),
         origem: z.number(),

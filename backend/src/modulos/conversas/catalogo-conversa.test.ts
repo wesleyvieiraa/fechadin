@@ -50,6 +50,7 @@ const montarExtracao = (itens: object[]) => ({
             desconto_percentual: null,
             parcelas: null,
             acrescimo_percentual: null,
+            cobranca: { etapas: [], metodos: [], parcelas_cartao: 0, taxa_cartao: "nao_dita" },
             pagamento: "Pix",
             validade_dias: 15,
         },

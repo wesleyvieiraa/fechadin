@@ -42,8 +42,11 @@ const entrar = async (email: string) => {
     return (await chamar("POST", "/login", "", { email, senha: "senha-de-teste" })).cookies[0]!.value;
 };
 
+/** Os de pagamento não têm o nome de um status. */
+type EventoComStatus = Exclude<TipoEventoOrcamento, `pagamento_${string}`>;
+
 /** Orçamento com os eventos nas datas pedidas, gravados direto no banco. */
-const criar = async (valorCentavos: number, eventos: [TipoEventoOrcamento, Date][]) => {
+const criar = async (valorCentavos: number, eventos: [EventoComStatus, Date][]) => {
     const { id } = (
         await chamar("POST", "/orcamentos", sessao, {
             cliente: { nome: "Ana", telefone: "", email: "", documento: "" },

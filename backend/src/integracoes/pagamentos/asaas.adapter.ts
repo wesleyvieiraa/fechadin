@@ -1,15 +1,14 @@
 import { timingSafeEqual } from "node:crypto";
 
 import type { CicloAssinatura } from "@fechadin/shared";
-import { OperacaoGateway, StatusFatura } from "@fechadin/shared";
+import { OperacaoGateway, StatusFatura, VALOR_MINIMO_COBRANCA_CENTAVOS } from "@fechadin/shared";
 import { z } from "zod";
 
 import { gerarHmac } from "../../utils/seguranca";
-import { type CobrancaProvedor, ErroCartao, ErroPagamento, type ProvedorPagamento } from "./pagamentos";
+import { criarClienteAsaas, esquemaRegistro, NOME_ASAAS, RecusaAsaas } from "./asaas.cliente";
+import { type CobrancaProvedor, ErroCartao, type ProvedorPagamento } from "./pagamentos";
 import type { RegistrarChamada } from "./registro-gateway.util";
 
-const NOME = "asaas";
-const TEMPO_LIMITE_MS = 15_000;
 /** A autorização do cartão passa pelo banco emissor e demora mais. */
 const TEMPO_LIMITE_CARTAO_MS = 60_000;
 
@@ -47,17 +46,18 @@ const esquemaCobranca = z.object({
 });
 
 const esquemaLista = z.object({ data: z.array(esquemaCobranca) });
-const esquemaRegistro = z.object({ id: z.string().min(1) });
 const esquemaEvento = z.object({ id: z.string().min(1), payment: esquemaCobranca });
 const esquemaCartaoTokenizado = z.object({
     creditCardToken: z.string().min(1),
     creditCardNumber: z.string(),
     creditCardBrand: z.string().nullish(),
 });
-const esquemaPix = z.object({ encodedImage: z.string().min(1), payload: z.string().min(1) });
-const esquemaErro = z.object({ errors: z.array(z.object({ code: z.string() })) });
+export const esquemaPix = z.object({ encodedImage: z.string().min(1), payload: z.string().min(1) });
 
-const converterStatus = ({ status, deleted }: z.infer<typeof esquemaCobranca>): StatusFatura => {
+export const converterStatus = ({
+    status,
+    deleted,
+}: Pick<z.infer<typeof esquemaCobranca>, "status" | "deleted">): StatusFatura => {
     const convertido = STATUS[status] ?? StatusFatura.PENDENTE;
 
     return deleted && convertido === StatusFatura.PENDENTE ? StatusFatura.CANCELADA : convertido;
@@ -79,100 +79,21 @@ const converterCobranca = (cobranca: z.infer<typeof esquemaCobranca>): CobrancaP
     };
 };
 
-const compararTokens = (recebido: string, esperado: string): boolean => {
+export const compararTokens = (recebido: string, esperado: string): boolean => {
     return timingSafeEqual(Buffer.from(gerarHmac(recebido)), Buffer.from(gerarHmac(esperado)));
 };
 
 export type ConfiguracaoAsaas = { url: string; chave: string; token_webhook: string };
 
-/** O Asaas recusou o pedido (400), diferente de não responder. */
-class RecusaAsaas extends ErroPagamento {}
-
 const converterRecusaCartao = (erro: unknown): never => {
     throw erro instanceof RecusaAsaas ? new ErroCartao() : erro;
 };
 
-type Chamada = {
-    operacao: OperacaoGateway;
-    metodo: string;
-    caminho: string;
-    dados?: object;
-    cobranca_id?: string;
-    tempo_limite?: number;
-};
-
-/**
- * O erro lançado leva só o status e os códigos do Asaas: o texto deles pode repetir dado pessoal. Toda chamada passa
- * por `registrar`, com ou sem resposta, sem esperar a gravação.
- */
 export const criarProvedorAsaas = (
     { url, chave, token_webhook }: ConfiguracaoAsaas,
     registrar: RegistrarChamada,
 ): ProvedorPagamento => {
-    const enviar = async ({ operacao, metodo, caminho, dados, cobranca_id, tempo_limite }: Chamada) => {
-        const inicio = performance.now();
-        const anotar = (status: number | null, recebido: unknown, erro: string | null) => {
-            const idCriado =
-                operacao === OperacaoGateway.CRIAR_COBRANCA && esquemaRegistro.safeParse(recebido).data?.id;
-
-            registrar({
-                provedor: NOME,
-                operacao,
-                provedor_cobranca_id: cobranca_id ?? (idCriado || null),
-                metodo,
-                caminho,
-                status_http: status,
-                duracao_ms: Math.round(performance.now() - inicio),
-                erro,
-                enviado: dados,
-                recebido,
-            });
-        };
-
-        const resposta = await fetch(new URL(`/v3${caminho}`, url), {
-            method: metodo,
-            headers: { access_token: chave, "content-type": "application/json", "user-agent": "fechadin" },
-            body: dados && JSON.stringify(dados),
-            signal: AbortSignal.timeout(tempo_limite ?? TEMPO_LIMITE_MS),
-        }).catch((erro: Error) => {
-            anotar(null, null, erro.name);
-
-            throw new ErroPagamento(`Asaas sem resposta: ${erro.name}.`);
-        });
-
-        const corpo: unknown = await resposta.json().catch(() => null);
-        const codigos = esquemaErro.safeParse(corpo).data?.errors.map(({ code }) => code) ?? [];
-
-        anotar(resposta.status, corpo, codigos.join(" ") || null);
-
-        return { ok: resposta.ok, status: resposta.status, corpo, codigos };
-    };
-
-    const chamar = async <Saida>(esquema: z.ZodType<Saida>, chamada: Chamada): Promise<Saida> => {
-        const { ok, status, corpo, codigos } = await enviar(chamada);
-
-        if (!ok) {
-            const motivo = `Asaas respondeu ${[status, ...codigos].join(" ")} em ${chamada.metodo}.`;
-
-            throw status === 400 ? new RecusaAsaas(motivo) : new ErroPagamento(motivo);
-        }
-
-        const leitura = esquema.safeParse(corpo);
-
-        if (!leitura.success) {
-            throw new ErroPagamento(`Asaas respondeu ${chamada.metodo} num formato inesperado.`);
-        }
-
-        return leitura.data;
-    };
-
-    const remover = async (chamada: Omit<Chamada, "metodo">) => {
-        const { ok, status } = await enviar({ ...chamada, metodo: "DELETE" });
-
-        if (!ok && status !== 404) {
-            throw new ErroPagamento(`Asaas respondeu ${status} em DELETE.`);
-        }
-    };
+    const { chamar, remover } = criarClienteAsaas({ url, chave }, registrar);
 
     const listarCobrancas = async (assinaturaId: string) => {
         const { data } = await chamar(esquemaLista, {
@@ -194,8 +115,8 @@ export const criarProvedorAsaas = (
     };
 
     return {
-        nome: NOME,
-        valor_minimo_centavos: 500,
+        nome: NOME_ASAAS,
+        valor_minimo_centavos: VALOR_MINIMO_COBRANCA_CENTAVOS,
         salvarCliente: async ({ id, referencia, nome, documento, endereco }) => {
             const cliente = await chamar(esquemaRegistro, {
                 operacao: OperacaoGateway.SALVAR_CLIENTE,

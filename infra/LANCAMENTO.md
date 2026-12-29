@@ -20,6 +20,7 @@ Lista para marcar. O detalhe de cada item está no [CLAUDE.md](CLAUDE.md), nos p
 - [ ] Asaas de produção (sessão própria).
 - [ ] WhatsApp oficial na Meta (sessão própria).
 - [ ] Textos legais (sessão própria): publicar antes de abrir o cadastro.
+- [x] Receber e-mail em `contato@fechadin.com.br`, que aparece nos textos legais: ativar o Email Routing da Cloudflare, trocar o MX nulo e o SPF `v=spf1 -all` pelos que ela indicar (um SPF só), sem mexer no DKIM e no DMARC, e testar com uma mensagem de fora. Fazer antes de publicar os textos.
 
 ## 3. AWS (região us-east-2)
 

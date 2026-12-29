@@ -1,5 +1,5 @@
 import type { LeituraTabela } from "@fechadin/shared";
-import { FileUp } from "lucide-react";
+import { Download, FileUp } from "lucide-react";
 import { type ChangeEvent, useId, useState } from "react";
 
 import Aviso from "../../../components/Aviso";
@@ -59,6 +59,14 @@ export default function EnvioTabela({ aoLer }: { aoLer: (leitura: LeituraTabela)
                 <strong>Escolher foto ou planilha</strong>
                 <span id={idApoio}>PNG, JPG, WebP, Excel (.xlsx) ou CSV, até 10 MB.</span>
             </label>
+
+            <div className={styles.modelo}>
+                <p>Não tem a tabela pronta? Preencha o nosso modelo no Excel ou no Google Planilhas e envie aqui.</p>
+                <a href={ImportacaoUtils.URL_MODELO} download>
+                    <Download size={20} aria-hidden="true" />
+                    Baixar modelo
+                </a>
+            </div>
 
             <p className={styles.dica}>
                 Na foto, pegue a tabela inteira, de frente e com boa luz. Se ela for grande, envie uma parte por vez.

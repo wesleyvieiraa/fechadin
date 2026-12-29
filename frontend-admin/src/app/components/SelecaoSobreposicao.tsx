@@ -5,7 +5,7 @@ import styles from "../styles/SelecaoSobreposicao.module.css";
 type PropsSelecaoSobreposicao = {
     rotulo: string;
     etiqueta?: ReactNode;
-    /** De onde vem o valor quando nada é mudado, ex.: "Plano". */
+    /** De onde vem o valor quando nada é mudado, ex.: "Perfil". */
     origem: string;
     /** O que a origem dá. */
     padrao: boolean;

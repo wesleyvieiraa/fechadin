@@ -11,7 +11,7 @@ type PropsCampoTexto<Dados extends FieldValues> = {
     textoApoio?: string;
     /** Máscara aplicada a cada mudança; o formulário guarda o texto já formatado. */
     formatar?: (texto: string) => string;
-    tipo?: "text" | "email" | "password" | "tel";
+    tipo?: "text" | "email" | "password" | "tel" | "date";
     /** Mostra um indicador discreto no canto do campo, sem bloquear a digitação. */
     ocupado?: boolean;
     aoMudar?: (texto: string) => void;

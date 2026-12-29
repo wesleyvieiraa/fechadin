@@ -10,11 +10,12 @@ type ModoLimite = "plano" | "sem_limite" | "outro";
 type PropsCampoLimite = {
     controle: Control<DadosFuncionalidadesEmpresa>;
     chave: LimiteFuncionalidade;
+    nomePlano: string;
     limitePlano: number | null;
 };
 
 /** Cota do cliente: a do plano, sem limite ou um número próprio. */
-export default function CampoLimite({ controle, chave, limitePlano }: PropsCampoLimite) {
+export default function CampoLimite({ controle, chave, nomePlano, limitePlano }: PropsCampoLimite) {
     const { field, fieldState } = useController({ control: controle, name: `limites.${chave}` });
     const { ref, value, onBlur, onChange } = field;
     const [modo, setModo] = useState<ModoLimite>(
@@ -41,7 +42,9 @@ export default function CampoLimite({ controle, chave, limitePlano }: PropsCampo
 
             <span className={campoStyles.entrada}>
                 <select id={idCampo} value={modo} onChange={(evento) => mudarModo(evento.target.value as ModoLimite)}>
-                    <option value="plano">Plano ({EmpresasUtils.descreverLimite(limitePlano)})</option>
+                    <option value="plano">
+                        {nomePlano} ({EmpresasUtils.descreverLimiteComPeriodo(chave, limitePlano)})
+                    </option>
                     <option value="sem_limite">Sem limite</option>
                     <option value="outro">Outro número</option>
                 </select>

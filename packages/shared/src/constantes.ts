@@ -19,6 +19,9 @@ export const SIMBOLO_MARCA = {
 
 export const TAMANHO_CODIGO = 6;
 
+/** Menor valor que o provedor de pagamento aceita cobrar. */
+export const VALOR_MINIMO_COBRANCA_CENTAVOS = 500;
+
 /** Fica dentro de `/web` porque o cookie de sessão só vai para esse caminho. */
 export const CAMINHO_TEMPO_REAL = "/web/tempo-real";
 

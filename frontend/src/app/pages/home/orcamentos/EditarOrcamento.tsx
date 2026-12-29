@@ -5,6 +5,7 @@ import Aviso from "../../../components/Aviso";
 import Carregando from "../../../components/Carregando";
 import ErroCarregamento from "../../../components/ErroCarregamento";
 import { useEditarOrcamento, useOrcamento } from "../../../queries/orcamento.queries";
+import { useCostumePagamento } from "../../../queries/recebimento.queries";
 import FormularioOrcamento from "./FormularioOrcamento";
 import * as OrcamentosUtils from "./OrcamentosUtils";
 import RespostaRecebida from "./RespostaRecebida";
@@ -13,9 +14,10 @@ import RespostaRecebida from "./RespostaRecebida";
 export default function EditarOrcamento({ usuarioId }: { usuarioId: string }) {
     const { orcamentoId = "" } = useParams();
     const { data: orcamento, isPending, refetch } = useOrcamento(orcamentoId);
+    const { data: pagamento, isPending: buscandoPagamento } = useCostumePagamento();
     const editarOrcamento = useEditarOrcamento(orcamentoId);
 
-    if (isPending) {
+    if (isPending || buscandoPagamento) {
         return <Carregando />;
     }
 
@@ -40,6 +42,7 @@ export default function EditarOrcamento({ usuarioId }: { usuarioId: string }) {
             valoresIniciais={OrcamentosUtils.montarValoresEdicao(conteudo)}
             usuarioId={usuarioId}
             nomeRascunho={`orcamento-${orcamentoId}-v${conteudo.versao}`}
+            podeCobrar={pagamento?.pode_cobrar ?? false}
             salvarOrcamento={editarOrcamento}
             voltar={{ para: urlDetalhes, rotulo: "Voltar para o orçamento" }}
         >

@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { SituacaoOrcamento } from "../enums/situacao-orcamento";
 import { esquemaClienteOrcamento } from "./cliente";
+import { esquemaCondicoesCobranca } from "./cobranca";
 import { esquemaCondicoesEmpresa } from "./dados-empresa";
 import { calcularValorItem } from "../orcamento";
 import { esquemaFiltrosListagem } from "./listagem";
@@ -49,10 +50,16 @@ export const esquemaOrcamento = z
             .number("Informe o desconto.")
             .int("Informe o desconto.")
             .nonnegative("O desconto não pode ser negativo."),
-        pagamento: esquemaCondicoesEmpresa.shape.pagamento_padrao,
+        /** Texto livre, obrigatório sem `cobranca`; com ela, o sistema escreve o texto. */
+        pagamento: z.string().trim().max(200, "Use até 200 caracteres."),
         ...camposParcelamento,
+        cobranca: esquemaCondicoesCobranca.nullish(),
         validade_dias: esquemaCondicoesEmpresa.shape.validade_padrao_dias,
         observacoes: esquemaCondicoesEmpresa.shape.observacoes_padrao,
+    })
+    .refine(({ pagamento, cobranca }) => Boolean(pagamento || cobranca), {
+        path: ["pagamento"],
+        message: "Informe a forma de pagamento.",
     })
     .superRefine(exigirParcelamentoCompleto("parcelas", "acrescimo_percentual"));
 

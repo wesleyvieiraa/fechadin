@@ -17,6 +17,7 @@ import { orcamentoEventos, orcamentos, orcamentoVersoes, templates } from "../..
 import * as ArmazenamentoUtil from "../../integracoes/armazenamento/armazenamento.util";
 import { ErroApi } from "../../utils/erros";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
+import * as CobrancaUtil from "../recebimentos/cobranca.util";
 import * as OrcamentoEventoUtil from "./orcamento-evento.util";
 
 /** De onde veio o acesso, guardado com o evento. */
@@ -81,7 +82,7 @@ const buscarAprovacao = async (versao: VersaoPublica) => {
 /** Não registra a visita. Lança 404 quando o token não existe. */
 export const buscar = async (token: string): Promise<OrcamentoPublico> => {
     const versao = exigirVersao((await montarConsulta(db, token))[0]);
-    const { conteudo, empresa_id, status, pdf_chave, pdf_celular_chave } = versao;
+    const { conteudo, empresa_id, orcamento_id, status, pdf_chave, pdf_celular_chave } = versao;
     const situacao = obterSituacao(versao);
 
     if (situacao !== SituacaoLink.DISPONIVEL) {
@@ -90,10 +91,11 @@ export const buscar = async (token: string): Promise<OrcamentoPublico> => {
         return { situacao, empresa: { nome, telefone } };
     }
 
-    const [[template], semMarcaDagua, aprovacao] = await Promise.all([
+    const [[template], semMarcaDagua, aprovacao, pagamento] = await Promise.all([
         db.select().from(templates).where(eq(templates.empresa_id, empresa_id)),
         FuncionalidadeUtil.pode(db, empresa_id, ChaveFuncionalidade.SEM_MARCA_DAGUA),
         buscarAprovacao(versao),
+        CobrancaUtil.montarPagamentoPublico({ id: orcamento_id, empresa_id, status, conteudo }),
     ]);
 
     return {
@@ -108,6 +110,7 @@ export const buscar = async (token: string): Promise<OrcamentoPublico> => {
         pdf_url: pdf_chave && (await ArmazenamentoUtil.assinarUrl(pdf_chave)),
         pdf_celular_url: pdf_celular_chave && (await ArmazenamentoUtil.assinarUrl(pdf_celular_chave)),
         com_marca_dagua: !semMarcaDagua,
+        pagamento,
     };
 };
 
@@ -184,15 +187,17 @@ export const visualizar = async (
     return { empresa_id, orcamento_id, orcamento_evento_id: orcamentoEventoId };
 };
 
+/** Também abre a primeira etapa do pagamento, quando ele é pelo link. */
 export const aprovar = async (
     transacao: Transacao,
     token: string,
     { nome }: DadosAprovacaoOrcamento,
     visitante: Visitante,
 ): Promise<EventoRegistrado> => {
-    const { orcamento_id, empresa_id, hash } = await travarParaResponder(transacao, token);
+    const { orcamento_id, empresa_id, conteudo, hash } = await travarParaResponder(transacao, token);
 
     await mudarStatus(transacao, orcamento_id, StatusOrcamento.APROVADO);
+    await CobrancaUtil.abrirProxima(transacao, { id: orcamento_id, empresa_id, conteudo });
 
     const orcamentoEventoId = await OrcamentoEventoUtil.registrar(transacao, {
         orcamento_id,

@@ -4,6 +4,10 @@ export type EventosTempoReal = {
     "orcamento.visualizado": (dados: { orcamento_id: string }) => void;
     "orcamento.aprovado": (dados: { orcamento_id: string }) => void;
     "orcamento.alteracao_solicitada": (dados: { orcamento_id: string }) => void;
+    /** Etapa paga, estornada ou iniciada por quem paga. */
+    "pagamento.recebido": (dados: { orcamento_id: string }) => void;
+    /** Conta de recebimento ou transferência mudou de situação. */
+    "recebimento.atualizado": () => void;
     "assinatura.atualizada": (dados: { empresa_id: string }) => void;
     /** Item do catálogo criado, alterado ou excluído. */
     "catalogo.atualizado": () => void;

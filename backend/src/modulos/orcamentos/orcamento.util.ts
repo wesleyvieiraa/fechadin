@@ -22,6 +22,7 @@ import { ErroApi } from "../../utils/erros";
 import { contemTexto, paginar } from "../../utils/paginacao";
 import * as ClienteVinculoUtil from "../clientes/cliente-vinculo.util";
 import * as FuncionalidadeUtil from "../planos/funcionalidade.util";
+import * as CobrancaUtil from "../recebimentos/cobranca.util";
 import * as OrcamentoArquivoUtil from "./orcamento-arquivo.util";
 import * as OrcamentoConteudoUtil from "./orcamento-conteudo.util";
 import * as OrcamentoEventoUtil from "./orcamento-evento.util";
@@ -294,10 +295,11 @@ export const buscar = async (empresaId: string, orcamentoId: string): Promise<Or
     }
 
     const { pdf_chave, pdf_celular_chave, token, criado_em, ...dados } = orcamento;
-    const [temLink, eventos, versoes] = await Promise.all([
+    const [temLink, eventos, versoes, pagamento] = await Promise.all([
         FuncionalidadeUtil.pode(db, empresaId, ChaveFuncionalidade.LINK_APROVACAO),
         OrcamentoEventoUtil.listar(empresaId, orcamentoId),
         OrcamentoVersaoUtil.listar(empresaId, orcamentoId),
+        CobrancaUtil.montarPagamento({ ...dados, empresa_id: empresaId }),
     ]);
 
     return {
@@ -308,6 +310,7 @@ export const buscar = async (empresaId: string, orcamentoId: string): Promise<Or
         link_publico: temLink ? new URL(`/o/${token}`, env.APP_URL).href : null,
         eventos,
         versoes,
+        pagamento,
     };
 };
 

@@ -15,6 +15,7 @@ import { STATUS_ORCAMENTO } from "../../../utils/Types";
 import AcoesOrcamento from "./AcoesOrcamento";
 import FolhaOrcamento from "./FolhaOrcamento";
 import HistoricoOrcamento from "./HistoricoOrcamento";
+import PagamentoAprovado from "./PagamentoAprovado";
 import RespostaRecebida from "./RespostaRecebida";
 
 export default function DetalhesOrcamento() {
@@ -55,6 +56,7 @@ export default function DetalhesOrcamento() {
             <BarraAcoes className={styles.acoes}>
                 <AcoesOrcamento key={`${orcamento.id}-${conteudo.versao}`} orcamento={orcamento} />
             </BarraAcoes>
+            <PagamentoAprovado orcamento={orcamento} />
             <FolhaOrcamento conteudo={conteudo} clienteId={orcamento.cliente_id} urlEdicao={urlEdicao} />
             <HistoricoOrcamento orcamento={orcamento} />
         </div>

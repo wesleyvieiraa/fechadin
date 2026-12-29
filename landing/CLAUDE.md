@@ -40,7 +40,7 @@ URLs em pt-BR, `kebab-case`, pensadas para SEO (`/orcamento-para-eletricista`).
 - **Cadastro (`/cadastro`):** formulário com o schema do `@fechadin/shared`, depois o código do WhatsApp, com o reenvio liberado pelo `aguardar_segundos` que a API devolve. A conta só é criada com o código certo; a API já devolve o cookie de sessão e a página manda para a plataforma.
 - **Rascunho do cadastro** (`utils/rascunho.ts`): fica no navegador por 7 dias, sem senha e sem aceite, e é apagado quando a conta é criada.
 - **Página inicial:** uma seção por arquivo em `src/app/_inicio/`. Módulo anunciado antes de existir fica em `FUNCIONALIDADES_EM_BREVE` (`@fechadin/shared`, usado também na tela de planos da plataforma); ao lançar, tire-o da lista.
-- **Documentos legais** (`termos`, `privacidade`, `cookies`, `dpa`): usam `_componentes/DocumentoLegal.tsx`; quem responde pelo serviço fica em `conteudo/responsavel.ts` e as empresas que recebem dados em `conteudo/suboperadores.ts`. São minutas (`noindex`, fora do sitemap). Ao mudar o texto, atualize `DATA_DOCUMENTOS` e `VERSOES_DOCUMENTO` no `@fechadin/shared`, que fica gravada em cada aceite.
+- **Documentos legais** (`termos`, `privacidade`, `cookies`, `dpa`): usam `_componentes/DocumentoLegal.tsx`; quem responde pelo serviço fica em `conteudo/responsavel.ts` e as empresas que recebem dados em `conteudo/suboperadores.ts`. Ficam com `noindex`, fora do sitemap. Ao mudar o texto de um documento, atualize a data dele em `VERSOES_DOCUMENTO` no `@fechadin/shared`: ela aparece na página, fica gravada em cada aceite e faz a plataforma pedir o aceite de novo.
 
 ## SEO (obrigatório em toda página)
 

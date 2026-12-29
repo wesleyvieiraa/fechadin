@@ -1,4 +1,4 @@
-import type { DadosOrcamento, FiltrosOrcamentos } from "@fechadin/shared";
+import type { DadosOrcamento, FiltrosOrcamentos, Orcamento } from "@fechadin/shared";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import * as OrcamentoCrud from "../crud/orcamento.crud";
@@ -66,6 +66,24 @@ export const useGerarPdf = (orcamentoId: string) => {
         mutationFn: () => OrcamentoCrud.gerarPdf(orcamentoId),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: chavesOrcamento.detalhe(orcamentoId) }),
     });
+};
+
+const useMudarPagamento = (orcamentoId: string, mudar: (orcamentoId: string) => Promise<Orcamento>) => {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => mudar(orcamentoId),
+        onSuccess: (orcamento) => {
+            queryClient.setQueryData(chavesOrcamento.detalhe(orcamentoId), orcamento);
+            void queryClient.invalidateQueries({ queryKey: chavesOrcamento.todos });
+        },
+    });
+};
+
+export const useCobrarEtapa = (orcamentoId: string) => useMudarPagamento(orcamentoId, OrcamentoCrud.cobrarEtapa);
+
+export const useConferirPagamento = (orcamentoId: string) => {
+    return useMudarPagamento(orcamentoId, OrcamentoCrud.conferirPagamento);
 };
 
 export const useMarcarEnviado = (orcamentoId: string) => {

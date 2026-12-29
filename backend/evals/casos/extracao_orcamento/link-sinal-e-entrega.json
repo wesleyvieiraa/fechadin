@@ -1,0 +1,45 @@
+{
+    "id": "link-sinal-e-entrega",
+    "tarefa": "extracao_orcamento",
+    "ramo": "reformas",
+    "objetivo": "Separa o sinal e a entrega em etapas, com as formas ditas.",
+    "recebe_pelo_link": true,
+    "mensagens": [
+        {
+            "texto": "Pintura da sala pra Renata, 1.800. 40% de sinal e o resto na entrega, pix ou cartão",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["renata"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["pintura"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 180000
+                    }
+                ],
+                "pagamento": ["40%", "60%", "pix"],
+                "cobranca": {
+                    "etapas": [40, null],
+                    "metodos": ["pix", "cartao"],
+                    "parcelas": 1,
+                    "taxa_por": "empresa"
+                },
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 180000
+            }
+        ]
+    }
+}

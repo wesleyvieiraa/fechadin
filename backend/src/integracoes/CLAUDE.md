@@ -8,7 +8,7 @@ integracoes/
 ├── ia/              # IaUtil.executar(tarefa, entrada): cadeia de modelos, fallback, registro em ia_usos
 ├── cambio/          # ProvedorCambio: PTAX do dólar (Banco Central)
 ├── cep/             # ProvedorCep: endereço pelo CEP (ViaCEP)
-├── pagamentos/      # ProvedorPagamento + adapter do Asaas
+├── pagamentos/      # ProvedorPagamento, ProvedorSubconta + adapters do Asaas
 ├── armazenamento/   # ArmazenamentoUtil: S3 (upload, URL pré-assinada, exclusão)
 ├── pdf/             # ProvedorPdf: HTML em PDF pelo Chromium (Playwright)
 ├── email/           # ProvedorEmail: SMTP (Mailtrap no local, Amazon SES em produção)
@@ -24,7 +24,7 @@ Cada pasta tem a interface (`<nome>.ts`), o adapter real (`<provedor>.adapter.ts
 
 - **Valores em centavos** na interface; o adapter converte para o formato do provedor.
 - **Nomes neutros no banco:** `provedor` + `provedor_*_id`, nunca coluna com nome de gateway.
-- **Webhooks** (`/webhooks/whatsapp`, `/webhooks/pagamentos/asaas`): validam assinatura/token **antes** de qualquer coisa, gravam o payload bruto, deduplicam pelo ID do evento/mensagem (`unique` no banco), enfileiram e respondem 200 em menos de 1 s. A regra só consome eventos já normalizados.
+- **Webhooks** (`/webhooks/whatsapp`, `/webhooks/pagamentos/asaas`, `/webhooks/pagamentos/subcontas/:conta_id`): validam assinatura/token **antes** de qualquer coisa, gravam o payload bruto, deduplicam pelo ID do evento/mensagem (`unique` no banco), enfileiram e respondem 200 em menos de 1 s. A regra só consome eventos já normalizados.
 - **Timeouts e retentativa** ficam no adapter (ou no `IaUtil`), nunca espalhados pela regra.
 - **Sem dados pessoais desnecessários** enviados para fora (IA recebe só o necessário para montar o orçamento; nada de documentos do tenant ou dados de pagamento).
 - **Segurança em links (SSRF):** quem baixa URL enviada pelo usuário bloqueia IPs privados e de metadata, segue no máximo 3 redirecionamentos, timeout de 10 s e limite de 20 MB. Use `baixarPagina` de `utils/baixar-pagina.ts`.
@@ -62,7 +62,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 
 - **Tarefa nova:** enum `TarefaIa` (com migration), schema da saída em `ia.tarefas.ts`, instruções em `ia.prompts.ts` e modelos em `db/seeds/ia.seed.ts`.
 - **Mudou o prompt:** aumente a `versao` em `ia.prompts.ts` e crie uma migration que insere o texto em `ia_prompts` e atualiza `ia_tarefas.prompt_versao`, no formato da `0024` (`ia.prompts.test.ts` falha sem ela). O deploy só roda migrations; o `db:seed` é da primeira instalação. Trocar a cadeia de modelos de um banco existente também é migration, ou edição no admin.
-- **Schema da saída:** todo campo é obrigatório (use `.nullable()`, nunca `.optional()`), variantes com `z.union` e nada de limite numérico: a OpenAI recusa o resto. Confira os valores no código. A Anthropic aceita até 16 campos anuláveis ou com união por schema: `esquema-anthropic.util.ts` manda os textos anuláveis como `""` e devolve `null` (menos `unidade` e `observacoes`, em que `""` apaga o valor), e o teste dele falha quando uma tarefa passa do limite. Ela também recusa com 400 ("compiled grammar is too large") o schema grande demais, o que só a API mostra: ao acrescentar campo ou operação, rode `pnpm evals` com o modelo da Anthropic, e prefira juntar variantes parecidas num formato só, como `adicionar_item` e `alterar_item`.
+- **Schema da saída:** todo campo é obrigatório (use `.nullable()`, nunca `.optional()`), variantes com `z.union` e nada de limite numérico: a OpenAI recusa o resto. Confira os valores no código. A Anthropic aceita até 16 campos anuláveis ou com união por schema: `esquema-anthropic.util.ts` manda os textos anuláveis como `""` e devolve `null` (menos `unidade` e `observacoes`, em que `""` apaga o valor), e o teste dele falha quando uma tarefa passa do limite. Ela também recusa com 400 ("compiled grammar is too large") o schema grande demais, o que só a API mostra: ao acrescentar campo ou operação, rode `pnpm evals` com o modelo da Anthropic, e prefira juntar variantes parecidas num formato só, como `adicionar_item` e `alterar_item`. O adapter já junta num objeto só as variantes separadas por `tipo` (`juntarFormas`); a validação com o Zod descarta os campos que não são da escolhida.
 - O adapter (`ai-sdk.adapter.ts`) usa o Vercel AI SDK para os dois provedores e traduz qualquer falha para `ErroIa`. As instruções vão primeiro e iguais em toda chamada, para o cache de prompt.
 - A IA **nunca** calcula totais nem inventa preço: ela devolve valores em reais como foram ditos e `null` no que falta.
 - Conteúdo de terceiros vai entre marcas (`<mensagens>`, `<arquivo>`) e passa por `proteger`.
@@ -77,7 +77,7 @@ curl -X POST localhost:3333/webhooks/whatsapp -H "content-type: application/json
 - **Cartão:** o número só existe na requisição que o troca por um token. Não o ponha em log, fila, rascunho nem mensagem de erro. Cartão recusado é `ErroCartao` (422); o Asaas responde o mesmo 400 para cartão negado e cobrança já paga, então `pagarComCartao` confere o estado da cobrança antes de dizer que recusou.
 - O Asaas só aceita o cartão em assinatura que já é do tipo `CREDIT_CARD`: `definirCartaoAssinatura` muda o tipo antes e volta atrás se o cartão falhar.
 - **Registro:** toda chamada do adapter passa por `RegistroGatewayUtil.registrar`, que grava em `gateway_logs` em conexão própria, sem esperar e sem lançar erro. `ocultarDados` só deixa passar os campos de `CAMPOS_VISIVEIS`: campo novo do provedor sai como `[oculto]` até entrar na lista. Nunca libere dado de cartão, token ou dado pessoal.
-- **Pix:** o QR Code só sai com uma chave Pix cadastrada na conta do Asaas, no sandbox também; sem ela, a API responde 400.
+- **Pix:** o QR Code só sai com uma chave Pix cadastrada na conta do Asaas, no sandbox também; sem ela, a API responde 400. No sandbox, `POST /v3/sandbox/myAccount/approve` aprova a conta (condição para criar a chave em `POST /v3/pix/addressKeys`) e `POST /v3/sandbox/payment/:id/confirm` simula o pagamento.
 
 ## Armazenamento (`ArmazenamentoUtil`)
 
@@ -123,3 +123,18 @@ Bucket privado; tudo sob `tenants/{empresa_id}/...` (`midias/`, `orcamentos/{orc
 - O logo vai embutido na mensagem (`cid:`), em PNG (`email.logo.ts`): SVG não aparece no Gmail nem no Outlook.
 
 Envio pela fila `saida` (`email.enviar`), nunca dentro da requisição. Textos em pt-BR, com a marca FechaDin.
+
+## Contas de recebimento (`ProvedorSubconta`)
+
+`subcontas.fabrica.ts` escolhe o adapter pelo mesmo `PAGAMENTO_GATEWAY`; o `simulado` (`subcontas.falso.ts`) guarda tudo em memória. A chave da conta principal só abre subcontas e descobre a carteira da comissão; o resto usa a chave da própria empresa, cifrada em `contas_pagamento`.
+
+- **A chave da subconta só vem na resposta da criação.** Perdida, não há como ler de novo pela API.
+- **Só conta principal com CNPJ abre subcontas**, no sandbox também: com CPF, `POST /accounts` responde 403.
+- **Permissões da chave:** `criarConta` manda `accessTokenConfig.permissions`; sem isso, a chave sai sem permissão de saque e `POST /transfers` responde 403. Chamada nova a outro recurso do Asaas precisa entrar em `PERMISSOES`, e as contas já abertas continuam com a lista antiga.
+- **Período de avaliação do Asaas:** começa na primeira subconta de produção e vai até a homologação do BaaS, com até 10 subcontas, R$ 2.000,00 em cobranças por subconta e 60 dias. Passado o limite, `POST /accounts` responde 403 `baas_trial_limit_child_account_creation_reached`. No sandbox o período vem ligado e pode ser desligado na conta.
+- **Pix da subconta:** o QR Code das cobranças só sai depois que o Asaas registra a conta no Banco Central, mesmo com a conta aprovada e a chave Pix ativa (`bacenAccountOpeningPermission` em `/myAccount/status`).
+- **Transferência com `authorized: false`** espera a autorização do evento crítico na conta principal (Integrações → Segurança); a configuração vale para as subcontas.
+- **Webhook por conta:** o endereço leva o id da conta e o token é derivado dele. Só é cadastrado com `API_URL` em HTTPS; no local, use "Conferir pagamento" ou "Já paguei", que consultam o provedor na hora.
+- **Taxas:** `POST /payments/simulate` devolve a porcentagem e, conforme a forma, a parte fixa em `operationFee` ou só no `netValue`. No sandbox a resposta oscila de menos de 1 s a mais de 7 s, então a consulta começa quando o link é aberto (`CobrancaUtil.adiantarTarifas`) e fica 1 hora no cache.
+- **Cartão parcelado** demora: o Asaas cria todas as parcelas na mesma chamada, e o sandbox passa de 15 s.
+- **Recusa** (400) vira `ErroRecebimento`, com mensagem para a pessoa; na transferência, quer dizer que nada saiu da conta. Sem resposta, a transferência fica pendente até o aviso ou a consulta.

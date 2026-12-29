@@ -21,20 +21,25 @@ type PassoHistorico = {
     detalhe?: ReactNode;
 };
 
+const CONQUISTAS: TipoEventoOrcamento[] = [TipoEventoOrcamento.APROVADO, TipoEventoOrcamento.PAGAMENTO_RECEBIDO];
+
 const montarPassoEvento = (evento: EventoOrcamento, clienteNome: string): PassoHistorico => {
     const titulos: Record<TipoEventoOrcamento, string> = {
         enviado: `Enviado para ${clienteNome}`,
         visualizado: "Aberto pelo cliente",
         aprovado: `Aprovado por ${evento.nome}`,
         alteracao_solicitada: "Alteração pedida",
+        pagamento_recebido: "Pagamento recebido",
+        pagamento_estornado: "Pagamento devolvido ao cliente",
     };
+    const citacao = evento.tipo === TipoEventoOrcamento.ALTERACAO_SOLICITADA;
 
     return {
         id: evento.id,
         titulo: titulos[evento.tipo],
         criado_em: evento.criado_em,
-        conquista: evento.tipo === TipoEventoOrcamento.APROVADO,
-        detalhe: evento.mensagem ? <q>{evento.mensagem}</q> : null,
+        conquista: CONQUISTAS.includes(evento.tipo),
+        detalhe: evento.mensagem ? citacao ? <q>{evento.mensagem}</q> : <span>{evento.mensagem}</span> : null,
     };
 };
 

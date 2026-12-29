@@ -1,3 +1,4 @@
+import type { CondicoesCobranca } from "../esquemas/cobranca";
 import type { DadosItemOrcamento, DadosOrcamento } from "../esquemas/orcamento";
 
 /** De onde o sistema tirou o preço do item, com o valor daquele momento. */
@@ -37,6 +38,10 @@ export type RascunhoOrcamento = {
     /** Ausentes nos rascunhos gravados antes destes campos. */
     parcelas?: number | null;
     acrescimo_percentual?: number | null;
+    /** Com ele, `pagamento` é escrito pelo sistema. */
+    cobranca?: CondicoesCobranca | null;
+    /** A pessoa não disse como recebe, e o pagamento veio dos últimos orçamentos dela. */
+    pagamento_do_costume?: boolean;
     validade_dias: number | null;
     observacoes: string;
 };

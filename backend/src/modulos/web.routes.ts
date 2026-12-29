@@ -14,6 +14,7 @@ import { rotasEnderecos } from "./enderecos/enderecos.routes";
 import { rotasOrcamentos } from "./orcamentos/orcamentos.routes";
 import { rotasPainel } from "./painel/painel.routes";
 import { rotasDocumentos, rotasPrivacidade } from "./privacidade/privacidade.routes";
+import { rotasRecebimentos } from "./recebimentos/recebimentos.routes";
 import * as SessaoSuporteUtil from "./suporte/sessao-suporte.util";
 import { rotasTemplates } from "./templates/templates.routes";
 import { rotasDadosEmpresa } from "./empresas/dados-empresa.routes";
@@ -51,6 +52,7 @@ const rotasProtegidas = async (app: FastifyInstance) => {
     await app.register(rotasPainel);
     await app.register(rotasDocumentos);
     await app.register(rotasPrivacidade);
+    await app.register(rotasRecebimentos);
     await app.register(rotasTemplates);
 };
 

@@ -3,6 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 
 import Botao from "../../../components/Botao";
+import CampoDecimal from "../../../components/CampoDecimal";
 import CampoNumero from "../../../components/CampoNumero";
 import Cartao from "../../../components/Cartao";
 import { usePode } from "../../../queries/autenticacao.queries";
@@ -37,6 +38,13 @@ export default function FormularioConfiguracao({ configuracao }: { configuracao:
                     nome="agrupamento_segundos"
                     rotulo="Espera por mais mensagens (segundos)"
                     textoApoio="Tempo sem mensagem nova no WhatsApp antes de montar o orçamento. Quem manda pronto não espera."
+                />
+                <CampoDecimal
+                    controle={formulario.control}
+                    nome="comissao_link_percentual"
+                    rotulo="Comissão do pagamento pelo link (%)"
+                    textoApoio="Sai do que o cliente recebe em cada etapa cobrada daqui para a frente. Use 0 para não cobrar."
+                    casas={2}
                 />
 
                 {pode(PermissaoAdmin.CONFIGURACOES_EDITAR) ? (

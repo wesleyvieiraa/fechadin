@@ -1,6 +1,7 @@
 import { NOME_PRODUTO } from "@fechadin/shared";
 import type { Metadata } from "next";
 
+import { RESPONSAVEL } from "../conteudo/responsavel";
 import { URL_SITE } from "./constantes";
 
 type DadosPagina = {
@@ -49,6 +50,8 @@ export const ORGANIZACAO = {
     "@type": "Organization",
     "@id": `${URL_SITE}/#empresa`,
     name: NOME_PRODUTO,
+    legalName: RESPONSAVEL.nome,
+    taxID: RESPONSAVEL.cnpj,
     url: URL_SITE,
     logo: `${URL_SITE}/logo.png`,
     slogan: "Orçou, FechaDin.",

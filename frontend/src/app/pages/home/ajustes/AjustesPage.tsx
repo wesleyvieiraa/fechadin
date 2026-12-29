@@ -22,6 +22,7 @@ import AssinaturaAjustes from "./assinatura/AssinaturaAjustes";
 import EditorModelo from "./EditorModelo";
 import LinkAjuda from "./LinkAjuda";
 import PrivacidadeAjustes from "./PrivacidadeAjustes";
+import RecebimentosAjustes from "./recebimentos/RecebimentosAjustes";
 import SecaoAjustes from "./SecaoAjustes";
 
 /** Modelo do orçamento e, em telas próprias, os formulários do assistente inicial. */
@@ -76,7 +77,12 @@ export default function AjustesPage({ usuario }: { usuario: UsuarioLogado }) {
             <Route path="empresa" element={<PassoMarca {...propsPasso} />} />
             <Route path="contato" element={<PassoContato {...propsPasso} emailConta={usuario.email} />} />
             <Route path="condicoes" element={<PassoCondicoes {...propsPasso} />} />
-            {usuario.papel === PapelUsuario.DONO ? <Route path="assinatura" element={<AssinaturaAjustes />} /> : null}
+            {usuario.papel === PapelUsuario.DONO ? (
+                <>
+                    <Route path="assinatura" element={<AssinaturaAjustes />} />
+                    <Route path="recebimentos" element={<RecebimentosAjustes usuario={usuario} />} />
+                </>
+            ) : null}
             <Route path="privacidade" element={<PrivacidadeAjustes usuario={usuario} />} />
             <Route path="*" element={<Navigate to="/ajustes" replace />} />
         </Routes>

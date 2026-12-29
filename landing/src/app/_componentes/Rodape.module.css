@@ -23,6 +23,11 @@
     color: var(--branco);
 }
 
+.marca small {
+    font-size: 14px;
+    color: var(--grafite-400);
+}
+
 .coluna {
     display: flex;
     flex-direction: column;

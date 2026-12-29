@@ -9,6 +9,8 @@ export const TemplateWhatsapp = {
     ORCAMENTO_APROVADO: "orcamento_aprovado",
     /** Cliente e número do orçamento. */
     ALTERACAO_SOLICITADA: "alteracao_solicitada",
+    /** Quem pagou, a etapa com o valor e número do orçamento. */
+    PAGAMENTO_RECEBIDO: "pagamento_recebido",
     /** Plano, último dia antes do bloqueio e endereço para assinar. */
     TESTE_TERMINOU: "teste_terminou",
     /** Plano, valor, último dia antes do bloqueio e endereço de pagamento. */

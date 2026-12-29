@@ -117,12 +117,14 @@ describe("alterar prazo do teste", () => {
 });
 
 describe("/admin/configuracoes", () => {
+    const PADRAO = { dias_teste: 7, agrupamento_segundos: 45, comissao_link_percentual: 0 };
+
     const editar = (headers: Record<string, string>, diasTeste: unknown) => {
         return app.inject({
             method: "PATCH",
             url: "/admin/configuracoes",
             headers,
-            payload: { dias_teste: diasTeste, agrupamento_segundos: 45 },
+            payload: { ...PADRAO, dias_teste: diasTeste },
         });
     };
 
@@ -130,8 +132,8 @@ describe("/admin/configuracoes", () => {
         const antes = (await listar({ busca: "joao" })).json().data[0].teste_termina_em;
         const inicial = await app.inject({ url: "/admin/configuracoes", headers: cabecalhosAdmin });
 
-        expect(inicial.json()).toEqual({ dias_teste: 7, agrupamento_segundos: 45 });
-        expect((await editar(cabecalhosAdmin, 14)).json()).toEqual({ dias_teste: 14, agrupamento_segundos: 45 });
+        expect(inicial.json()).toEqual(PADRAO);
+        expect((await editar(cabecalhosAdmin, 14)).json()).toEqual({ ...PADRAO, dias_teste: 14 });
         expect((await listar({ busca: "joao" })).json().data[0].teste_termina_em).toBe(antes);
     });
 

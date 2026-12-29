@@ -27,6 +27,7 @@ import {
 import { colunaId, colunasTempo } from "./comum";
 import { empresas } from "./contas";
 import { planoVersoes } from "./planos";
+import { contasPagamento } from "./recebimentos";
 
 export const statusAssinaturaEnum = pgEnum("status_assinatura", StatusAssinatura);
 export const cicloAssinaturaEnum = pgEnum("ciclo_assinatura", CicloAssinatura);
@@ -123,6 +124,8 @@ export const eventosWebhook = pgTable(
     {
         id: colunaId(),
         provedor: text().notNull(),
+        /** Conta de empresa que mandou o aviso; vazio nos da conta principal. */
+        conta_pagamento_id: uuid().references(() => contasPagamento.id, { onDelete: "cascade" }),
         evento_id: text().notNull(),
         conteudo: jsonb().$type<unknown>().notNull(),
         /** Quando o job aplicou o aviso; vazio enquanto está na fila ou falhou. */

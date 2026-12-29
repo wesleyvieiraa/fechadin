@@ -10,6 +10,9 @@ import {
 import * as CatalogoUtils from "./CatalogoUtils";
 
 export const ITENS_POR_PAGINA = 50;
+/** Arquivo de `public/`; o backend ignora a aba de exemplo dele pelo nome. */
+export const URL_MODELO = "/modelo-tabela-de-precos.xlsx";
+
 export const TIPOS_TABELA = "image/png,image/jpeg,image/webp,.xlsx,.csv";
 
 export type ItemConferencia = Pick<ItemLido, "nome" | "descricao" | "unidade" | "existente" | "repetido"> & {

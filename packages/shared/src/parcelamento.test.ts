@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 
-import { esquemaCondicoesEmpresa } from "./esquemas/dados-empresa";
+import { camposParcelamento, exigirParcelamentoCompleto } from "./esquemas/parcelamento";
 import { calcularParcelamento, formatarParcelamento, montarTextoPagamento } from "./parcelamento";
 
 const normalizar = (texto: string) => texto.replaceAll("\u00a0", " ");
@@ -38,22 +39,16 @@ it("escreve a parcela com ou sem o total a prazo", () => {
 });
 
 it("exige parcelas e acréscimo juntos", () => {
+    const esquema = z
+        .object(camposParcelamento)
+        .superRefine(exigirParcelamentoCompleto("parcelas", "acrescimo_percentual"));
     const validar = (dados: object) => {
-        const resultado = esquemaCondicoesEmpresa.safeParse({
-            pagamento_padrao: "Pix",
-            validade_padrao_dias: 15,
-            observacoes_padrao: "",
-            ...dados,
-        });
-
-        return resultado.error?.issues.map(({ path }) => path[0]) ?? [];
+        return esquema.safeParse(dados).error?.issues.map(({ path }) => path[0]) ?? [];
     };
 
     expect(validar({})).toEqual([]);
-    expect(validar({ parcelas_padrao: 12, acrescimo_padrao_percentual: 0 })).toEqual([]);
-    expect(validar({ parcelas_padrao: 12, acrescimo_padrao_percentual: null })).toEqual([
-        "acrescimo_padrao_percentual",
-    ]);
-    expect(validar({ parcelas_padrao: null, acrescimo_padrao_percentual: 5 })).toEqual(["parcelas_padrao"]);
-    expect(validar({ parcelas_padrao: 1, acrescimo_padrao_percentual: 0 })).toEqual(["parcelas_padrao"]);
+    expect(validar({ parcelas: 12, acrescimo_percentual: 0 })).toEqual([]);
+    expect(validar({ parcelas: 12, acrescimo_percentual: null })).toEqual(["acrescimo_percentual"]);
+    expect(validar({ parcelas: null, acrescimo_percentual: 5 })).toEqual(["parcelas"]);
+    expect(validar({ parcelas: 1, acrescimo_percentual: 0 })).toEqual(["parcelas"]);
 });

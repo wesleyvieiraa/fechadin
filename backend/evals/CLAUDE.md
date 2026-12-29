@@ -28,6 +28,7 @@ Sem filtro roda a versão ativa no banco e, se ainda não publicada, a de `ia.pr
 - Unidade: igual depois de normalizar; uma lista aceita qualquer uma (`["un", ""]`).
 - Telefone e documento por dígitos; e-mail sem caixa.
 - Extração sem pedido e edição com intenção diferente de `"alterar"` só conferem `tem_pedido` / `intencao`, como na montagem; `"confirmar"` confere também quais orçamentos foram escolhidos.
+- `recebe_pelo_link: true` no caso diz à IA que a empresa cobra pelo link; `cobranca` no orçamento esperado são as condições estruturadas (`null` quando o pagamento é por fora).
 - `esperado.pergunta` (padrão `false`) reprova a pergunta que falta e a que sobra: quem pede claro não deve ser questionado.
 - Custo: todas as tentativas, inclusive as que falharam, com `calcularCustoUsd` e os preços de `ia_modelos`; em reais pela PTAX e pelo fator, como em `ia_usos`.
 - `resposta_catalogo` confere a decisão (uma lista aceita qualquer uma), os itens com o preço final e se há outro pedido; `correspondencia_catalogo`, o candidato escolhido em cada item (`0` é nenhum).

@@ -7,7 +7,6 @@ import {
 } from "@fechadin/shared";
 
 import { env } from "../../config/env";
-import { OPCOES_PAGAMENTO } from "./configuracao-resposta.util";
 
 export type EmpresaConfiguracao = DadosEmpresa & { email_conta: string };
 
@@ -23,8 +22,6 @@ export const PARADA = `Certo, paro por aqui. Quando quiser terminar, abra ${env.
 export const LOGO_ILEGIVEL = "Não consegui abrir essa imagem. Mande de novo em PNG ou JPG.";
 
 export const CEP_NAO_ENCONTRADO = "Não achei esse CEP. Confira ou mande só a cidade e o estado.";
-
-export const SEM_VALIDADE = "Sem a validade, não guardei a forma de pagamento. Pergunto as duas em cada orçamento.";
 
 const montarPerguntaCor = (corSugerida: string | null): string => {
     const nomes = CORES_MARCA.map(({ nome }) => nome.toLowerCase()).join(", ");
@@ -44,11 +41,6 @@ export const montarPergunta = (
         telefone: `Qual telefone sai no orçamento? Posso usar ${formatarWaId(wa_id)}? Se for outro, mande com DDD. ${PULAR}`,
         email: `Qual e-mail de contato sai no orçamento? Posso usar ${email_conta}? Se for outro, é só mandar. ${PULAR}`,
         endereco: `Qual é o seu endereço? Mande o CEP e o número, como *84010-000, 123*, ou só a cidade e o estado, como *Ponta Grossa - PR*. ${PULAR}`,
-        pagamento: [
-            "Como você costuma receber? Escolha uma ou escreva do seu jeito.",
-            OPCOES_PAGAMENTO.map((opcao, i) => `*${i + 1}.* ${opcao}`).join("\n"),
-            PULAR,
-        ].join("\n\n"),
         validade: `Por quantos dias seus orçamentos valem? Mande só o número, como *15*. ${PULAR}`,
         observacoes: `Quer uma observação em todos os orçamentos, que o seu cliente vai ler? Escreva *obs:* e o texto, como *obs: material por conta do cliente*. ${PULAR}`,
     };

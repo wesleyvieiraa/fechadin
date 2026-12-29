@@ -23,6 +23,8 @@ const LIMITE_NOME = 200;
 const LIMITE_DESCRICAO = 500;
 const LIMITE_UNIDADE = 10;
 const ROTULO_PADRAO = "Preço";
+/** Aba do `frontend/public/modelo-tabela-de-precos.xlsx`. */
+const ABA_EXEMPLO = "Exemplo (não é lido)";
 
 const ASSINATURA_ZIP = "504b0304";
 /** Contêiner do .xls antigo e do .xlsx com senha. */
@@ -215,7 +217,7 @@ const abrirPlanilha = (arquivo: Buffer): PlanilhaUtil.Aba[] | null => {
     }
 
     if (assinatura === ASSINATURA_ZIP) {
-        return PlanilhaUtil.lerXlsx(arquivo);
+        return PlanilhaUtil.lerXlsx(arquivo).filter(({ nome }) => nome !== ABA_EXEMPLO);
     }
 
     // Texto não tem byte zero, a não ser em UTF-16, que começa pela marca de ordem.

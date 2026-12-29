@@ -34,6 +34,11 @@ const TEM_ASSINATURA_PAGA = sql<boolean>`exists (
 
 const subtrairDias = (data: Date, dias: number) => new Date(data.getTime() - dias * MILISSEGUNDOS_POR_DIA);
 
+/** Conta de recebimento aberta: o dinheiro dela só é alcançado por aqui, então a empresa não sai sozinha. */
+const TEM_CONTA_PAGAMENTO = sql<boolean>`exists (
+    select 1 from "contas_pagamento" where "contas_pagamento"."empresa_id" = "empresas"."id"
+)`;
+
 /** Dia em que a conta avisada pode ser excluída: 90 dias sem uso e pelo menos 7 dias depois do aviso. */
 export const calcularExclusao = (ultimaAtividade: Date, avisadaEm: Date): Date => {
     const fimPrazo = ultimaAtividade.getTime() + DIAS_SEM_USO_EXCLUSAO * MILISSEGUNDOS_POR_DIA;
@@ -60,6 +65,7 @@ export const listar = async (agora: Date): Promise<Situacao> => {
             and(
                 sql`${ULTIMA_ATIVIDADE} <= ${subtrairDias(agora, DIAS_SEM_USO_EXCLUSAO - DIAS_AVISO_ANTES).toISOString()}`,
                 sql`not ${TEM_ASSINATURA_PAGA}`,
+                sql`not ${TEM_CONTA_PAGAMENTO}`,
             ),
         );
     const situacao: Situacao = { avisar: [], excluir: [] };
@@ -128,6 +134,7 @@ export const continuaInativa = async (transacao: Transacao, empresaId: string, a
             ultima_atividade: ULTIMA_ATIVIDADE.mapWith((valor: string | Date) => new Date(valor)),
             inatividade_avisada_em: empresas.inatividade_avisada_em,
             tem_assinatura_paga: TEM_ASSINATURA_PAGA,
+            tem_conta_pagamento: TEM_CONTA_PAGAMENTO,
         })
         .from(empresas)
         .where(eq(empresas.id, empresaId))
@@ -136,6 +143,7 @@ export const continuaInativa = async (transacao: Transacao, empresaId: string, a
     return Boolean(
         empresa?.inatividade_avisada_em &&
         !empresa.tem_assinatura_paga &&
+        !empresa.tem_conta_pagamento &&
         empresa.inatividade_avisada_em > empresa.ultima_atividade &&
         calcularExclusao(empresa.ultima_atividade, empresa.inatividade_avisada_em) <= agora,
     );

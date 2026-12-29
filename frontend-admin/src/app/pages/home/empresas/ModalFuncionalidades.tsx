@@ -21,7 +21,7 @@ type PropsModalFuncionalidades = {
 
 export default function ModalFuncionalidades({ empresa, aoFechar }: PropsModalFuncionalidades) {
     const definirFuncionalidades = useDefinirFuncionalidades(empresa.id);
-    const { condicoes_plano, sobreposicoes } = empresa;
+    const { assinatura, condicoes_plano, sobreposicoes } = empresa;
 
     const formulario = useForm<DadosFuncionalidadesEmpresa>({
         resolver: zodResolver(esquemaFuncionalidadesEmpresa),
@@ -49,6 +49,7 @@ export default function ModalFuncionalidades({ empresa, aoFechar }: PropsModalFu
                     key={chave}
                     controle={formulario.control}
                     chave={chave}
+                    nomePlano={assinatura.plano.nome}
                     limitePlano={condicoes_plano[chave]}
                 />
             ))}
@@ -58,7 +59,7 @@ export default function ModalFuncionalidades({ empresa, aoFechar }: PropsModalFu
                     <SelecaoSobreposicao
                         key={chave}
                         rotulo={NOMES_FUNCIONALIDADE[chave]}
-                        origem="Plano"
+                        origem={assinatura.plano.nome}
                         padrao={condicoes_plano.funcionalidades.includes(chave)}
                         valor={campo.value[chave]}
                         textoNegar="Bloquear"

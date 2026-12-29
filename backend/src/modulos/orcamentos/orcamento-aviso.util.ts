@@ -9,6 +9,7 @@ const TEMPLATES: Partial<Record<TipoEventoOrcamento, TemplateWhatsapp>> = {
     [TipoEventoOrcamento.VISUALIZADO]: TemplateWhatsapp.ORCAMENTO_VISUALIZADO,
     [TipoEventoOrcamento.APROVADO]: TemplateWhatsapp.ORCAMENTO_APROVADO,
     [TipoEventoOrcamento.ALTERACAO_SOLICITADA]: TemplateWhatsapp.ALTERACAO_SOLICITADA,
+    [TipoEventoOrcamento.PAGAMENTO_RECEBIDO]: TemplateWhatsapp.PAGAMENTO_RECEBIDO,
 };
 
 /** Mensagem que avisa a empresa do evento; `null` quando ele não gera aviso ou não existe mais. */
@@ -17,6 +18,7 @@ export const montar = async (empresaId: string, orcamentoEventoId: string): Prom
         .select({
             tipo: orcamentoEventos.tipo,
             nome: orcamentoEventos.nome,
+            mensagem: orcamentoEventos.mensagem,
             wa_id: empresas.wa_id,
             conteudo: orcamentoVersoes.conteudo,
         })
@@ -37,7 +39,10 @@ export const montar = async (empresaId: string, orcamentoEventoId: string): Prom
         return null;
     }
 
-    const { nome, wa_id, conteudo } = evento;
+    const { tipo, nome, mensagem, wa_id, conteudo } = evento;
+    const quem = nome ?? conteudo.cliente.nome;
+    const numero = formatarNumeroOrcamento(conteudo.numero);
+    const pagamento = tipo === TipoEventoOrcamento.PAGAMENTO_RECEBIDO;
 
-    return { wa_id, template, parametros: [nome ?? conteudo.cliente.nome, formatarNumeroOrcamento(conteudo.numero)] };
+    return { wa_id, template, parametros: pagamento ? [quem, mensagem!, numero] : [quem, numero] };
 };

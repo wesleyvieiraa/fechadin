@@ -56,6 +56,7 @@ const EXTRACAO = {
             desconto_percentual: null,
             parcelas: null,
             acrescimo_percentual: null,
+            cobranca: { etapas: [], metodos: [], parcelas_cartao: 0, taxa_cartao: "nao_dita" },
         },
     ],
     modelo: SEM_MODELO,
@@ -258,7 +259,6 @@ describe("configuração inicial na conversa", () => {
         expect(await conversar("1")).toContain(`usar ${EMAIL}`);
         expect(await conversar("1")).toContain("Qual é o seu endereço?");
         expect(await conversar("ponta grossa - pr")).toContain("Cidade: Ponta Grossa - PR.");
-        expect(await conversar("2")).toContain("Pagamento: 50% de sinal e 50% na entrega.");
         expect(await conversar("15")).toContain("Validade: 15 dias.");
         expect(await conversar("obs: material por conta do cliente")).toContain("Tudo pronto!");
 
@@ -277,7 +277,6 @@ describe("configuração inicial na conversa", () => {
         expect(modelo!.logo_chave).toBeTruthy();
         expect(modelo!.cor_principal).toMatch(/^#[0-9a-f]{6}$/);
         expect(condicoes).toMatchObject({
-            pagamento_padrao: "50% de sinal e 50% na entrega",
             validade_padrao_dias: 15,
             observacoes_padrao: "material por conta do cliente",
         });
@@ -301,11 +300,11 @@ describe("configuração inicial na conversa", () => {
         expect(await conversar("pular")).toContain("Qual é a cor da sua marca?");
     });
 
-    it("pula as condições que dependem do que foi pulado e para quando a pessoa pede", async () => {
+    it("pula o que depende do que foi pulado", async () => {
         await criarConta();
-        await conversarTudo("pular", "azul", "pular", "pular", "pular", "pular", "1");
+        await conversarTudo("pular", "azul", "pular", "pular", "pular", "pular");
 
-        expect(await conversar("pular")).toMatch(/não guardei a forma de pagamento[^]*Tudo pronto!/);
+        expect(await conversar("pular")).toContain("Tudo pronto!");
         expect(await db.$count(empresaConfiguracoes)).toBe(0);
         expect((await db.select().from(templates))[0]!.cor_principal).toBe("#1f4e8c");
     });

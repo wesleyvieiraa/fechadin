@@ -82,6 +82,14 @@ export const ROTULOS_OPERACAO_GATEWAY: Record<OperacaoGateway, string> = {
     pagar_com_cartao: "Pagar com cartão",
     gerar_pix: "Gerar Pix",
     cancelar_cobranca: "Cancelar cobrança",
+    criar_conta: "Abrir conta de recebimento",
+    consultar_conta: "Consultar conta de recebimento",
+    criar_chave_pix: "Criar chave Pix",
+    simular_taxas: "Simular taxas",
+    consultar_carteira: "Consultar carteira",
+    consultar_saldo: "Consultar saldo",
+    transferir: "Transferir saldo",
+    consultar_transferencia: "Consultar transferência",
     receber_aviso: "Aviso descartado",
 };
 

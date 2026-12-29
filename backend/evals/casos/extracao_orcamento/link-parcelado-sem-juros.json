@@ -1,0 +1,45 @@
+{
+    "id": "link-parcelado-sem-juros",
+    "tarefa": "extracao_orcamento",
+    "ramo": "reformas",
+    "objetivo": "Cartão parcelado com a taxa por conta da empresa.",
+    "recebe_pelo_link": true,
+    "mensagens": [
+        {
+            "texto": "troca do telhado da Helena 4500, em até 6x sem juros no cartão ou pix",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "tem_pedido": true,
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["helena"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["telhado"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 450000
+                    }
+                ],
+                "pagamento": ["6x", "sem juros"],
+                "cobranca": {
+                    "etapas": [null],
+                    "metodos": ["pix", "cartao"],
+                    "parcelas": 6,
+                    "taxa_por": "empresa"
+                },
+                "validade_dias": null,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 450000
+            }
+        ]
+    }
+}

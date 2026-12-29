@@ -5,25 +5,35 @@ import ErroCarregamento from "../../../components/ErroCarregamento";
 import { useCliente } from "../../../queries/cliente.queries";
 import { useEmpresa } from "../../../queries/empresa.queries";
 import { useCriarOrcamento } from "../../../queries/orcamento.queries";
+import { useCostumePagamento } from "../../../queries/recebimento.queries";
 import FormularioOrcamento from "./FormularioOrcamento";
 import * as OrcamentosUtils from "./OrcamentosUtils";
 
 /**
- * Espera as condições padrão da empresa e, com `?cliente=` na URL, o cadastro dele, que preenchem o formulário.
+ * Espera os padrões da empresa, o pagamento de costume e, com `?cliente=` na URL, o cadastro dele, que preenchem o formulário.
  * Sem conseguir ler o cliente, o formulário abre sem ele.
  */
 export default function NovoOrcamento({ usuarioId }: { usuarioId: string }) {
     const [parametros] = useSearchParams();
     const { data: cliente, isLoading: buscandoCliente } = useCliente(parametros.get("cliente"));
-    const { data: empresa, isPending, isError, refetch } = useEmpresa();
+    const consultaEmpresa = useEmpresa();
+    const consultaCostume = useCostumePagamento();
     const criarOrcamento = useCriarOrcamento();
 
-    if (isPending || buscandoCliente) {
-        return <Carregando />;
+    const { data: empresa } = consultaEmpresa;
+    const { data: pagamento } = consultaCostume;
+
+    if (consultaEmpresa.isError || consultaCostume.isError) {
+        const tentarNovamente = () => {
+            void consultaEmpresa.refetch();
+            void consultaCostume.refetch();
+        };
+
+        return <ErroCarregamento aoTentarNovamente={tentarNovamente} />;
     }
 
-    if (isError) {
-        return <ErroCarregamento aoTentarNovamente={() => void refetch()} />;
+    if (!empresa || !pagamento || buscandoCliente) {
+        return <Carregando />;
     }
 
     return (
@@ -32,9 +42,11 @@ export default function NovoOrcamento({ usuarioId }: { usuarioId: string }) {
             titulo="Novo orçamento"
             rotuloEnviar="Gerar orçamento"
             rotuloDescartar="Limpar"
-            valoresIniciais={OrcamentosUtils.montarValoresIniciais(empresa, cliente)}
+            valoresIniciais={OrcamentosUtils.montarValoresIniciais(empresa, pagamento, cliente)}
             usuarioId={usuarioId}
             nomeRascunho={cliente ? `orcamento-cliente-${cliente.id}` : "orcamento"}
+            podeCobrar={pagamento.pode_cobrar}
+            pagamentoDoCostume={pagamento.costume !== null}
             salvarOrcamento={criarOrcamento}
             voltar={cliente ? { para: `/clientes/${cliente.id}`, rotulo: "Voltar para o cliente" } : undefined}
         />

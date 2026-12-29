@@ -10,4 +10,5 @@ export * from "./conversas";
 export * from "./ia";
 export * from "./orcamentos";
 export * from "./planos";
+export * from "./recebimentos";
 export * from "./templates";

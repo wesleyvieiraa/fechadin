@@ -1,0 +1,68 @@
+{
+    "id": "link-muda-etapas",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Troca o pagamento único por etapas.",
+    "recebe_pelo_link": true,
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Lívia",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Pintura de fachada",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 300000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "Pix, boleto ou cartão",
+            "validade_dias": 15,
+            "observacoes": ""
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "muda o pagamento: metade agora e metade na entrega, só pix",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["livia"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["fachada"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 300000
+                    }
+                ],
+                "pagamento": ["50%", "pix"],
+                "cobranca": {
+                    "etapas": [50, null],
+                    "metodos": ["pix"],
+                    "parcelas": 1,
+                    "taxa_por": "empresa"
+                },
+                "validade_dias": 15,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 300000
+            }
+        ]
+    }
+}

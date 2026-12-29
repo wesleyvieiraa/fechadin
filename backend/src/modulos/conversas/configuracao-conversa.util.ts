@@ -27,7 +27,7 @@ type Resultado = { aviso: string; repetir?: boolean; mudancas?: Partial<Configur
 
 const ETAPAS = Object.values(EtapaConfiguracao);
 
-export const INICIAL: ConfiguracaoConversa = { etapa: EtapaConfiguracao.LOGO, cor_sugerida: null, pagamento: null };
+export const INICIAL: ConfiguracaoConversa = { etapa: EtapaConfiguracao.LOGO, cor_sugerida: null };
 
 export const PERGUNTA_INICIAL = ConfiguracaoTextoUtil.PERGUNTA_LOGO;
 
@@ -44,7 +44,7 @@ const carregarPendente = async (empresaId: string): Promise<EmpresaConfiguracao 
         : { ...(await DadosEmpresaUtil.buscar(empresaId)), email_conta: registro.email_conta };
 };
 
-const precisaPerguntar = (etapa: EtapaConfiguracao, empresa: EmpresaConfiguracao, pagamento: string | null) => {
+const precisaPerguntar = (etapa: EtapaConfiguracao, empresa: EmpresaConfiguracao) => {
     const condicoes: Record<EtapaConfiguracao, boolean> = {
         logo: !empresa.logo_url,
         cor: !empresa.cor_principal,
@@ -52,9 +52,8 @@ const precisaPerguntar = (etapa: EtapaConfiguracao, empresa: EmpresaConfiguracao
         telefone: !empresa.telefone,
         email: !empresa.email,
         endereco: !empresa.cidade,
-        pagamento: !empresa.pagamento_padrao,
-        validade: pagamento !== null,
-        observacoes: Boolean(empresa.pagamento_padrao) && !empresa.observacoes_padrao,
+        validade: !empresa.validade_padrao_dias,
+        observacoes: Boolean(empresa.validade_padrao_dias) && !empresa.observacoes_padrao,
     };
 
     return condicoes[etapa];
@@ -62,7 +61,7 @@ const precisaPerguntar = (etapa: EtapaConfiguracao, empresa: EmpresaConfiguracao
 
 /** Primeira etapa sem resposta a partir da posição; `null` quando não falta nenhuma. */
 const buscarEtapa = (inicio: number, empresa: EmpresaConfiguracao, configuracao: ConfiguracaoConversa) => {
-    const etapa = ETAPAS.slice(inicio).find((opcao) => precisaPerguntar(opcao, empresa, configuracao.pagamento));
+    const etapa = ETAPAS.slice(inicio).find((opcao) => precisaPerguntar(opcao, empresa));
 
     return etapa ? { ...configuracao, etapa } : null;
 };
@@ -98,29 +97,16 @@ const receberCep = async (empresaId: string, cep: string, numero: string): Promi
     return { aviso: `Endereço: ${partes.join(", ")}.` };
 };
 
-const receberValidade = async (empresaId: string, pagamento: string, dias: number): Promise<Resultado> => {
-    const condicoes = esquemaCondicoesEmpresa.parse({
-        pagamento_padrao: pagamento,
-        parcelas_padrao: null,
-        acrescimo_padrao_percentual: null,
-        validade_padrao_dias: dias,
-        observacoes_padrao: "",
-    });
+const receberValidade = async (empresaId: string, dias: number): Promise<Resultado> => {
+    const condicoes = esquemaCondicoesEmpresa.parse({ validade_padrao_dias: dias, observacoes_padrao: "" });
 
     await DadosEmpresaUtil.salvarCondicoes(empresaId, condicoes);
 
-    return {
-        aviso: `Pagamento: ${pagamento}. Validade: ${dias} ${dias === 1 ? "dia" : "dias"}.`,
-        mudancas: { pagamento: null },
-    };
+    return { aviso: `Validade: ${dias} ${dias === 1 ? "dia" : "dias"}.` };
 };
 
 /** Grava o valor da etapa, já validado. */
-const receberValor = async (
-    empresaId: string,
-    { etapa, pagamento }: ConfiguracaoConversa,
-    valor: string,
-): Promise<Resultado> => {
+const receberValor = async (empresaId: string, { etapa }: ConfiguracaoConversa, valor: string): Promise<Resultado> => {
     switch (etapa) {
         case EtapaConfiguracao.COR:
             await DadosEmpresaUtil.salvarCor(empresaId, valor);
@@ -132,10 +118,8 @@ const receberValor = async (
             await DadosEmpresaUtil.salvarCampos(empresaId, { [etapa]: valor });
 
             return { aviso: "Guardado." };
-        case EtapaConfiguracao.PAGAMENTO:
-            return { aviso: `Pagamento: ${valor}.`, mudancas: { pagamento: valor } };
         case EtapaConfiguracao.VALIDADE:
-            return receberValidade(empresaId, pagamento!, Number(valor));
+            return receberValidade(empresaId, Number(valor));
         case EtapaConfiguracao.OBSERVACOES:
             await DadosEmpresaUtil.salvarObservacoes(empresaId, valor);
 
@@ -166,9 +150,7 @@ const aplicar = async (
         case "invalida":
             return { aviso: resposta.motivo, repetir: true };
         case "pular":
-            return configuracao.etapa === EtapaConfiguracao.VALIDADE
-                ? { aviso: ConfiguracaoTextoUtil.SEM_VALIDADE, mudancas: { pagamento: null } }
-                : { aviso: "" };
+            return { aviso: "" };
         case "logo":
             return receberLogo(empresaId, mensagem);
         case "cep":

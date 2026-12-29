@@ -32,6 +32,20 @@ export const gerarPdf = async (orcamentoId: string) => {
     return resposta.data;
 };
 
+/** Libera a próxima etapa do pagamento no link. */
+export const cobrarEtapa = async (orcamentoId: string) => {
+    const resposta = await api.post<Orcamento>(`/orcamentos/${orcamentoId}/cobrar-etapa`);
+
+    return resposta.data;
+};
+
+/** Consulta o provedor de pagamento e grava o que mudou. */
+export const conferirPagamento = async (orcamentoId: string) => {
+    const resposta = await api.post<Orcamento>(`/orcamentos/${orcamentoId}/conferir-pagamento`);
+
+    return resposta.data;
+};
+
 export const enviar = async (orcamentoId: string) => {
     const resposta = await api.post<Orcamento>(`/orcamentos/${orcamentoId}/enviar`);
 

@@ -8,11 +8,14 @@ const EVENTO_DO_STATUS: Partial<Record<StatusOrcamento, TipoEventoOrcamento>> = 
     [StatusOrcamento.VISUALIZADO]: TipoEventoOrcamento.VISUALIZADO,
     [StatusOrcamento.APROVADO]: TipoEventoOrcamento.APROVADO,
     [StatusOrcamento.ALTERACAO_SOLICITADA]: TipoEventoOrcamento.ALTERACAO_SOLICITADA,
+    [StatusOrcamento.PAGO_PARCIAL]: TipoEventoOrcamento.PAGAMENTO_RECEBIDO,
+    [StatusOrcamento.PAGO]: TipoEventoOrcamento.PAGAMENTO_RECEBIDO,
 };
 
 const CLASSES: Partial<Record<TipoEventoOrcamento, string>> = {
     [TipoEventoOrcamento.APROVADO]: styles.aprovado,
     [TipoEventoOrcamento.ALTERACAO_SOLICITADA]: styles.alteracaoSolicitada,
+    [TipoEventoOrcamento.PAGAMENTO_RECEBIDO]: styles.aprovado,
 };
 
 type PropsRespostaRecebida = {
@@ -52,6 +55,13 @@ export default function RespostaRecebida({ orcamento, children }: PropsRespostaR
                 <blockquote>{evento.mensagem}</blockquote>
             </>
         ),
+        pagamento_recebido: (
+            <p>
+                <strong>{status === StatusOrcamento.PAGO ? "Tudo pago" : `${clienteNome} fez um pagamento`}</strong>{" "}
+                {momento}. {evento.mensagem}
+            </p>
+        ),
+        pagamento_estornado: null,
     };
 
     return (

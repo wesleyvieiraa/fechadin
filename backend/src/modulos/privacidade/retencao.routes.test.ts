@@ -1,4 +1,4 @@
-import { StatusAssinatura, VERSOES_DOCUMENTO } from "@fechadin/shared";
+import { DOCUMENTOS_LEGAIS, StatusAssinatura, VERSOES_DOCUMENTO } from "@fechadin/shared";
 import type { Job } from "bullmq";
 import { eq, inArray } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
@@ -105,12 +105,9 @@ describe("aceite dos documentos", () => {
         const aceites = await db.select().from(consentimentos).where(eq(consentimentos.usuario_id, usuarioJoao));
 
         expect(sessao.json().documentos_pendentes).toEqual([]);
-        expect(aceites.map(({ tipo, versao_documento }) => `${tipo}:${versao_documento}`).sort()).toEqual([
-            "cookies:2026-12-20",
-            "dpa:2026-12-20",
-            "privacidade:2026-12-20",
-            "termos:2026-12-20",
-        ]);
+        expect(aceites.map(({ tipo, versao_documento }) => `${tipo}:${versao_documento}`).sort()).toEqual(
+            DOCUMENTOS_LEGAIS.map((tipo) => `${tipo}:${VERSOES_DOCUMENTO[tipo]}`).sort(),
+        );
     });
 
     it("pede de novo o documento com versão nova e grava o aceite só do próprio usuário", async () => {

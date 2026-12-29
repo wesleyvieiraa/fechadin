@@ -1,6 +1,9 @@
+import { readFile } from "node:fs/promises";
+
 import { TarefaIa } from "@fechadin/shared";
 import { eq } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
+import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import sharp from "sharp";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
@@ -122,6 +125,30 @@ describe("lerPreco", () => {
 });
 
 describe("/web/catalogo-itens/ler-tabela", () => {
+    it("lê o modelo de planilha preenchido, sem a aba de exemplo", async () => {
+        const modelo = await readFile(
+            new URL("../../../../frontend/public/modelo-tabela-de-precos.xlsx", import.meta.url),
+        );
+        const arquivos = unzipSync(modelo);
+        const folha = strFromU8(arquivos["xl/worksheets/sheet1.xml"]!);
+        const linha = `<row r="2"><c r="A2" t="inlineStr"><is><t>Textura</t></is></c><c r="D2"><v>32.5</v></c></row></sheetData>`;
+
+        arquivos["xl/worksheets/sheet1.xml"] = strToU8(folha.replace("</sheetData>", linha));
+        respostasIa.push({
+            ...RESPOSTA_PLANILHA,
+            abas: [{ ...ABAS[0], descricao: [2], unidade: 3, precos: [{ coluna: 4, rotulo: "Preço" }] }],
+        });
+
+        const resposta = await enviar(Buffer.from(zipSync(arquivos)));
+
+        expect(resposta.json()).toMatchObject({
+            colunas_preco: ["Preço"],
+            itens: [{ nome: "Textura", descricao: "", unidade: "", precos_centavos: [3250] }],
+        });
+        expect(JSON.stringify(entradasIa)).toContain("[1] Nome | [2] Descrição | [3] Unidade | [4] Preço");
+        expect(JSON.stringify(entradasIa)).not.toContain("Pintura de parede");
+    });
+
     it("lê a planilha pelas colunas apontadas e compara com o catálogo, sem gravar", async () => {
         await importar([{ preco_centavos: 2000 }]);
         await importar([{ preco_centavos: 100 }], tokenMaria);

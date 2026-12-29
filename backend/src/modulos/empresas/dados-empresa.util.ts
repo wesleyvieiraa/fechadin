@@ -34,9 +34,6 @@ export const buscar = async (empresaId: string): Promise<DadosEmpresa> => {
             uf: empresas.uf,
             cor_principal: templates.cor_principal,
             logo_chave: templates.logo_chave,
-            pagamento_padrao: empresaConfiguracoes.pagamento_padrao,
-            parcelas_padrao: empresaConfiguracoes.parcelas_padrao,
-            acrescimo_padrao_percentual: empresaConfiguracoes.acrescimo_padrao_percentual,
             validade_padrao_dias: empresaConfiguracoes.validade_padrao_dias,
             observacoes_padrao: empresaConfiguracoes.observacoes_padrao,
         })
@@ -103,12 +100,7 @@ export const salvarContato = async (empresaId: string, dados: DadosContatoEmpres
 };
 
 export const salvarCondicoes = async (empresaId: string, dados: DadosCondicoesEmpresa) => {
-    const condicoes = {
-        ...dados,
-        parcelas_padrao: dados.parcelas_padrao ?? null,
-        acrescimo_padrao_percentual: dados.acrescimo_padrao_percentual ?? null,
-        observacoes_padrao: dados.observacoes_padrao || null,
-    };
+    const condicoes = { ...dados, observacoes_padrao: dados.observacoes_padrao || null };
 
     await db
         .insert(empresaConfiguracoes)

@@ -4,7 +4,6 @@ import {
     index,
     integer,
     jsonb,
-    numeric,
     pgEnum,
     pgTable,
     text,
@@ -59,11 +58,6 @@ export const empresaConfiguracoes = pgTable("empresa_configuracoes", {
     empresa_id: uuid()
         .primaryKey()
         .references(() => empresas.id, { onDelete: "cascade" }),
-    pagamento_padrao: text().notNull(),
-    /** Os dois preenchidos ou os dois vazios. */
-    parcelas_padrao: integer(),
-    /** Sobre o total do orçamento; 0 é sem juros. */
-    acrescimo_padrao_percentual: numeric({ precision: 5, scale: 2, mode: "number" }),
     validade_padrao_dias: integer().notNull(),
     observacoes_padrao: text(),
     ...colunasTempo,

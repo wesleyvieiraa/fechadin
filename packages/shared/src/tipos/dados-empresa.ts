@@ -23,9 +23,6 @@ export type DadosEmpresa = {
     cor_principal: string | null;
     /** URL temporária; peça de novo quando vencer. */
     logo_url: string | null;
-    pagamento_padrao: string | null;
-    parcelas_padrao: number | null;
-    acrescimo_padrao_percentual: number | null;
     validade_padrao_dias: number | null;
     observacoes_padrao: string | null;
 };

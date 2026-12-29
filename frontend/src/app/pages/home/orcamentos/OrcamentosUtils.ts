@@ -4,10 +4,14 @@ import {
     calcularDiasValidade,
     calcularTotalItem,
     type Cliente,
+    CONDICOES_COBRANCA_INICIAIS,
     type ConteudoOrcamento,
+    type CostumePagamento,
     type DadosEmpresa,
     type DadosItemOrcamento,
     type DadosOrcamento,
+    type EtapaPagamento,
+    formatarCentavos,
     formatarNumeroOrcamento,
     SituacaoOrcamento,
 } from "@fechadin/shared";
@@ -32,13 +36,29 @@ const montarCliente = (cliente?: ConteudoOrcamento["cliente"]): DadosOrcamento["
     documento: aplicarMascaraDocumento(cliente?.documento ?? ""),
 });
 
-export const montarValoresIniciais = (empresa: DadosEmpresa, cliente?: Cliente): DefaultValues<DadosOrcamento> => ({
+type PagamentoInicial = { costume: CostumePagamento | null; pode_cobrar: boolean };
+
+/** Com `cobranca`, o texto e as parcelas saem dela, então os campos livres ficam vazios. */
+const montarPagamentoInicial = ({ costume, pode_cobrar }: PagamentoInicial) => {
+    const cobranca = costume ? costume.cobranca : pode_cobrar ? CONDICOES_COBRANCA_INICIAIS : null;
+
+    return {
+        cobranca,
+        pagamento: cobranca ? "" : (costume?.pagamento ?? ""),
+        parcelas: cobranca ? null : (costume?.parcelas ?? null),
+        acrescimo_percentual: cobranca ? null : (costume?.acrescimo_percentual ?? null),
+    };
+};
+
+export const montarValoresIniciais = (
+    empresa: DadosEmpresa,
+    pagamento: PagamentoInicial,
+    cliente?: Cliente,
+): DefaultValues<DadosOrcamento> => ({
     cliente: montarCliente(cliente),
     itens: [ITEM_VAZIO],
     desconto_centavos: 0,
-    pagamento: empresa.pagamento_padrao ?? "",
-    parcelas: empresa.parcelas_padrao,
-    acrescimo_percentual: empresa.acrescimo_padrao_percentual,
+    ...montarPagamentoInicial(pagamento),
     validade_dias: empresa.validade_padrao_dias ?? undefined,
     observacoes: empresa.observacoes_padrao ?? "",
 });
@@ -54,9 +74,10 @@ export const montarValoresEdicao = (conteudo: ConteudoOrcamento): DadosOrcamento
         desconto_centavos: desconto_centavos || null,
     })),
     desconto_centavos: conteudo.desconto_centavos,
-    pagamento: conteudo.pagamento,
-    parcelas: conteudo.parcelamento?.parcelas ?? null,
-    acrescimo_percentual: conteudo.parcelamento?.acrescimo_percentual ?? null,
+    cobranca: conteudo.cobranca ?? null,
+    pagamento: conteudo.cobranca ? "" : conteudo.pagamento,
+    parcelas: conteudo.cobranca ? null : (conteudo.parcelamento?.parcelas ?? null),
+    acrescimo_percentual: conteudo.cobranca ? null : (conteudo.parcelamento?.acrescimo_percentual ?? null),
     validade_dias: calcularDiasValidade(conteudo.emitido_em, conteudo.valido_ate),
     observacoes: conteudo.observacoes ?? "",
 });
@@ -83,6 +104,22 @@ export const TEXTOS_SITUACAO_VAZIA: Record<SituacaoOrcamento, string> = {
     [SituacaoOrcamento.APROVADOS]: "Quando seu cliente aprovar, o orçamento aparece aqui.",
     [SituacaoOrcamento.PAGOS]: "Quando seu cliente pagar, o orçamento aparece aqui.",
     [SituacaoOrcamento.EXPIRADOS]: "Nenhum orçamento expirado.",
+};
+
+/** Aviso de que uma etapa do pagamento está liberada no link. */
+export const montarMensagemCobranca = (
+    { cliente, numero, cobranca }: ConteudoOrcamento,
+    { descricao, valor_centavos }: EtapaPagamento,
+    link: string,
+): string => {
+    const [primeiroNome] = cliente.nome.split(" ");
+    const etapa = cobranca && cobranca.etapas.length > 1 ? ` (${descricao})` : "";
+
+    return [
+        `Oi, ${primeiroNome}. O pagamento de ${formatarCentavos(valor_centavos)}${etapa} do orçamento ${formatarNumeroOrcamento(numero)} já está liberado:`,
+        link,
+        "É só abrir o link e escolher como pagar.",
+    ].join("\n\n");
 };
 
 /** Texto que já vai escrito na conversa com o cliente. */

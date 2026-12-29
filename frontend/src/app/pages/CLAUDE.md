@@ -12,9 +12,9 @@ pages/
     ├── MenuPrincipal.tsx   # Coluna lateral no computador; cabeçalho e barra inferior no celular
     ├── painel/        # Painel com as três métricas (enviados no mês, taxa de fechamento, valor fechado no mês)
     ├── ajuda/         # Atendimentos com o suporte: lista (/ajuda), abertura (/ajuda/novo) e conversa (/ajuda/:id), com anexos
-    ├── ajustes/       # Editor do modelo com prévia ao vivo e dados da empresa (/ajustes/empresa, /contato, /condicoes), /ajustes/privacidade e, em `assinatura/`, /ajustes/assinatura (plano, troca, pacote extra e faturas)
+    ├── ajustes/       # Editor do modelo com prévia ao vivo e dados da empresa (/ajustes/empresa, /contato, /condicoes), /ajustes/privacidade e, em `assinatura/`, /ajustes/assinatura (plano, troca, pacote extra e faturas); em `recebimentos/`, /ajustes/recebimentos (conta, saldo e transferências, só para o dono)
     ├── clientes/      # Lista, detalhe com o histórico de orçamentos, cadastro e exclusão em modal
-    ├── catalogo/      # Itens com preço, cadastro, edição e exclusão em modal; fora do plano, o convite de upgrade
+    ├── catalogo/      # Itens com preço, cadastro, edição e exclusão em modal; importação com o modelo de planilha de `public/`; fora do plano, o convite de upgrade
     ├── AvisoAssinatura.tsx  # Faixa no topo de todas as telas quando a assinatura está em atraso ou parada
     ├── FaixaSuporte.tsx     # Faixa fixa da sessão aberta pelo admin ("Entrar como cliente"), com o modo e "Sair do modo suporte"
     └── <modulo>/      # orcamentos...

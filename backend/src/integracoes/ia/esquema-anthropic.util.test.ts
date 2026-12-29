@@ -39,6 +39,12 @@ describe("adaptar", () => {
             observacoes: null,
             ...parcelamento,
             ...semDesconto,
+            cobranca: {
+                etapas: [{ rotulo: "", percentual: 50, valor_reais: 0 }],
+                metodos: ["pix"],
+                parcelas_cartao: 0,
+                taxa_cartao: "nao_dita",
+            },
         };
 
         const resultado = await validate!({
@@ -101,6 +107,30 @@ describe("adaptar", () => {
                 ],
             },
         });
+    });
+
+    it("junta as operações numa forma só e descarta os campos que não são da escolhida", async () => {
+        const { jsonSchema, validate } = EsquemaAnthropicUtil.adaptar(TAREFAS_IA[TarefaIa.EDICAO_ORCAMENTO].esquema);
+
+        expect(await jsonSchema).toMatchObject({
+            properties: { operacoes: { items: { type: "object", additionalProperties: false } } },
+        });
+
+        const resultado = await validate!({
+            intencao: "alterar",
+            operacoes: [
+                { tipo: "remover_item", orcamento: 1, item: 2, nome: "", etapas: [], quantidade: null, parcelas: 0 },
+            ],
+            confirmados: [],
+            modelo: { proposta: "nada", mudancas: [] },
+            recado: "",
+            pergunta: "",
+        });
+
+        expect(resultado).toMatchObject({ success: true });
+        expect(resultado.success && resultado.value.operacoes).toEqual([
+            { tipo: "remover_item", orcamento: 1, item: 2 },
+        ]);
     });
 
     it("recusa a saída fora do schema", async () => {

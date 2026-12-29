@@ -73,6 +73,7 @@ export const metadata = montarMetadata({
 export default function CookiesPage() {
     return (
         <DocumentoLegal
+            documento="cookies"
             titulo="Política de cookies"
             texto="O que guardamos no seu navegador, para quê e como mudar a sua escolha."
         >

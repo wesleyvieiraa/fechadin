@@ -7,6 +7,7 @@ import Botao from "../../components/Botao";
 import styles from "../../styles/RespostaCliente.module.css";
 import OrcamentoAprovado from "./OrcamentoAprovado";
 import PainelAlteracao from "./PainelAlteracao";
+import PagamentoCliente from "./PagamentoCliente";
 import PainelAprovacao from "./PainelAprovacao";
 
 type PropsRespostaCliente = {
@@ -21,12 +22,26 @@ export default function RespostaCliente({ token, orcamento, previa }: PropsRespo
     const fecharPainel = () => setPainel(null);
 
     if (estaFechado(orcamento.status)) {
+        const { pagamento, conteudo, status } = orcamento;
+
         return (
-            <OrcamentoAprovado
-                aprovacao={orcamento.aprovacao}
-                empresaNome={orcamento.conteudo.empresa.nome}
-                rolarAteAqui={painel === "aprovacao"}
-            />
+            <>
+                <OrcamentoAprovado
+                    aprovacao={orcamento.aprovacao}
+                    empresaNome={conteudo.empresa.nome}
+                    pago={status === StatusOrcamento.PAGO}
+                    comPagamento={pagamento !== null}
+                    rolarAteAqui={painel === "aprovacao"}
+                />
+                {pagamento ? (
+                    <PagamentoCliente
+                        token={token}
+                        pagamento={pagamento}
+                        empresaNome={conteudo.empresa.nome}
+                        previa={previa}
+                    />
+                ) : null}
+            </>
         );
     }
 

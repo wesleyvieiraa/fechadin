@@ -23,10 +23,10 @@ export type DocumentoLegal = (typeof DOCUMENTOS_LEGAIS)[number];
  * faz a plataforma pedir o aceite de novo.
  */
 export const VERSOES_DOCUMENTO: Record<DocumentoLegal, string> = {
-    termos: "2026-12-20",
-    privacidade: "2026-12-20",
+    termos: "2026-12-29",
+    privacidade: "2026-12-29",
     cookies: "2026-12-20",
-    dpa: "2026-12-20",
+    dpa: "2026-12-29",
 };
 
 export const NOMES_DOCUMENTO_LEGAL: Record<DocumentoLegal, string> = {

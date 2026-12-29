@@ -10,6 +10,7 @@ export const buscar = async (transacao: Db | Transacao): Promise<DadosConfigurac
             .select({
                 dias_teste: configuracoes.dias_teste,
                 agrupamento_segundos: configuracoes.agrupamento_segundos,
+                comissao_link_percentual: configuracoes.comissao_link_percentual,
             })
             .from(configuracoes);
     };

@@ -1,6 +1,11 @@
+import {
+    type DocumentoLegal as TipoDocumento,
+    formatarDia,
+    obterInicioDoDiaBrasilia,
+    VERSOES_DOCUMENTO,
+} from "@fechadin/shared";
 import type { ReactNode } from "react";
 
-import { DATA_DOCUMENTOS } from "../../conteudo/responsavel";
 import Cabecalho from "./Cabecalho";
 import styles from "./DocumentoLegal.module.css";
 import estilosPagina from "./Pagina.module.css";
@@ -8,13 +13,16 @@ import Rodape from "./Rodape";
 import Topo from "./Topo";
 
 type PropsDocumentoLegal = {
+    documento: TipoDocumento;
     titulo: string;
     texto: string;
     children: ReactNode;
 };
 
-/** Página de um documento legal: topo, aviso de minuta com a data da versão e o texto. */
-export default function DocumentoLegal({ titulo, texto, children }: PropsDocumentoLegal) {
+/** Página de um documento legal: topo, data da versão publicada e o texto. */
+export default function DocumentoLegal({ documento, titulo, texto, children }: PropsDocumentoLegal) {
+    const dataVersao = formatarDia(obterInicioDoDiaBrasilia(VERSOES_DOCUMENTO[documento]).toISOString());
+
     return (
         <>
             <Cabecalho />
@@ -23,10 +31,7 @@ export default function DocumentoLegal({ titulo, texto, children }: PropsDocumen
 
                 <section className={estilosPagina.secao}>
                     <div className={`${estilosPagina.texto} ${styles.corpo}`}>
-                        <p className={estilosPagina.aviso}>
-                            Minuta de {DATA_DOCUMENTOS}, usada na fase de testes. Ainda vai passar pela revisão de um
-                            advogado e pode mudar.
-                        </p>
+                        <p>Versão de {dataVersao}.</p>
 
                         {children}
                     </div>

@@ -6,7 +6,6 @@ export const EtapaConfiguracao = {
     TELEFONE: "telefone",
     EMAIL: "email",
     ENDERECO: "endereco",
-    PAGAMENTO: "pagamento",
     VALIDADE: "validade",
     OBSERVACOES: "observacoes",
 } as const;

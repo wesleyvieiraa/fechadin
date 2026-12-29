@@ -1,5 +1,6 @@
 import type { SituacaoLink } from "../enums/situacao-link";
 import type { StatusOrcamento } from "../enums/status-orcamento";
+import type { PagamentoPublico } from "./cobranca";
 import type { AparenciaOrcamento, ConteudoOrcamento } from "./orcamento";
 
 /** Conteúdo da versão sem o contato nem o documento do cliente. */
@@ -19,6 +20,8 @@ export type OrcamentoPublico =
           /** O mesmo orçamento na folha para celular; `null` também nas versões geradas antes de ela existir. */
           pdf_celular_url: string | null;
           com_marca_dagua: boolean;
+          /** `null` antes da aprovação e quando não se paga pelo link. */
+          pagamento: PagamentoPublico | null;
       }
     | {
           situacao: typeof SituacaoLink.ATUALIZADO | typeof SituacaoLink.VENCIDO;

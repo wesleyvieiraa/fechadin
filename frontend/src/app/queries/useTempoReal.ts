@@ -8,6 +8,7 @@ import { invalidarAssinatura } from "./assinatura.queries";
 import { chavesAtendimento } from "./atendimento.queries";
 import { chavesCatalogo } from "./catalogo.queries";
 import { chavesOrcamento } from "./orcamento.queries";
+import { chavesRecebimento } from "./recebimento.queries";
 
 /** Mantém a conexão com o servidor enquanto a área logada está aberta; cada aviso faz a tela buscar o dado de novo. */
 export const useTempoReal = () => {
@@ -24,6 +25,7 @@ export const useTempoReal = () => {
             void queryClient.invalidateQueries({ queryKey: chavesOrcamento.todos });
             void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });
             void queryClient.invalidateQueries({ queryKey: chavesCatalogo.todos });
+            void queryClient.invalidateQueries({ queryKey: chavesRecebimento.detalhe() });
             void invalidarAssinatura(queryClient);
         });
         socket.on("orcamento.gerado", ({ orcamento_id }) => {
@@ -35,6 +37,17 @@ export const useTempoReal = () => {
         socket.on("orcamento.visualizado", atualizarTudo);
         socket.on("orcamento.aprovado", atualizarTudo);
         socket.on("orcamento.alteracao_solicitada", atualizarTudo);
+
+        const atualizarRecebimento = () => {
+            void queryClient.invalidateQueries({ queryKey: chavesRecebimento.detalhe() });
+            void queryClient.invalidateQueries({ queryKey: chavesRecebimento.transferencias() });
+        };
+
+        socket.on("pagamento.recebido", () => {
+            atualizarTudo();
+            atualizarRecebimento();
+        });
+        socket.on("recebimento.atualizado", atualizarRecebimento);
 
         socket.on("atendimento.atualizado", () => {
             void queryClient.invalidateQueries({ queryKey: chavesAtendimento.todos });

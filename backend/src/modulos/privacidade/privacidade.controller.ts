@@ -10,6 +10,7 @@ import { gerarZip } from "../../utils/zip";
 import { enfileirarEncerramento } from "../assinaturas/assinaturas.jobs";
 import * as SessaoUsuarioUtil from "../autenticacao/sessao-usuario.util";
 import * as UsuarioUtil from "../autenticacao/usuario.util";
+import * as ContaPagamentoUtil from "../recebimentos/conta-pagamento.util";
 import * as ConsentimentoUtil from "./consentimento.util";
 import * as ContaUtil from "./conta.util";
 import * as ExportacaoUtil from "./exportacao.util";
@@ -40,6 +41,8 @@ export const excluirConta = async (request: FastifyRequest, reply: FastifyReply)
 
     await limitarTentativas(`excluir_conta:${id}`, MAXIMO_TENTATIVAS_EXCLUSAO, JANELA_SEGUNDOS);
     await UsuarioUtil.exigirSenha(id, senha);
+
+    await ContaPagamentoUtil.prepararExclusao(empresa_id);
 
     const provedorAssinaturaId = await ContaUtil.excluir(empresa_id);
 

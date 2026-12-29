@@ -1,0 +1,68 @@
+{
+    "id": "link-parcela-com-taxa",
+    "tarefa": "edicao_orcamento",
+    "ramo": "pintura",
+    "objetivo": "Parcela no cartão com a taxa para o cliente.",
+    "recebe_pelo_link": true,
+    "orcamentos_atuais": [
+        {
+            "cliente": {
+                "nome": "Lívia",
+                "telefone": "",
+                "email": "",
+                "documento": ""
+            },
+            "itens": [
+                {
+                    "descricao": "Pintura de fachada",
+                    "quantidade": 1,
+                    "unidade": "",
+                    "valor_unitario_centavos": 300000
+                }
+            ],
+            "desconto_centavos": 0,
+            "desconto_percentual": null,
+            "pagamento": "Pix, boleto ou cartão",
+            "validade_dias": 15,
+            "observacoes": ""
+        }
+    ],
+    "mensagens": [
+        {
+            "texto": "deixa parcelar em 10x no cartão com a taxa por conta dela",
+            "midias": []
+        }
+    ],
+    "esperado": {
+        "intencao": "alterar",
+        "orcamentos": [
+            {
+                "cliente": {
+                    "nome": ["livia"],
+                    "telefone": null,
+                    "email": null,
+                    "documento": null
+                },
+                "itens": [
+                    {
+                        "descricao": ["fachada"],
+                        "quantidade": 1,
+                        "unidade": ["", "un"],
+                        "valor_unitario_centavos": 300000
+                    }
+                ],
+                "pagamento": ["10x", "taxa"],
+                "cobranca": {
+                    "etapas": [null],
+                    "metodos": ["pix", "boleto", "cartao"],
+                    "parcelas": 10,
+                    "taxa_por": "cliente"
+                },
+                "validade_dias": 15,
+                "observacoes": null,
+                "desconto_centavos": 0,
+                "total_centavos": 300000
+            }
+        ]
+    }
+}

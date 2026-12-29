@@ -11,8 +11,16 @@ export const SUBOPERADORES = [
         para: "Receber e enviar as mensagens do WhatsApp",
         onde: "Estados Unidos e outros países",
     },
-    { nome: "OpenAI", para: "Transcrever áudios e montar orçamentos com IA", onde: "Estados Unidos" },
-    { nome: "Anthropic", para: "Montar orçamentos com IA", onde: "Estados Unidos" },
-    { nome: "Asaas", para: "Cobrança dos planos pagos, quando a cobrança começar", onde: "Brasil" },
+    {
+        nome: "OpenAI",
+        para: "Transcrever áudios, montar orçamentos e buscar preços no catálogo com IA",
+        onde: "Estados Unidos",
+    },
+    { nome: "Anthropic", para: "Montar orçamentos e ler tabelas de preço com IA", onde: "Estados Unidos" },
+    {
+        nome: "Asaas",
+        para: "Cobrar os planos pagos e, no pagamento pelo link, cobrar os clientes de quem usa o FechaDin",
+        onde: "Brasil",
+    },
     { nome: "Sentry", para: "Registro de erros do sistema, sem conteúdo de mensagens", onde: "Fora do Brasil" },
 ];

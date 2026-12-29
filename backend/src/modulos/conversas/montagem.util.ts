@@ -28,6 +28,8 @@ import * as CatalogoTextoUtil from "./catalogo-texto.util";
 import * as ComandoUtil from "./comando.util";
 import * as ConfiguracaoConversaUtil from "./configuracao-conversa.util";
 import * as ConfiguracaoTextoUtil from "./configuracao-texto.util";
+import * as ContaPagamentoUtil from "../recebimentos/conta-pagamento.util";
+import * as CostumePagamentoUtil from "../recebimentos/costume-pagamento.util";
 import * as ConversaTextoUtil from "./conversa-texto.util";
 import * as ConversaUtil from "./conversa.util";
 import type { MensagemPendente } from "./conversa.util";
@@ -396,7 +398,12 @@ const extrair = async (
         },
         { empresa_id },
     );
-    const { rascunhos, avisos } = RascunhoConversaUtil.criar(dados, padroes ?? null);
+    const recebePeloLink = await ContaPagamentoUtil.podeCobrar(db, empresa_id);
+    const { rascunhos, avisos } = RascunhoConversaUtil.criar(dados, {
+        ...padroes,
+        costume: await CostumePagamentoUtil.buscar(empresa_id, recebePeloLink),
+        recebe_pelo_link: recebePeloLink,
+    });
 
     if (rascunhos.length === 0) {
         const orientacao = orientar(conversa, montarFalas(dados, ilegiveis), ConversaTextoUtil.AJUDA);
@@ -538,7 +545,12 @@ const editar = async (
         return incluirModelo(conversa, orientacao, saida.modelo, imagens, false);
     }
 
-    const { rascunhos, avisos, alterados } = RascunhoConversaUtil.editar(emMontagem, gerados, saida.operacoes);
+    const { rascunhos, avisos, alterados } = RascunhoConversaUtil.editar(
+        emMontagem,
+        gerados,
+        saida.operacoes,
+        await ContaPagamentoUtil.podeCobrar(db, empresa_id),
+    );
 
     for (const i of alterados) {
         const orcamentoId = rascunhos[i]!.orcamento_id;

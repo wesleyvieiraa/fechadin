@@ -16,7 +16,6 @@ import Aviso from "../../../components/Aviso";
 import Botao from "../../../components/Botao";
 import BarraAcoes from "../../../components/BarraAcoes";
 import CampoNumero from "../../../components/CampoNumero";
-import CampoPercentual from "../../../components/CampoPercentual";
 import CampoTexto from "../../../components/CampoTexto";
 import CampoTextoLongo from "../../../components/CampoTextoLongo";
 import Folha from "../../../components/Folha";
@@ -24,9 +23,9 @@ import { useRascunho } from "../../../hooks/useRascunho";
 import styles from "../../../styles/FormularioOrcamento.module.css";
 import { extrairMensagemErro } from "../../../utils/alerts";
 import * as RascunhoUtil from "../../../utils/rascunho";
+import CondicoesPagamento from "./CondicoesPagamento";
 import ItensOrcamento from "./ItensOrcamento";
 import ResumoTotais from "./ResumoTotais";
-import ValorParcela from "./ValorParcela";
 
 type PropsFormularioOrcamento = {
     titulo: string;
@@ -37,6 +36,9 @@ type PropsFormularioOrcamento = {
     usuarioId: string;
     /** Identifica, neste navegador, o que foi digitado e ainda não foi salvo. */
     nomeRascunho: string;
+    podeCobrar: boolean;
+    /** O pagamento veio preenchido dos últimos orçamentos. */
+    pagamentoDoCostume?: boolean;
     salvarOrcamento: UseMutationResult<Orcamento, Error, DadosOrcamento>;
     voltar?: { para: string; rotulo: string };
     /** Conteúdo entre o título e o formulário. */
@@ -51,6 +53,8 @@ export default function FormularioOrcamento({
     valoresIniciais,
     usuarioId,
     nomeRascunho,
+    podeCobrar,
+    pagamentoDoCostume = false,
     salvarOrcamento,
     voltar,
     children,
@@ -131,32 +135,18 @@ export default function FormularioOrcamento({
                     <ResumoTotais controle={formulario.control} />
                 </Folha>
 
-                <Folha titulo="Condições" ordem={3}>
+                <Folha titulo="Pagamento" ordem={3}>
+                    <CondicoesPagamento
+                        formulario={formulario}
+                        podeCobrar={podeCobrar}
+                        doCostume={pagamentoDoCostume}
+                    />
+                </Folha>
+
+                <Folha titulo="Validade e observações" ordem={4}>
                     <div className={styles.linhaDupla}>
-                        <CampoTexto
-                            controle={formulario.control}
-                            nome="pagamento"
-                            rotulo="Forma de pagamento"
-                            placeholder="Como você vai receber"
-                            autoComplete="off"
-                        />
                         <CampoNumero controle={formulario.control} nome="validade_dias" rotulo="Validade, em dias" />
-                        <CampoNumero
-                            controle={formulario.control}
-                            nome="parcelas"
-                            rotulo="Parcelas no cartão (opcional)"
-                            textoApoio="Divide o total do orçamento."
-                            placeholder="Ex.: 12"
-                        />
-                        <CampoPercentual
-                            controle={formulario.control}
-                            nome="acrescimo_percentual"
-                            rotulo="Acréscimo no parcelado, em %"
-                            textoApoio="Quanto o total aumenta. Use 0 para sem juros."
-                            placeholder="Ex.: 10"
-                        />
                     </div>
-                    <ValorParcela controle={formulario.control} />
                     <CampoTextoLongo
                         controle={formulario.control}
                         nome="observacoes"

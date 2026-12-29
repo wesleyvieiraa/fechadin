@@ -45,3 +45,13 @@ describe("descreverPreco", () => {
         expect(EmpresasUtils.descreverPreco({ ...criarEmpresa({}), valores: null })).toBeNull();
     });
 });
+
+describe("descreverLimiteComPeriodo", () => {
+    it.each([
+        ["orcamentos_por_dia", 3, "3 por dia"],
+        ["orcamentos_por_mes", 15, "15 por mês"],
+        ["orcamentos_por_dia", null, "sem limite"],
+    ] as const)("%s com %s", (chave, limite, texto) => {
+        expect(EmpresasUtils.descreverLimiteComPeriodo(chave, limite)).toBe(texto);
+    });
+});

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { interpretar } from "./configuracao-resposta.util";
 
 const responder = (etapa: EtapaConfiguracao, texto: string, mudancas: Partial<ConfiguracaoConversa> = {}) => {
-    const configuracao = { etapa, cor_sugerida: null, pagamento: null, ...mudancas };
+    const configuracao = { etapa, cor_sugerida: null, ...mudancas };
 
     return interpretar({ etapa: EtapaConversa.LIVRE, configuracao }, texto, null);
 };
@@ -19,8 +19,6 @@ describe("interpretar", () => {
         ["telefone", "(42) 3222-1234", "4232221234"],
         ["telefone", "+55 42 99999-1234", "42999991234"],
         ["email", "Contato@Empresa.com", "contato@empresa.com"],
-        ["pagamento", "1", "À vista no Pix"],
-        ["pagamento", "metade de entrada e o resto no pix", "Metade de entrada e o resto no pix"],
         ["validade", "15 dias", "15"],
         ["observacoes", "Obs: não inclui material", "não inclui material"],
     ])("em %s lê %s", (etapa, texto, valor) => {
@@ -44,8 +42,6 @@ describe("interpretar", () => {
         ["documento", "Pintura de 35 m² a 28,90"],
         ["telefone", "Pintura para a Ana, 42 99999-1234"],
         ["endereco", "Orçamento para a Ana em Ponta Grossa PR"],
-        ["pagamento", "Pintura da sala 800 no pix para a Ana"],
-        ["pagamento", "muda o pagamento para pix"],
         ["validade", "2 portas a 300"],
         ["observacoes", "não inclui material"],
     ])("em %s deixa passar o outro assunto: %s", (etapa, texto) => {
@@ -61,7 +57,7 @@ describe("interpretar", () => {
     });
 
     it("só responde com a conversa livre", () => {
-        const configuracao = { etapa: "telefone", cor_sugerida: null, pagamento: null } as const;
+        const configuracao = { etapa: "telefone", cor_sugerida: null } as const;
 
         expect(interpretar({ etapa: EtapaConversa.AGUARDANDO_CONFIRMACAO, configuracao }, "1", null)).toBeNull();
         expect(interpretar({ etapa: EtapaConversa.LIVRE, configuracao: null }, "1", null)).toBeNull();
