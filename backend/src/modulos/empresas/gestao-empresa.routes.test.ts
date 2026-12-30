@@ -345,7 +345,7 @@ describe("reenvio de cobrança", () => {
         return agir(`faturas/${(await buscarPendente())!.id}/reenviar`, {}, suporte, id);
     };
 
-    it("manda o endereço de pagamento, até 3 vezes por hora", async () => {
+    it("manda o endereço da tela de assinatura, até 3 vezes por hora", async () => {
         await contratar(planos.essencial);
         await processarFilaSaida();
 
@@ -354,7 +354,7 @@ describe("reenvio de cobrança", () => {
         const { mensagens } = await processarFilaSaida();
 
         expect(mensagens).toMatchObject([{ template: "fatura_em_aberto", wa_id: "5542999991234" }]);
-        expect(mensagens[0]!.parametros[3]).toBe((await buscarPendente())!.url_pagamento);
+        expect(mensagens[0]!.parametros[3]).toBe(`${env.APP_URL}/ajustes/assinatura`);
 
         await reenviar();
         await reenviar();

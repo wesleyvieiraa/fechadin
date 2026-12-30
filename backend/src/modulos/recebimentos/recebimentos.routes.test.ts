@@ -221,6 +221,21 @@ describe("conta de recebimento", () => {
         expect(contasFalsas.size).toBe(0);
     });
 
+    it("cria uma chave Pix só com avisos de aprovação simultâneos", async () => {
+        await ativar();
+
+        const [conta] = await db.update(contasPagamento).set({ status: StatusContaPagamento.PENDENTE }).returning();
+        const preparar = vi.spyOn(provedorSubcontas, "prepararPix");
+
+        try {
+            await Promise.all([1, 2, 3].map(() => ContaPagamentoUtil.sincronizar(conta!)));
+
+            expect(preparar).toHaveBeenCalledTimes(1);
+        } finally {
+            preparar.mockRestore();
+        }
+    });
+
     it("mostra o que falta e atualiza sozinha quando é aprovada", async () => {
         await ativar();
         await db.update(contasPagamento).set({ status: StatusContaPagamento.PENDENTE });

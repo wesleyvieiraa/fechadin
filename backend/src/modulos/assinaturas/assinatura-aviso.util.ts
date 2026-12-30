@@ -47,12 +47,12 @@ export const montar = async (empresaId: string, aviso: AvisoAssinatura): Promise
         ? {
               wa_id,
               template: TemplateWhatsapp.FATURA_VENCENDO,
-              parametros: [plano_nome, formatarCentavos(fatura.valor_centavos), limite, fatura.url_pagamento],
+              parametros: [plano_nome, formatarCentavos(fatura.valor_centavos), limite, URL_ASSINATURA],
           }
         : { wa_id, template: TemplateWhatsapp.TESTE_TERMINOU, parametros: [plano_nome, limite, URL_ASSINATURA] };
 };
 
-/** Mensagem com o endereço de pagamento; `null` quando a fatura não está mais em aberto. */
+/** Mensagem com o endereço da tela de assinatura; `null` quando a fatura não está mais em aberto. */
 export const montarCobranca = async (faturaId: string): Promise<MensagemTemplate | null> => {
     const [fatura] = await db
         .select({
@@ -60,7 +60,6 @@ export const montarCobranca = async (faturaId: string): Promise<MensagemTemplate
             descricao: faturas.descricao,
             valor_centavos: faturas.valor_centavos,
             vencimento: faturas.vencimento,
-            url_pagamento: faturas.url_pagamento,
         })
         .from(faturas)
         .innerJoin(empresas, eq(empresas.id, faturas.empresa_id))
@@ -74,7 +73,7 @@ export const montarCobranca = async (faturaId: string): Promise<MensagemTemplate
                 fatura.descricao,
                 formatarCentavos(fatura.valor_centavos),
                 formatarDia(obterInicioDoDiaBrasilia(fatura.vencimento).toISOString()),
-                fatura.url_pagamento,
+                URL_ASSINATURA,
             ],
         }) ??
         null

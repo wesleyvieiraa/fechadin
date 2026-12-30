@@ -13,9 +13,9 @@ export const TemplateWhatsapp = {
     PAGAMENTO_RECEBIDO: "pagamento_recebido",
     /** Plano, último dia antes do bloqueio e endereço para assinar. */
     TESTE_TERMINOU: "teste_terminou",
-    /** Plano, valor, último dia antes do bloqueio e endereço de pagamento. */
+    /** Plano, valor, último dia antes do bloqueio e endereço da tela de assinatura. */
     FATURA_VENCENDO: "fatura_vencendo",
-    /** Descrição, valor, vencimento e endereço de pagamento. */
+    /** Descrição, valor, vencimento e endereço da tela de assinatura. */
     FATURA_EM_ABERTO: "fatura_em_aberto",
     /** Plano e endereço para regularizar. */
     ASSINATURA_BLOQUEADA: "assinatura_bloqueada",

@@ -6,7 +6,7 @@ import {
     StatusCobranca,
     StatusContaPagamento,
 } from "@fechadin/shared";
-import { and, eq, isNotNull } from "drizzle-orm";
+import { and, eq, isNotNull, ne } from "drizzle-orm";
 import { v7 as uuidv7 } from "uuid";
 
 import { env } from "../../config/env";
@@ -86,14 +86,18 @@ const prepararPix = async (conta: ContaPagamento) => {
     });
 };
 
-/** Consulta a situação no provedor e grava a mudança. */
+/** Consulta a situação no provedor e grava a mudança. De consultas simultâneas, só a que gravou prepara o Pix. */
 export const sincronizar = async (conta: ContaPagamento) => {
     const situacao = await provedorSubcontas.consultarConta(obterChave(conta));
 
     if (situacao.status !== conta.status) {
-        await db.update(contasPagamento).set({ status: situacao.status }).where(eq(contasPagamento.id, conta.id));
+        const gravadas = await db
+            .update(contasPagamento)
+            .set({ status: situacao.status })
+            .where(and(eq(contasPagamento.id, conta.id), ne(contasPagamento.status, situacao.status)))
+            .returning({ id: contasPagamento.id });
 
-        if (situacao.status === StatusContaPagamento.APROVADA) {
+        if (gravadas.length > 0 && situacao.status === StatusContaPagamento.APROVADA) {
             await prepararPix(conta);
         }
     }

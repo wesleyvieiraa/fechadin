@@ -12,7 +12,7 @@ import type { RegistrarChamada } from "./registro-gateway.util";
 /** A autorização do cartão passa pelo banco emissor e demora mais. */
 const TEMPO_LIMITE_CARTAO_MS = 60_000;
 
-/** Quem paga escolhe Pix, boleto ou cartão. */
+/** Deixa a cobrança aberta ao Pix e ao cartão, sem fixar a forma. */
 const FORMA_PAGAMENTO = "UNDEFINED";
 const FORMA_CARTAO = "CREDIT_CARD";
 

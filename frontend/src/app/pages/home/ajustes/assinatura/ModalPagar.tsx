@@ -11,7 +11,6 @@ import { useId, useState } from "react";
 import Aviso from "../../../../components/Aviso";
 import Botao from "../../../../components/Botao";
 import Carregando from "../../../../components/Carregando";
-import LinkBotao from "../../../../components/LinkBotao";
 import Modal from "../../../../components/Modal";
 import { usePagarComCartao } from "../../../../queries/assinatura.queries";
 import { useEmpresa } from "../../../../queries/empresa.queries";
@@ -28,7 +27,7 @@ const FORMAS = [
 
 type PropsModalPagar = { assinatura: Assinatura; fatura: Fatura; aoFechar: () => void };
 
-/** Pix ou cartão sem sair da plataforma; o boleto continua na página do Asaas. */
+/** Pix ou cartão, sem sair da plataforma. */
 export default function ModalPagar({ assinatura, fatura, aoFechar }: PropsModalPagar) {
     const idFormulario = useId();
     const pagar = usePagarComCartao();
@@ -37,7 +36,7 @@ export default function ModalPagar({ assinatura, fatura, aoFechar }: PropsModalP
     const [forma, setForma] = useState<(typeof FORMAS)[number]["chave"]>(cartao ? "cartao" : "pix");
     const [outroCartao, setOutroCartao] = useState(false);
 
-    const { id, descricao, valor_centavos, tipo, url_pagamento } = fatura;
+    const { id, descricao, valor_centavos, tipo } = fatura;
     const valor = formatarCentavos(valor_centavos);
     const pendente = faturas_pendentes.some((aberta) => aberta.id === id && aberta.status === StatusFatura.PENDENTE);
     const emAnalise = pagar.data?.situacao === "em_analise";
@@ -145,10 +144,6 @@ export default function ModalPagar({ assinatura, fatura, aoFechar }: PropsModalP
                 {forma === "cartao" && pagar.isError ? (
                     <Aviso variante="erro">{extrairMensagemErro(pagar.error)}</Aviso>
                 ) : null}
-
-                <LinkBotao variante="texto" className={styles.boleto} urlExterna={url_pagamento}>
-                    Prefiro pagar com boleto
-                </LinkBotao>
             </div>
         </Modal>
     );

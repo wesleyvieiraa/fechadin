@@ -17,7 +17,7 @@ export default function FaturasAPagar({ faturas, agora, aoPagar }: PropsFaturasA
             <div className={styles.texto}>
                 <span>{fatura.descricao}</span>
                 <strong>{formatarCentavos(fatura.valor_centavos)}</strong>
-                <span>{AssinaturaUtils.descreverVencimento(fatura.vencimento, agora)}. Pix, cartão ou boleto.</span>
+                <span>{AssinaturaUtils.descreverVencimento(fatura.vencimento, agora)}. Pix ou cartão.</span>
             </div>
             <Botao onClick={() => aoPagar(fatura)}>Pagar agora</Botao>
         </section>

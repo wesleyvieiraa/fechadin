@@ -31,7 +31,7 @@ const DUVIDAS_PRECOS = [
     },
     {
         pergunta: "Quais formas de pagamento vocês aceitam?",
-        resposta: "Pix, boleto e cartão de crédito.",
+        resposta: "Pix e cartão de crédito.",
     },
     {
         pergunta: "O FechaDin cobra comissão sobre o que eu recebo?",

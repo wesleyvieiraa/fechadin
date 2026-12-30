@@ -64,8 +64,8 @@ export default function TermosPage() {
                     grátis. Se contratar durante o teste, a primeira fatura vence no dia seguinte ao fim dele.
                 </li>
                 <li>
-                    A assinatura renova sozinha a cada mês ou ano, até você cancelar. O pagamento é por Pix, boleto ou
-                    cartão de crédito, processado pelo Asaas.
+                    A assinatura renova sozinha a cada mês ou ano, até você cancelar. O pagamento é por Pix ou cartão de
+                    crédito, processado pelo Asaas.
                 </li>
                 <li>
                     O cartão usado numa fatura do plano fica salvo e paga as próximas no vencimento. Você pode trocar ou
